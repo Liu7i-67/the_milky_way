@@ -199,6 +199,20 @@ describe('Backend HTTP pipeline (e2e without external PostgreSQL)', () => {
       .expect(403);
   });
 
+  it('POST /api/v1/auth/register returns 401 without token and 403 for regular user', async () => {
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({ username: 'newuser', password: 'password123' })
+      .expect(401);
+
+    const issued = await tokenService.issue(mockUser.id, { method: 'password' });
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/register')
+      .set('Authorization', `Bearer ${issued.accessToken}`)
+      .send({ username: 'newuser', password: 'password123' })
+      .expect(403);
+  });
+
   it('GET /api/v1/families/:familyId returns 404 for non-member', async () => {
     const issued = await tokenService.issue(mockUser.id, { method: 'password' });
     await request(app.getHttpServer())

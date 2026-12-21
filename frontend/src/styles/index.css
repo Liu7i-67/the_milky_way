@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    "PingFang SC",
+    "Hiragino Sans GB",
+    "Microsoft YaHei",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 写实小黄鸭自然眨眼动画 */
+@keyframes duckNaturalBlink {
+  0%, 91%, 100% {
+    transform: scaleY(1);
+  }
+  94.5% {
+    transform: scaleY(0.08);
+  }
+  98% {
+    transform: scaleY(1);
+  }
+}
+
+.duck-eye-blink {
+  animation: duckNaturalBlink 4.6s ease-in-out infinite;
+}
+
+/* 轻微呼吸光晕动画（用于状态灯与小黄鸭悬停） */
+@keyframes pondPulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+.pond-pulse {
+  animation: pondPulse 2.4s ease-in-out infinite;
+}

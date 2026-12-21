@@ -12,6 +12,7 @@ import { Public } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { Throttle } from '@nestjs/throttler';
 import type { IdentityProvider } from '../common/types/domain.types.js';
+import { UserPolicy } from '../users/user.policy.js';
 import { AuthService } from './auth.service.js';
 import {
   identityProviderParamSchema,
@@ -32,7 +33,8 @@ import {
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  @Public()
+  @ApiBearerAuth()
+  @Can(UserPolicy, 'manage')
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post('register')
   register(@Body({ schema: registerSchema }) body: RegisterInput) {

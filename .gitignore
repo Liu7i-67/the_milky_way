@@ -3,3 +3,7 @@ local/*
 
 !env/.gitkeep
 !local/.gitkeep
+
+.env
+.env.*
+!.env.example

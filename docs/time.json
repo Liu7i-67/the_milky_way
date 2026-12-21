@@ -241,6 +241,86 @@
       "duration_seconds": 10,
       "status": "completed",
       "summary": "执行qgit提交并推送qdep技能、qgit优化及工时记录"
+    },
+    {
+      "id": "20261221-160609-68a5",
+      "task": "参考milky_web_new重构设计frontend",
+      "agent": "main",
+      "start_time": "2026-12-21T16:06:09+08:00",
+      "end_time": "2026-12-21T16:11:19+08:00",
+      "duration_seconds": 311,
+      "status": "completed",
+      "summary": "参考 milky_web_new 实现 frontend（React 19 + Tailwind CSS 4 + Ant Design 6 + Lucide React + Zustand 5 + 升级版 WebGL 湖面与 api.llylq.cn 登录调试），typecheck 与 build 均通过"
+    },
+    {
+      "id": "20261221-162042-0388",
+      "task": "说明Navicat连接生产数据库方法",
+      "agent": "main",
+      "start_time": "2026-12-21T16:20:42+08:00",
+      "end_time": "2026-12-21T16:20:51+08:00",
+      "duration_seconds": 10,
+      "status": "completed",
+      "summary": "说明Navicat通过SSH隧道连接生产PostgreSQL数据库的步骤与安全注意事项"
+    },
+    {
+      "id": "20261221-164000-b1eb",
+      "task": "解答PostgreSQL账户重置与Navicat报错",
+      "agent": "main",
+      "start_time": "2026-12-21T16:40:00+08:00",
+      "end_time": "2026-12-21T16:40:07+08:00",
+      "duration_seconds": 8,
+      "status": "completed",
+      "summary": "说明Navicat连接PG16报datlastsysoid不存在的原因及解决方案，并提供安全重置PG账户与密码的SQL步骤"
+    },
+    {
+      "id": "20261221-164147-69d9",
+      "task": "更新生产.env并迁移PostgreSQL账户",
+      "agent": "main",
+      "start_time": "2026-12-21T16:41:47+08:00",
+      "end_time": "2026-12-21T16:46:01+08:00",
+      "duration_seconds": 255,
+      "status": "completed",
+      "summary": "将生产PostgreSQL角色postgres重命名为qbb并更新密码（旧postgres已删除），同步更新远端backend/.env中的DB_USER/DB_PASSWORD/DATABASE_URL，重建PG容器健康检查并清理PM2旧环境变量重启后端，/health与/ready均200通过"
+    },
+    {
+      "id": "20261221-165353-0378",
+      "task": "调整前端涟漪/提示/备案号并关闭公开注册",
+      "agent": "main",
+      "start_time": "2026-12-21T16:53:53+08:00",
+      "end_time": "2026-12-21T16:54:45+08:00",
+      "duration_seconds": 53,
+      "status": "completed",
+      "summary": "移除鼠标移动涟漪与左下角提示，底部居中恢复蜀ICP备20010725号-4备案链接，并移除前端注册入口与注册接口封装，typecheck与build均通过"
+    },
+    {
+      "id": "20261221-165707-adf8",
+      "task": "梳理系统权限机制设计",
+      "agent": "main",
+      "start_time": "2026-12-21T16:57:07+08:00",
+      "end_time": "2026-12-21T16:57:16+08:00",
+      "duration_seconds": 9,
+      "status": "completed",
+      "summary": "梳理并说明后端双层权限模型（系统级角色UserPolicy与家庭级角色FamilyPolicy）、鉴权流程、各接口权限现状及注册接口风险"
+    },
+    {
+      "id": "20261221-165907-bb94",
+      "task": "注册接口仅管理员可用+修复备案链接颜色+优化池塘性能",
+      "agent": "main",
+      "start_time": "2026-12-21T16:59:07+08:00",
+      "end_time": "2026-12-21T17:00:29+08:00",
+      "duration_seconds": 83,
+      "status": "completed",
+      "summary": "注册接口改为仅admin可用并补e2e校验(9/9通过)，修复底部备案链接被Antd默认蓝色覆盖问题，完成池塘渲染引擎多项性能优化与显存释放，前端typecheck/build均通过"
+    },
+    {
+      "id": "20261221-170142-3d7d",
+      "task": "使用qgit提交并推送代码",
+      "agent": "main",
+      "start_time": "2026-12-21T17:01:42+08:00",
+      "end_time": "2026-12-21T17:02:00+08:00",
+      "duration_seconds": 19,
+      "status": "completed",
+      "summary": "通过 qgit 提交并推送 frontend 实现、池塘性能优化及后端注册接口权限调整"
     }
   ]
 }
