@@ -81,6 +81,66 @@
       "duration_seconds": 10,
       "status": "completed",
       "summary": "执行 qgit 提交并推送工时按日归档优化"
+    },
+    {
+      "id": "20261221-115527-55e7",
+      "task": "重构 NestJS12+TypeORM+PostgreSQL 后端骨架及账号/家庭/登录模块",
+      "agent": "main-agent",
+      "start_time": "2026-12-21T11:55:27+08:00",
+      "end_time": "2026-12-21T12:02:09+08:00",
+      "duration_seconds": 402,
+      "status": "completed",
+      "summary": "完成 NestJS 12 + TypeORM 1.1 + PostgreSQL backend 骨架、初始迁移、认证/登录/账号管理/家庭管理模块及单元与 E2E 测试验证（build/lint/test/test:e2e 全通过）"
+    },
+    {
+      "id": "20261221-133749-fd86",
+      "task": "新增实体中文字段注释约束并补全已有实体注释",
+      "agent": "main-agent",
+      "start_time": "2026-12-21T13:37:49+08:00",
+      "end_time": "2026-12-21T13:38:32+08:00",
+      "duration_seconds": 44,
+      "status": "completed",
+      "summary": "在根目录 AGENTS.md 与 backend/AGENTS.md 新增实体中文字段注释约束，并为现有 9 个实体文件补全类及全字段中文 JSDoc 注释，build 与 lint 均通过"
+    },
+    {
+      "id": "20261221-134123-a083",
+      "task": "新增所有注释优先使用简体中文约束并更新 .env.example",
+      "agent": "main-agent",
+      "start_time": "2026-12-21T13:41:23+08:00",
+      "end_time": "2026-12-21T13:41:34+08:00",
+      "duration_seconds": 12,
+      "status": "completed",
+      "summary": "在根目录 AGENTS.md 与 backend/AGENTS.md 新增注释优先使用简体中文约束，并更新 backend/.env.example 注释为简体中文"
+    },
+    {
+      "id": "20261221-134214-15dc",
+      "task": "将 backend/src 现有英文注释统一改为简体中文",
+      "agent": "main-agent",
+      "start_time": "2026-12-21T13:42:14+08:00",
+      "end_time": "2026-12-21T13:42:31+08:00",
+      "duration_seconds": 18,
+      "status": "completed",
+      "summary": "将 backend/src 及 backend/.gitignore 中所有剩余英文注释统一改为简体中文，build 与 lint 均通过"
+    },
+    {
+      "id": "20261221-140534-af90",
+      "task": "构建项目重构技能qref",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T14:05:34+08:00",
+      "end_time": "2026-12-21T14:06:12+08:00",
+      "duration_seconds": 39,
+      "status": "completed",
+      "summary": "创建项目级手动触发重构技能 .agents/skills/qref/SKILL.md"
+    },
+    {
+      "id": "20261221-140650-9c5c",
+      "task": "执行 qgit 提交并推送变动",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T14:06:50+08:00",
+      "end_time": null,
+      "duration_seconds": null,
+      "status": "in_progress",
+      "summary": ""
     }
   ]
 }

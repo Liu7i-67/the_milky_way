@@ -1,0 +1,25 @@
+import 'reflect-metadata';
+import { DataSource } from 'typeorm';
+import { ALL_ENTITIES } from './entities/index.js';
+import { InitAuthAndFamilies1766290000000 } from './migrations/1766290000000-InitAuthAndFamilies.js';
+
+const databaseUrl = process.env.DATABASE_URL;
+const ssl = process.env.DB_SSL === 'true' || process.env.DB_SSL === '1';
+
+export const AppDataSource = new DataSource({
+  type: 'postgres',
+  ...(databaseUrl
+    ? { url: databaseUrl }
+    : {
+        host: process.env.DB_HOST ?? 'localhost',
+        port: Number(process.env.DB_PORT ?? 5432),
+        username: process.env.DB_USER ?? 'postgres',
+        password: process.env.DB_PASSWORD ?? 'postgres',
+        database: process.env.DB_NAME ?? 'the_milky_way',
+      }),
+  ssl: ssl ? { rejectUnauthorized: false } : false,
+  entities: ALL_ENTITIES,
+  migrations: [InitAuthAndFamilies1766290000000],
+  synchronize: false,
+  logging: process.env.DB_LOGGING === 'true',
+});
