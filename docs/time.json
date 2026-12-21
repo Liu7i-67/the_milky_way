@@ -1,0 +1,36 @@
+{
+  "project": "the_milky_way",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "20261221-113604-6aa6",
+      "task": "新增项目工时记录技能约束与工时面板",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T11:36:04+08:00",
+      "end_time": "2026-12-21T11:36:51+08:00",
+      "duration_seconds": 47,
+      "status": "completed",
+      "summary": "创建 AGENTS.md、task-time-tracker 技能脚本、docs/time.json 及 script/time 工时面板"
+    },
+    {
+      "id": "20261221-113934-32c8",
+      "task": "构建项目级 qgit 技能",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T11:39:34+08:00",
+      "end_time": "2026-12-21T11:39:46+08:00",
+      "duration_seconds": 13,
+      "status": "completed",
+      "summary": "创建项目级手动触发技能 .agents/skills/qgit/SKILL.md"
+    },
+    {
+      "id": "20261221-114016-c5de",
+      "task": "执行 qgit 提交并推送全部变动",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T11:40:16+08:00",
+      "end_time": "2026-12-21T11:40:29+08:00",
+      "duration_seconds": 13,
+      "status": "completed",
+      "summary": "通过 qgit 提交并推送工时记录技能、工时面板与 qgit 技能"
+    }
+  ]
+}

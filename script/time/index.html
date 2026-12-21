@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>the_milky_way · 项目工时面板</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-elev: #121a30;
+      --bg-card: rgba(20, 29, 54, 0.82);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --accent-2: #a78bfa;
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.14);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background:
+        radial-gradient(900px 420px at 12% -10%, rgba(96, 165, 250, 0.14), transparent 60%),
+        radial-gradient(760px 380px at 88% -5%, rgba(167, 139, 250, 0.12), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(96, 165, 250, 0.25), rgba(167, 139, 250, 0.25));
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sync-info {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      margin-right: 4px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: rgba(51, 65, 85, 0.65);
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+
+    .btn-primary {
+      background: var(--accent-soft);
+      border-color: rgba(96, 165, 250, 0.4);
+      color: #bfdbfe;
+    }
+
+    .btn-primary:hover {
+      background: rgba(96, 165, 250, 0.24);
+    }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(18, 26, 48, 0.6);
+    }
+
+    .toggle input {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Alert Banner */
+    .banner {
+      display: none;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin-bottom: 18px;
+      border: 1px solid;
+    }
+
+    .banner.error {
+      display: block;
+      background: var(--danger-soft);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #fecaca;
+    }
+
+    .banner.warning {
+      display: block;
+      background: var(--warning-soft);
+      border-color: rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 520px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      backdrop-filter: blur(8px);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: #f8fafc;
+    }
+
+    .kpi-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+
+    /* Charts Row */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-title span {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .chart-box {
+      width: 100%;
+      min-height: 210px;
+      position: relative;
+    }
+
+    .agent-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .agent-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .agent-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .agent-name {
+      color: var(--text);
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 60%;
+    }
+
+    .agent-dur {
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.35s ease;
+    }
+
+    /* Toolbar + Table */
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .search-input {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      min-width: 240px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pills {
+      display: inline-flex;
+      border-radius: 10px;
+      padding: 3px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+    }
+
+    .pill {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--accent-soft);
+      color: #bfdbfe;
+      font-weight: 600;
+    }
+
+    select.sort-select {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.09);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: rgba(148, 163, 184, 0.05);
+    }
+
+    .task-title {
+      color: #f1f5f9;
+      font-weight: 500;
+    }
+
+    .task-summary {
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .mono {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .dur-main {
+      color: #f8fafc;
+      font-weight: 600;
+      font-family: var(--mono);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .dur-sec {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+    }
+
+    .agent-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(167, 139, 250, 0.14);
+      border: 1px solid rgba(167, 139, 250, 0.25);
+      color: #ddd6fe;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .badge-completed {
+      background: var(--success-soft);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.28);
+    }
+
+    .badge-running {
+      background: var(--warning-soft);
+      color: #fcd34d;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .badge-running .dot {
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .empty {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .empty code {
+      background: rgba(148, 163, 184, 0.12);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    /* Tooltip */
+    .svg-tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--border-strong);
+      color: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-family: var(--mono);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="8.5" stroke="#93c5fd" stroke-width="1.8" />
+            <path d="M12 7.5v4.8l3.2 2" stroke="#c4b5fd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div>
+          <h1 id="projectTitle">the_milky_way · 项目工时面板</h1>
+          <p id="sourceSubtitle">实时读取 docs/time.json，统计每次 Agent 任务耗时（秒）</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <span class="sync-info" id="syncTime">同步中...</span>
+        <label class="toggle">
+          <input type="checkbox" id="autoRefresh" checked />
+          自动刷新 (5s)
+        </label>
+        <button class="btn btn-primary" id="refreshBtn" type="button">立即刷新</button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner" role="alert"></div>
+
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">项目总工时</div>
+        <div class="kpi-value" id="kpiTotal">0秒</div>
+        <div class="kpi-sub" id="kpiTotalSec">0 s</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">今日工时</div>
+        <div class="kpi-value" id="kpiToday">0秒</div>
+        <div class="kpi-sub" id="kpiTodayCount">0 个任务</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">累计任务数</div>
+        <div class="kpi-value" id="kpiCount">0</div>
+        <div class="kpi-sub" id="kpiBreakdown">已完成 0 · 进行中 0</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">平均单次耗时</div>
+        <div class="kpi-value" id="kpiAvg">0秒</div>
+        <div class="kpi-sub" id="kpiAvgSec">0 s / 任务</div>
+      </div>
+    </section>
+
+    <section class="charts-grid">
+      <div class="card">
+        <h2 class="card-title">每日工时分布 <span>最近 14 个有记录日期</span></h2>
+        <div class="chart-box" id="dailyChart"></div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Agent 工时占比 <span>按累计秒数排序</span></h2>
+        <div class="agent-list" id="agentChart"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="table-toolbar">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="搜索任务名称、Agent、ID 或备注..."
+        />
+        <div class="toolbar-right">
+          <div class="pills" role="group" aria-label="状态筛选">
+            <button type="button" class="pill active" data-filter="all">全部</button>
+            <button type="button" class="pill" data-filter="completed">已完成</button>
+            <button type="button" class="pill" data-filter="in_progress">进行中</button>
+          </div>
+          <select id="sortSelect" class="sort-select" aria-label="排序方式">
+            <option value="newest">最新开始优先</option>
+            <option value="oldest">最早开始优先</option>
+            <option value="longest">耗时最长优先</option>
+            <option value="shortest">耗时最短优先</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>任务</th>
+              <th>Agent</th>
+              <th>开始时间</th>
+              <th>完成时间</th>
+              <th>耗时</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody id="taskBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="tooltip" class="svg-tooltip"></div>
+
+  <script>
+    const state = {
+      project: 'the_milky_way',
+      tasks: [],
+      filter: 'all',
+      search: '',
+      sort: 'newest',
+    };
+
+    const els = {
+      projectTitle: document.getElementById('projectTitle'),
+      sourceSubtitle: document.getElementById('sourceSubtitle'),
+      syncTime: document.getElementById('syncTime'),
+      autoRefresh: document.getElementById('autoRefresh'),
+      refreshBtn: document.getElementById('refreshBtn'),
+      banner: document.getElementById('banner'),
+      kpiTotal: document.getElementById('kpiTotal'),
+      kpiTotalSec: document.getElementById('kpiTotalSec'),
+      kpiToday: document.getElementById('kpiToday'),
+      kpiTodayCount: document.getElementById('kpiTodayCount'),
+      kpiCount: document.getElementById('kpiCount'),
+      kpiBreakdown: document.getElementById('kpiBreakdown'),
+      kpiAvg: document.getElementById('kpiAvg'),
+      kpiAvgSec: document.getElementById('kpiAvgSec'),
+      dailyChart: document.getElementById('dailyChart'),
+      agentChart: document.getElementById('agentChart'),
+      searchInput: document.getElementById('searchInput'),
+      sortSelect: document.getElementById('sortSelect'),
+      taskBody: document.getElementById('taskBody'),
+      tooltip: document.getElementById('tooltip'),
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDuration(seconds) {
+      const s = Math.max(0, Math.round(Number(seconds) || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const rem = s % 60;
+      if (h > 0) return `${h}时 ${m}分 ${rem}秒`;
+      if (m > 0) return `${m}分 ${rem}秒`;
+      return `${rem}秒`;
+    }
+
+    function formatTime(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function getDateKey(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso).slice(0, 10);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function getTodayKey() {
+      return getDateKey(new Date().toISOString());
+    }
+
+    function effectiveDuration(task) {
+      if (typeof task.duration_seconds === 'number' && Number.isFinite(task.duration_seconds)) {
+        return Math.max(0, Math.round(task.duration_seconds));
+      }
+      if (task.status === 'in_progress' && task.start_time) {
+        const start = new Date(task.start_time).getTime();
+        if (!Number.isNaN(start)) {
+          return Math.max(0, Math.floor((Date.now() - start) / 1000));
+        }
+      }
+      return 0;
+    }
+
+    function showBanner(kind, message) {
+      if (!message) {
+        els.banner.className = 'banner';
+        els.banner.textContent = '';
+        return;
+      }
+      els.banner.className = `banner ${kind}`;
+      els.banner.textContent = message;
+    }
+
+    function renderKPIs() {
+      const tasks = state.tasks;
+      const todayKey = getTodayKey();
+      let totalSec = 0;
+      let todaySec = 0;
+      let todayCount = 0;
+      let completedCount = 0;
+      let runningCount = 0;
+      let completedSec = 0;
+
+      for (const t of tasks) {
+        const dur = effectiveDuration(t);
+        totalSec += dur;
+        if (getDateKey(t.start_time) === todayKey) {
+          todaySec += dur;
+          todayCount += 1;
+        }
+        if (t.status === 'completed') {
+          completedCount += 1;
+          completedSec += dur;
+        } else {
+          runningCount += 1;
+        }
+      }
+
+      const avgSec = completedCount > 0 ? Math.round(completedSec / completedCount) : (tasks.length > 0 ? Math.round(totalSec / tasks.length) : 0);
+
+      els.kpiTotal.textContent = formatDuration(totalSec);
+      els.kpiTotalSec.textContent = `${totalSec.toLocaleString()} s`;
+      els.kpiToday.textContent = formatDuration(todaySec);
+      els.kpiTodayCount.textContent = `${todayCount} 个任务 · ${todaySec.toLocaleString()} s`;
+      els.kpiCount.textContent = String(tasks.length);
+      els.kpiBreakdown.textContent = `已完成 ${completedCount} · 进行中 ${runningCount}`;
+      els.kpiAvg.textContent = formatDuration(avgSec);
+      els.kpiAvgSec.textContent = `${avgSec.toLocaleString()} s / 任务`;
+    }
+
+    function renderDailyChart() {
+      const byDay = new Map();
+      for (const t of state.tasks) {
+        const key = getDateKey(t.start_time);
+        if (!key) continue;
+        byDay.set(key, (byDay.get(key) || 0) + effectiveDuration(t));
+      }
+
+      const entries = Array.from(byDay.entries())
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .slice(-14);
+
+      if (entries.length === 0) {
+        els.dailyChart.innerHTML = '<div class="empty">暂无工时记录，开始一个任务后这里将显示每日分布。</div>';
+        return;
+      }
+
+      const width = 620;
+      const height = 210;
+      const padLeft = 48;
+      const padRight = 16;
+      const padTop = 18;
+      const padBottom = 34;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+      const maxVal = Math.max(10, ...entries.map((e) => e[1]));
+
+      const step = plotW / entries.length;
+      const barW = Math.min(44, Math.max(12, step * 0.56));
+
+      let gridSvg = '';
+      for (let i = 0; i <= 3; i++) {
+        const val = Math.round((maxVal * i) / 3);
+        const y = padTop + plotH - (plotH * i) / 3;
+        gridSvg += `
+          <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="3,4" />
+          <text x="${padLeft - 8}" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="11" font-family="ui-monospace, monospace">${val}s</text>
+        `;
+      }
+
+      const barsSvg = entries.map(([day, sec], idx) => {
+        const h = Math.max(4, (sec / maxVal) * plotH);
+        const x = padLeft + idx * step + (step - barW) / 2;
+        const y = padTop + plotH - h;
+        const shortDay = day.slice(5);
+        return `
+          <g class="bar-group" data-tip="${escapeHtml(`${day}: ${formatDuration(sec)} (${sec}s)`)}">
+            <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="6" fill="url(#barGrad)" />
+            <text x="${x + barW / 2}" y="${height - 12}" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="ui-monospace, monospace">${shortDay}</text>
+          </g>
+        `;
+      }).join('');
+
+      els.dailyChart.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" width="100%" height="210" role="img" aria-label="每日工时柱状图">
+          <defs>
+            <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#60a5fa" />
+              <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.75" />
+            </linearGradient>
+          </defs>
+          ${gridSvg}
+          ${barsSvg}
+        </svg>
+      `;
+
+      els.dailyChart.querySelectorAll('.bar-group').forEach((g) => {
+        g.addEventListener('mouseenter', (ev) => {
+          els.tooltip.textContent = g.getAttribute('data-tip') || '';
+          els.tooltip.style.opacity = '1';
+          moveTooltip(ev);
+        });
+        g.addEventListener('mousemove', moveTooltip);
+        g.addEventListener('mouseleave', () => {
+          els.tooltip.style.opacity = '0';
+        });
+      });
+    }
+
+    function moveTooltip(ev) {
+      els.tooltip.style.left = `${ev.clientX + 12}px`;
+      els.tooltip.style.top = `${ev.clientY - 28}px`;
+    }
+
+    function renderAgentChart() {
+      const byAgent = new Map();
+      let total = 0;
+      for (const t of state.tasks) {
+        const agent = t.agent || 'main';
+        const dur = effectiveDuration(t);
+        byAgent.set(agent, (byAgent.get(agent) || 0) + dur);
+        total += dur;
+      }
+
+      const items = Array.from(byAgent.entries()).sort((a, b) => b[1] - a[1]);
+      if (items.length === 0) {
+        els.agentChart.innerHTML = '<div class="empty">暂无 Agent 工时数据。</div>';
+        return;
+      }
+
+      const denom = Math.max(1, total);
+      els.agentChart.innerHTML = items.map(([agent, sec]) => {
+        const pct = Math.round((sec / denom) * 100);
+        return `
+          <div class="agent-row">
+            <div class="agent-meta">
+              <span class="agent-name">${escapeHtml(agent)}</span>
+              <span class="agent-dur">${formatDuration(sec)} · ${pct}%</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: ${Math.max(2, pct)}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTable() {
+      const kw = state.search.trim().toLowerCase();
+      let rows = state.tasks.filter((t) => {
+        if (state.filter !== 'all' && t.status !== state.filter) return false;
+        if (!kw) return true;
+        const hay = `${t.id || ''} ${t.task || ''} ${t.agent || ''} ${t.summary || ''}`.toLowerCase();
+        return hay.includes(kw);
+      });
+
+      rows.sort((a, b) => {
+        if (state.sort === 'newest') return String(b.start_time || '').localeCompare(String(a.start_time || ''));
+        if (state.sort === 'oldest') return String(a.start_time || '').localeCompare(String(b.start_time || ''));
+        if (state.sort === 'longest') return effectiveDuration(b) - effectiveDuration(a);
+        if (state.sort === 'shortest') return effectiveDuration(a) - effectiveDuration(b);
+        return 0;
+      });
+
+      if (rows.length === 0) {
+        els.taskBody.innerHTML = `
+          <tr>
+            <td colspan="6">
+              <div class="empty">
+                当前筛选下没有任务记录。<br />
+                可通过 <code>python .agents/skills/task-time-tracker/scripts/record_time.py start --task "任务名"</code> 添加记录。
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      els.taskBody.innerHTML = rows.map((t) => {
+        const dur = effectiveDuration(t);
+        const isRunning = t.status === 'in_progress';
+        const badgeHtml = isRunning
+          ? '<span class="badge badge-running"><span class="dot"></span>进行中</span>'
+          : '<span class="badge badge-completed"><span class="dot"></span>已完成</span>';
+        const summaryHtml = t.summary ? `<div class="task-summary">${escapeHtml(t.summary)}</div>` : '';
+        return `
+          <tr>
+            <td>
+              <div class="task-title">${escapeHtml(t.task || '(未命名任务)')}</div>
+              ${summaryHtml}
+              <div class="dur-sec">${escapeHtml(t.id || '')}</div>
+            </td>
+            <td><span class="agent-tag">${escapeHtml(t.agent || 'main')}</span></td>
+            <td class="mono">${escapeHtml(formatTime(t.start_time))}</td>
+            <td class="mono">${isRunning ? '计时中…' : escapeHtml(formatTime(t.end_time))}</td>
+            <td>
+              <div class="dur-main">${formatDuration(dur)}</div>
+              <div class="dur-sec">${dur.toLocaleString()} 秒</div>
+            </td>
+            <td>${badgeHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      els.projectTitle.textContent = `${state.project} · 项目工时面板`;
+      renderKPIs();
+      renderDailyChart();
+      renderAgentChart();
+      renderTable();
+    }
+
+    async function fetchData() {
+      try {
+        const res = await fetch('/api/time', { cache: 'no-store' });
+        const data = await res.json();
+        if (!res.ok) {
+          showBanner('error', data.error || `请求失败 (${res.status})`);
+          return;
+        }
+        state.project = data.project || 'the_milky_way';
+        state.tasks = Array.isArray(data.tasks) ? data.tasks : [];
+        if (data._source) {
+          els.sourceSubtitle.textContent = `实时读取 ${data._source}，统计每次 Agent 任务耗时（秒）`;
+        }
+        showBanner(data._warning ? 'warning' : '', data._warning || '');
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        els.syncTime.textContent = `已同步 ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+        renderAll();
+      } catch (err) {
+        showBanner('error', `无法连接工时面板后端：${err.message}`);
+      }
+    }
+
+    els.refreshBtn.addEventListener('click', fetchData);
+
+    els.searchInput.addEventListener('input', (e) => {
+      state.search = e.target.value;
+      renderTable();
+    });
+
+    els.sortSelect.addEventListener('change', (e) => {
+      state.sort = e.target.value;
+      renderTable();
+    });
+
+    document.querySelectorAll('.pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pill').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.filter = btn.dataset.filter || 'all';
+        renderTable();
+      });
+    });
+
+    // Periodically fetch latest docs/time.json
+    setInterval(() => {
+      if (els.autoRefresh.checked) fetchData();
+    }, 5000);
+
+    // Tick live elapsed time for any in_progress task every second
+    setInterval(() => {
+      if (state.tasks.some((t) => t.status === 'in_progress')) {
+        renderKPIs();
+        renderTable();
+      }
+    }, 1000);
+
+    fetchData();
+  </script>
+</body>
+</html>
