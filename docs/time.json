@@ -321,6 +321,16 @@
       "duration_seconds": 19,
       "status": "completed",
       "summary": "通过 qgit 提交并推送 frontend 实现、池塘性能优化及后端注册接口权限调整"
+    },
+    {
+      "id": "20261221-170823-0302",
+      "task": "优化qdep技能并部署前端与配置Nginx",
+      "agent": "antigravity",
+      "start_time": "2026-12-21T17:08:23+08:00",
+      "end_time": "2026-12-21T17:10:10+08:00",
+      "duration_seconds": 108,
+      "status": "completed",
+      "summary": "拆分 qdep 前后端部署子文档，构建 frontend 产物至 web/ 并提交推送，随后服务器拉取并配置 Nginx 3607 端口托管"
     }
   ]
 }

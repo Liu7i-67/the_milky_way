@@ -40,7 +40,10 @@ export default defineConfig({
   },
   output: {
     distPath: {
-      root: 'dist',
+      // 构建产物直接输出至仓库根目录 web/，供服务器 Nginx 托管部署
+      root: '../web',
     },
+    // 输出目录位于 frontend/ 之外，显式开启清理以避免旧版静态资源残留
+    cleanDistPath: true,
   },
 });
