@@ -29,12 +29,21 @@ description: >-
    - 若用户已指定提交信息，优先使用用户提供的信息。
    - 否则根据实际改动内容生成一条简明、准确的提交信息，**备注内容必须使用简体中文**（可保留 `feat:` / `fix:` / `docs:` / `chore:` 等前缀，前缀后的描述必须为简体中文，例如 `chore: 新增任务工时记录技能与工时面板`）。
 
-3. **暂存全部变动并提交、推送**（Windows PowerShell 5.1 语法）
+3. **先结束本次任务的工时记录（避免推送后 `docs/time.json` 残留未提交）**
+   - 若本次任务已激活 [task-time-tracker](../task-time-tracker/SKILL.md) 并记录了 `start`，**必须**在 `git add -A` **之前**先执行 `finish`：
+     ```powershell
+     python .agents/skills/task-time-tracker/scripts/record_time.py finish --id "<id>" --summary "<简短备注>"
+     ```
+   - 这样 `docs/time.json`（以及按日归档可能更新的 `docs/config.json`、`docs/time/YYYY-MM-DD.json`）会被一并纳入本次提交。
+   - **严禁**在 `git commit` / `git push` 完成后再次调用 `record_time.py finish` 或修改 `docs/time.json`（避免推送后工作区永远残留一个未提交文件）。
+
+4. **暂存全部变动并提交、推送**（Windows PowerShell 5.1 语法）
    ```powershell
    git add -A; if ($LASTEXITCODE -eq 0) { git commit -m "<提交信息>" }; if ($LASTEXITCODE -eq 0) { git push }
    ```
    - 若当前分支尚未设置上游分支，改用 `git push -u origin <当前分支>`。
 
-4. **输出简洁结果**
+5. **校验工作区干净并输出简洁结果**
+   - 执行 `git status -s` 确认推送后工作区为空（无残留未提交文件，特别是 `docs/time.json`）。
    - 报告：分支名、提交哈希（`git rev-parse --short HEAD`）、提交信息、推送结果。
    - 若 `commit` 或 `push` 失败，原样报告错误信息并停止，**禁止**擅自执行 `git push --force`、`git reset --hard` 或跳过钩子（`--no-verify`）。

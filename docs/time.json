@@ -137,10 +137,110 @@
       "task": "执行 qgit 提交并推送变动",
       "agent": "Antigravity",
       "start_time": "2026-12-21T14:06:50+08:00",
-      "end_time": null,
-      "duration_seconds": null,
-      "status": "in_progress",
-      "summary": ""
+      "end_time": "2026-12-21T14:07:21+08:00",
+      "duration_seconds": 32,
+      "status": "completed",
+      "summary": "通过 qgit 提交并推送后端服务骨架、qref 重构技能及中文注释规范"
+    },
+    {
+      "id": "20261221-141517-1314",
+      "task": "测试SSH密钥访问1.12.56.62云服务器",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T14:15:17+08:00",
+      "end_time": "2026-12-21T14:15:43+08:00",
+      "duration_seconds": 26,
+      "status": "completed",
+      "summary": "成功通过临时受限权限副本使用 yinhe.pem SSH 登录 root@1.12.56.62（VM-0-8-opencloudos），并已清理临时副本"
+    },
+    {
+      "id": "20261221-141755-59d1",
+      "task": "检查1.12.56.62服务器状态与后端部署条件",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T14:17:55+08:00",
+      "end_time": "2026-12-21T14:18:34+08:00",
+      "duration_seconds": 40,
+      "status": "completed",
+      "summary": "完成1.12.56.62服务器资源、端口、服务、数据库及SafeLine证书目录检查"
+    },
+    {
+      "id": "20261221-151648-98c6",
+      "task": "检查1.12.56.62服务器8007端口占用情况",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T15:16:48+08:00",
+      "end_time": "2026-12-21T15:16:56+08:00",
+      "duration_seconds": 8,
+      "status": "completed",
+      "summary": "确认8007端口被PM2进程midway_app（旧版midway后端，雷池koa.llylq.cn上游）占用"
+    },
+    {
+      "id": "20261221-151812-4c39",
+      "task": "检查1.12.56.62服务器8607端口是否可用",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T15:18:12+08:00",
+      "end_time": "2026-12-21T15:18:29+08:00",
+      "duration_seconds": 17,
+      "status": "completed",
+      "summary": "确认8607端口空闲，无进程监听及SafeLine/Nginx引用"
+    },
+    {
+      "id": "20261221-151959-0ecd",
+      "task": "部署backend服务到1.12.56.62服务器（8607端口）",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T15:19:59+08:00",
+      "end_time": "2026-12-21T15:23:03+08:00",
+      "duration_seconds": 184,
+      "status": "completed",
+      "summary": "完成backend部署：上传至/home/qbb/github/the_milky_way/backend、通过腾讯云镜像启动PostgreSQL 16容器、完成构建与数据库迁移、PM2启动the_milky_way_backend监听8607端口，/health与/ready均返回200"
+    },
+    {
+      "id": "20261221-152320-71f4",
+      "task": "切换服务器代码同步方式为GitHub SSH拉取",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T15:23:20+08:00",
+      "end_time": "2026-12-21T15:23:58+08:00",
+      "duration_seconds": 39,
+      "status": "completed",
+      "summary": "已将服务器/home/qbb/github/the_milky_way切换为git@github.com:Liu7i-67/the_milky_way.git的master分支干净克隆，保留.env(600)与node_modules/dist，重启PM2并验证健康检查200"
+    },
+    {
+      "id": "20261221-152544-8ed3",
+      "task": "构建项目级手动部署技能qdep",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T15:25:44+08:00",
+      "end_time": "2026-12-21T15:26:06+08:00",
+      "duration_seconds": 23,
+      "status": "completed",
+      "summary": "创建项目级手动触发部署技能 .agents/skills/qdep/SKILL.md，固化 GitHub SSH 拉取 master + 仅变动时单传未入库文件及 8607/PM2/PostgreSQL/SafeLine 部署规范"
+    },
+    {
+      "id": "20261221-154929-3820",
+      "task": "将后端HTTPS域名api.llylq.cn写入qdep技能",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T15:49:29+08:00",
+      "end_time": "2026-12-21T15:49:34+08:00",
+      "duration_seconds": 6,
+      "status": "completed",
+      "summary": "已将后端对外域名 https://api.llylq.cn 写入 .agents/skills/qdep/SKILL.md 的环境信息、健康检查校验命令及汇报清单"
+    },
+    {
+      "id": "20261221-155259-154b",
+      "task": "优化qgit技能避免推送后docs/time.json未提交",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T15:52:59+08:00",
+      "end_time": "2026-12-21T15:53:04+08:00",
+      "duration_seconds": 5,
+      "status": "completed",
+      "summary": "优化 .agents/skills/qgit/SKILL.md：要求在 git add -A 前先执行 record_time.py finish，禁止推送后再修改 docs/time.json，并增加推送后 git status -s 校验"
+    },
+    {
+      "id": "20261221-155452-f52f",
+      "task": "执行qgit提交并推送当前变动",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T15:54:52+08:00",
+      "end_time": "2026-12-21T15:55:01+08:00",
+      "duration_seconds": 10,
+      "status": "completed",
+      "summary": "执行qgit提交并推送qdep技能、qgit优化及工时记录"
     }
   ]
 }
