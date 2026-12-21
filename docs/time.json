@@ -331,6 +331,66 @@
       "duration_seconds": 108,
       "status": "completed",
       "summary": "拆分 qdep 前后端部署子文档，构建 frontend 产物至 web/ 并提交推送，随后服务器拉取并配置 Nginx 3607 端口托管"
+    },
+    {
+      "id": "20261221-171338-1dd1",
+      "task": "排查前端登录跨域报错与CORS配置",
+      "agent": "antigravity",
+      "start_time": "2026-12-21T17:13:38+08:00",
+      "end_time": "2026-12-21T17:13:54+08:00",
+      "duration_seconds": 17,
+      "status": "completed",
+      "summary": "确认本地及服务器 backend/.env 中 CORS_ORIGINS 缺少 https://new.llylq.cn"
+    },
+    {
+      "id": "20261221-171514-d3c8",
+      "task": "同步backend/.env并重启后端服务",
+      "agent": "antigravity",
+      "start_time": "2026-12-21T17:15:14+08:00",
+      "end_time": "2026-12-21T17:16:58+08:00",
+      "duration_seconds": 105,
+      "status": "completed",
+      "summary": "同步 backend/.env 至服务器，排查并注释掉模板残留的占位 DATABASE_URL，重启 the_milky_way_backend 并验证健康检查与 https://new.llylq.cn CORS 预检通过"
+    },
+    {
+      "id": "20261221-171805-4a2a",
+      "task": "说明DATABASE_URL正确格式",
+      "agent": "antigravity",
+      "start_time": "2026-12-21T17:18:05+08:00",
+      "end_time": "2026-12-21T17:18:10+08:00",
+      "duration_seconds": 6,
+      "status": "completed",
+      "summary": "说明正确的 DATABASE_URL 拼接格式及无需额外 URL 编码"
+    },
+    {
+      "id": "20261221-171943-aceb",
+      "task": "同步注释DATABASE_URL后的.env并验证后端部署流程",
+      "agent": "antigravity",
+      "start_time": "2026-12-21T17:19:43+08:00",
+      "end_time": "2026-12-21T17:20:15+08:00",
+      "duration_seconds": 33,
+      "status": "completed",
+      "summary": "同步注释 DATABASE_URL 后的 backend/.env 并模拟验证完整后端部署链路（git pull、PG 健康检查、source .env + migration:show、PM2 重启、健康检查及 CORS 预检）全部通过"
+    },
+    {
+      "id": "20261221-175405-e727",
+      "task": "网站图标、菜单优化、最近访问拓展坞与角色权限系统",
+      "agent": "main",
+      "start_time": "2026-12-21T17:54:05+08:00",
+      "end_time": "2026-12-21T17:59:04+08:00",
+      "duration_seconds": 300,
+      "status": "completed",
+      "summary": "完成网站图标、全宽菜单与搜索框、底部拓展坞、RBAC角色/权限管理及qbb超管SQL与保护逻辑，前后端构建及30项单测通过"
+    },
+    {
+      "id": "20261221-175935-0744",
+      "task": "qgit 提交并推送改动",
+      "agent": "main",
+      "start_time": "2026-12-21T17:59:35+08:00",
+      "end_time": "2026-12-21T17:59:49+08:00",
+      "duration_seconds": 15,
+      "status": "completed",
+      "summary": "暂存全部变动并提交推送至 master 分支"
     }
   ]
 }

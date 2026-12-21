@@ -1,38 +1,106 @@
-import { Tag, Tooltip } from 'antd';
-import { Home, LogOut, X } from 'lucide-react';
-import type { FamilySummary, SystemModule, ThemePreference, TimeMode, UserInfo } from '@/types';
-import { SYSTEM_MODULES } from '@/constants/systemModules';
+import { useMemo, useState } from 'react';
+import { Empty, Tag, Tooltip } from 'antd';
+import { ArrowLeft, Crown, Home, LogOut, Search, X } from 'lucide-react';
+import type {
+  FamilySummary,
+  RecentModuleAccessDTO,
+  SystemModule,
+  ThemePreference,
+  TimeMode,
+  UserAccessContext,
+  UserInfo,
+} from '@/types';
+import {
+  SYSTEM_MODULES,
+  mapMenuModuleToSystemModule,
+  resolveModuleIcon,
+} from '@/constants/systemModules';
 import { RealisticDuckSVG } from '@/components/duck/RealisticDuckSVG';
 import { ThemeSwitcher } from '@/components/theme/ThemeSwitcher';
+import { RoleManagementPanel } from '@/components/rbac/RoleManagementPanel';
+import { PermissionManagementPanel } from '@/components/rbac/PermissionManagementPanel';
 
 export interface SystemMenuPanelProps {
   timeMode: TimeMode;
   visible: boolean;
   user: UserInfo | null;
+  access: UserAccessContext | null;
+  recentModules: RecentModuleAccessDTO[];
   families: FamilySummary[];
   activeModuleId: string | null;
   themePreference: ThemePreference;
   onSelectTheme: (id: ThemePreference) => void;
   onModuleClick: (mod: SystemModule) => void;
+  onBackToMenu: () => void;
   onLogout: () => void;
   onClose: () => void;
 }
 
-/** 形态 C：登录成功后的接近全屏磨砂功能模块菜单弹窗（无遮罩层，四周留白） */
+/**
+ * 形态 C：登录成功后的接近全屏磨砂功能模块菜单弹窗
+ * - 全宽平铺自适应换行布局（取消两端过多留白）
+ * - 顶部内置菜单搜索框
+ * - 根据后端权限上下文过滤可见菜单
+ * - 内置「角色管理」「权限管理」模块工作区
+ * - 激活菜单后底部展示磨砂拓展坞，呈现后端持久化记录的最近 3 个访问模块
+ */
 export const SystemMenuPanel = ({
   timeMode,
   visible,
   user,
+  access,
+  recentModules,
   families,
   activeModuleId,
   themePreference,
   onSelectTheme,
   onModuleClick,
+  onBackToMenu,
   onLogout,
   onClose,
 }: SystemMenuPanelProps) => {
+  const [keyword, setKeyword] = useState('');
+  const isDay = timeMode === 'day';
   const displayName = user?.nickname || user?.username || '湖畔访客';
   const primaryFamily = families[0];
+  const isSuperAdmin = access?.isSuperAdmin || user?.role === 'admin';
+
+  // 基于后端 /api/v1/auth/access 返回的可见菜单进行展示与权限检查
+  const availableModules = useMemo<SystemModule[]>(() => {
+    if (access) {
+      return access.menus.map(mapMenuModuleToSystemModule);
+    }
+    // 权限上下文加载瞬间：仅超级管理员兜底显示全部，普通用户不越权预展示
+    if (user?.role === 'admin') {
+      return SYSTEM_MODULES;
+    }
+    return [];
+  }, [access, user?.role]);
+
+  // 搜索框实时过滤
+  const filteredModules = useMemo(() => {
+    const q = keyword.trim().toLowerCase();
+    if (!q) return availableModules;
+    return availableModules.filter(
+      (mod) =>
+        mod.name.toLowerCase().includes(q) ||
+        mod.description.toLowerCase().includes(q) ||
+        mod.id.toLowerCase().includes(q)
+    );
+  }, [availableModules, keyword]);
+
+  const activeModule = useMemo(
+    () => availableModules.find((m) => m.id === activeModuleId) ?? null,
+    [availableModules, activeModuleId]
+  );
+
+  // 当前是否进入内置子模块页面（角色管理 / 权限管理）
+  const isEmbeddedModuleOpen =
+    activeModuleId === 'roles' || activeModuleId === 'permissions';
+
+  // 底部拓展坞最多展示最近 3 个访问过的模块
+  const dockItems = useMemo(() => recentModules.slice(0, 3), [recentModules]);
+  const showDock = dockItems.length > 0;
 
   return (
     <div
@@ -42,35 +110,69 @@ export const SystemMenuPanel = ({
           : 'opacity-0 scale-95 pointer-events-none'
       }`}
     >
-      {/* 顶部栏：欢迎信息 + 当前家庭标签 + 主题切换器 + 退出 / 返回湖面 */}
+      {/* 顶部栏：标题与账号信息 + 菜单搜索框 + 主题切换 + 退出/收起 */}
       <header
-        className={`flex flex-wrap items-center justify-between gap-3 px-6 sm:px-9 py-4 sm:py-5 border-b shrink-0 ${
-          timeMode === 'day' ? 'border-slate-900/10' : 'border-white/12'
+        className={`flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b shrink-0 ${
+          isDay ? 'border-slate-900/10' : 'border-white/12'
         }`}
       >
-        <div className="flex items-center gap-3.5 min-w-0">
-          <div
-            className={`w-11 h-11 rounded-2xl border flex items-center justify-center shadow-inner shrink-0 ${
-              timeMode === 'day'
-                ? 'bg-white/75 border-white'
-                : 'bg-white/10 border-white/20'
-            }`}
-          >
-            <RealisticDuckSVG className="w-9 h-9" timeMode={timeMode} />
-          </div>
+        <div className="flex items-center gap-3 min-w-0">
+          {isEmbeddedModuleOpen ? (
+            <button
+              type="button"
+              onClick={onBackToMenu}
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer shrink-0 ${
+                isDay
+                  ? 'bg-white/70 hover:bg-white border-slate-200/80 text-slate-700'
+                  : 'bg-white/10 hover:bg-white/20 border-white/15 text-white/90'
+              }`}
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>返回菜单</span>
+            </button>
+          ) : (
+            <div
+              className={`w-10 h-10 rounded-2xl border flex items-center justify-center shadow-inner shrink-0 ${
+                isDay
+                  ? 'bg-white/75 border-white'
+                  : 'bg-white/10 border-white/20'
+              }`}
+            >
+              <RealisticDuckSVG className="w-8 h-8" timeMode={timeMode} />
+            </div>
+          )}
+
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-lg sm:text-xl font-bold tracking-tight">系统功能菜单</h2>
-              {user?.role === 'admin' && (
+              <h2 className="text-base sm:text-lg font-bold tracking-tight truncate">
+                {isEmbeddedModuleOpen && activeModule
+                  ? activeModule.name
+                  : '系统功能菜单'}
+              </h2>
+              {isSuperAdmin ? (
                 <Tag color="gold" variant="filled" className="!m-0 !rounded-full !text-[11px]">
-                  管理员
+                  <Crown className="w-3 h-3 inline mr-1 -mt-0.5" />
+                  超级管理员
+                </Tag>
+              ) : (
+                <Tag color="default" variant="filled" className="!m-0 !rounded-full !text-[11px]">
+                  普通用户
+                </Tag>
+              )}
+              {access && (
+                <Tag
+                  color={access.dataScope === 'all' ? 'blue' : 'cyan'}
+                  variant="filled"
+                  className="!m-0 !rounded-full !text-[11px]"
+                >
+                  数据：{access.dataScope === 'all' ? '全部' : '我创建的'}
                 </Tag>
               )}
               {primaryFamily && (
                 <Tooltip title={`当前家庭共 ${primaryFamily.memberCount} 位成员`}>
                   <Tag
                     icon={<Home className="w-3 h-3 inline mr-1 -mt-0.5" />}
-                    color={timeMode === 'day' ? 'cyan' : 'blue'}
+                    color={isDay ? 'cyan' : 'blue'}
                     variant="filled"
                     className="!m-0 !rounded-full !text-[11px]"
                   >
@@ -80,18 +182,55 @@ export const SystemMenuPanel = ({
               )}
             </div>
             <p
-              className={`text-xs sm:text-sm truncate ${
-                timeMode === 'day' ? 'text-slate-600' : 'text-white/65'
+              className={`text-xs truncate ${
+                isDay ? 'text-slate-600' : 'text-white/65'
               }`}
             >
               你好，{displayName}
               {user?.username && user.username !== displayName ? `（@${user.username}）` : ''}
-              {' · '}共 {SYSTEM_MODULES.length} 个功能模块
+              {' · '}可见 {availableModules.length} 个功能模块
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+        {/* 顶部搜索框（菜单模式下展示） */}
+        {!isEmbeddedModuleOpen && (
+          <div className="order-3 lg:order-2 w-full lg:w-72 xl:w-80">
+            <div
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border transition-all ${
+                isDay
+                  ? 'bg-white/70 focus-within:bg-white border-slate-300/70 focus-within:border-sky-400 text-slate-800'
+                  : 'bg-white/10 focus-within:bg-white/15 border-white/18 focus-within:border-sky-300/70 text-white'
+              }`}
+            >
+              <Search
+                className={`w-4 h-4 shrink-0 ${
+                  isDay ? 'text-slate-500' : 'text-white/60'
+                }`}
+              />
+              <input
+                type="text"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                placeholder="搜索菜单功能模块..."
+                aria-label="搜索菜单功能模块"
+                className={`w-full bg-transparent text-xs sm:text-sm outline-none placeholder:text-current/50`}
+              />
+              {keyword && (
+                <button
+                  type="button"
+                  onClick={() => setKeyword('')}
+                  aria-label="清空搜索"
+                  className="p-0.5 rounded-md opacity-60 hover:opacity-100 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        <div className="order-2 lg:order-3 flex flex-wrap items-center gap-2">
           <ThemeSwitcher
             inModal
             timeMode={timeMode}
@@ -102,8 +241,8 @@ export const SystemMenuPanel = ({
           <button
             type="button"
             onClick={onLogout}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all cursor-pointer ${
-              timeMode === 'day'
+            className={`flex items-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all cursor-pointer ${
+              isDay
                 ? 'bg-white/60 hover:bg-white/90 border-slate-200/80 text-slate-700'
                 : 'bg-white/10 hover:bg-white/20 border-white/15 text-white/90'
             }`}
@@ -118,7 +257,7 @@ export const SystemMenuPanel = ({
             aria-label="收起菜单返回湖面"
             title="收起并返回湖面"
             className={`p-2 rounded-xl border transition-all cursor-pointer ${
-              timeMode === 'day'
+              isDay
                 ? 'bg-white/60 hover:bg-white/90 border-slate-200/80 text-slate-600 hover:text-slate-900'
                 : 'bg-white/10 hover:bg-white/20 border-white/15 text-white/75 hover:text-white'
             }`}
@@ -128,53 +267,147 @@ export const SystemMenuPanel = ({
         </div>
       </header>
 
-      {/* 主体区域：平铺展示所有功能模块 */}
-      <div className="flex-1 overflow-y-auto px-6 sm:px-10 py-7 sm:py-9">
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5 max-w-6xl mx-auto">
-          {SYSTEM_MODULES.map((mod) => {
-            const Icon = mod.icon;
-            const isActive = activeModuleId === mod.id;
-            return (
-              <button
-                key={mod.id}
-                type="button"
-                onClick={() => onModuleClick(mod)}
-                className={`group flex flex-col items-center justify-center py-5 px-3 rounded-3xl border transition-all duration-300 cursor-pointer ${
-                  isActive
-                    ? timeMode === 'day'
-                      ? 'bg-white/85 border-sky-400/75 shadow-lg scale-[1.02]'
-                      : 'bg-white/20 border-sky-300/60 shadow-lg scale-[1.02]'
-                    : timeMode === 'day'
-                    ? 'bg-white/44 hover:bg-white/80 border-white/65 hover:border-white shadow-sm hover:shadow-xl'
-                    : 'bg-white/6 hover:bg-white/15 border-white/10 hover:border-white/25 hover:shadow-xl'
-                }`}
-              >
-                <div
-                  className={`w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl sm:rounded-3xl bg-gradient-to-br ${mod.gradient} ${mod.glow} shadow-lg flex items-center justify-center text-white mb-3 transition-all duration-300 group-hover:-translate-y-1.5 group-hover:scale-108 ring-1 ring-white/35`}
-                >
-                  <Icon className="w-8 h-8 sm:w-9 sm:h-9 stroke-[1.8]" />
-                </div>
-                <span
-                  className={`text-sm sm:text-[15px] font-semibold tracking-wide text-center transition-colors ${
-                    timeMode === 'day'
-                      ? 'text-slate-800 group-hover:text-sky-700'
-                      : 'text-white/92 group-hover:text-white'
+      {/* 主体区域：为底部拓展坞预留空间 */}
+      <div
+        className={`flex-1 overflow-y-auto px-4 sm:px-6 pt-4 sm:pt-5 ${
+          showDock ? 'pb-28' : 'pb-6'
+        }`}
+      >
+        {isEmbeddedModuleOpen ? (
+          activeModuleId === 'roles' ? (
+            <RoleManagementPanel timeMode={timeMode} />
+          ) : (
+            <PermissionManagementPanel timeMode={timeMode} />
+          )
+        ) : filteredModules.length === 0 ? (
+          <div className="h-full min-h-[260px] flex items-center justify-center">
+            <Empty
+              description={
+                keyword.trim()
+                  ? `未找到匹配「${keyword.trim()}」的功能模块`
+                  : '当前账号暂无可访问的菜单模块，请联系超级管理员配置权限'
+              }
+            />
+          </div>
+        ) : (
+          /* 取消两端过多留白，采用全宽平铺自适应换行网格 */
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(122px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(144px,1fr))] gap-3 sm:gap-4 w-full">
+            {filteredModules.map((mod) => {
+              const Icon = mod.icon;
+              const isActive = activeModuleId === mod.id;
+              return (
+                <button
+                  key={mod.id}
+                  type="button"
+                  onClick={() => onModuleClick(mod)}
+                  className={`group flex flex-col items-center justify-center py-4 px-2.5 rounded-2xl sm:rounded-3xl border transition-all duration-300 cursor-pointer ${
+                    isActive
+                      ? isDay
+                        ? 'bg-white/88 border-sky-400/80 shadow-lg scale-[1.02]'
+                        : 'bg-white/22 border-sky-300/65 shadow-lg scale-[1.02]'
+                      : isDay
+                      ? 'bg-white/46 hover:bg-white/82 border-white/65 hover:border-white shadow-sm hover:shadow-xl'
+                      : 'bg-white/7 hover:bg-white/16 border-white/12 hover:border-white/28 hover:shadow-xl'
                   }`}
                 >
-                  {mod.name}
-                </span>
-                <span
-                  className={`text-[11px] mt-1 text-center leading-tight line-clamp-1 ${
-                    timeMode === 'day' ? 'text-slate-500' : 'text-white/55'
-                  }`}
-                >
-                  {mod.description}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                  <div
+                    className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br ${mod.gradient} ${mod.glow} shadow-lg flex items-center justify-center text-white mb-2.5 transition-all duration-300 group-hover:-translate-y-1 group-hover:scale-106 ring-1 ring-white/35`}
+                  >
+                    <Icon className="w-7 h-7 sm:w-8 sm:h-8 stroke-[1.8]" />
+                  </div>
+                  <span
+                    className={`text-sm font-semibold tracking-wide text-center transition-colors ${
+                      isDay
+                        ? 'text-slate-800 group-hover:text-sky-700'
+                        : 'text-white/92 group-hover:text-white'
+                    }`}
+                  >
+                    {mod.name}
+                  </span>
+                  <span
+                    className={`text-[11px] mt-0.5 text-center leading-tight line-clamp-1 ${
+                      isDay ? 'text-slate-500' : 'text-white/55'
+                    }`}
+                  >
+                    {mod.description}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
+
+      {/* 底部拓展坞（Dock）：激活菜单后显示，展示后端记录的最近三个访问模块 */}
+      {showDock && (
+        <div className="pointer-events-none fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-3">
+          <div
+            role="navigation"
+            aria-label="最近访问的功能模块拓展坞"
+            className={`pointer-events-auto flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 rounded-3xl border backdrop-blur-2xl shadow-2xl transition-all duration-300 ${
+              isDay
+                ? 'bg-white/72 border-white/90 shadow-slate-900/15'
+                : 'bg-slate-900/68 border-white/18 shadow-black/40'
+            }`}
+          >
+            <span
+              className={`hidden sm:inline text-[11px] font-medium px-1.5 select-none ${
+                isDay ? 'text-slate-500' : 'text-white/55'
+              }`}
+            >
+              最近访问
+            </span>
+            <div
+              className={`hidden sm:block w-px h-7 ${
+                isDay ? 'bg-slate-900/12' : 'bg-white/15'
+              }`}
+            />
+            {dockItems.map((item) => {
+              const Icon = resolveModuleIcon(item.module.icon);
+              const isActive = activeModuleId === item.moduleCode;
+              const modObj = mapMenuModuleToSystemModule(item.module);
+              return (
+                <Tooltip
+                  key={item.moduleCode}
+                  title={`${item.module.name}（累计访问 ${item.visitCount} 次）`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => onModuleClick(modObj)}
+                    className={`group relative flex flex-col items-center gap-1 px-2 py-1 rounded-2xl transition-all duration-200 cursor-pointer hover:-translate-y-1.5 ${
+                      isActive
+                        ? isDay
+                          ? 'bg-sky-100/80'
+                          : 'bg-white/18'
+                        : 'hover:bg-white/10'
+                    }`}
+                  >
+                    <div
+                      className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br ${item.module.gradient} ${item.module.glow} shadow-md flex items-center justify-center text-white ring-1 ring-white/35 transition-transform duration-200 group-hover:scale-108`}
+                    >
+                      <Icon className="w-5 h-5 stroke-[1.9]" />
+                    </div>
+                    <span
+                      className={`text-[10px] font-medium max-w-[60px] truncate ${
+                        isDay ? 'text-slate-700' : 'text-white/85'
+                      }`}
+                    >
+                      {item.module.name}
+                    </span>
+                    {isActive && (
+                      <span
+                        className={`absolute -bottom-0.5 w-1.5 h-1.5 rounded-full ${
+                          isDay ? 'bg-sky-500' : 'bg-sky-300'
+                        }`}
+                      />
+                    )}
+                  </button>
+                </Tooltip>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

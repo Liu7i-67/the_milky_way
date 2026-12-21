@@ -8,10 +8,11 @@ import {
   Post,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { Public } from '@nestjs/authentication';
+import { AuthenticationContext, Public } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { Throttle } from '@nestjs/throttler';
 import type { IdentityProvider } from '../common/types/domain.types.js';
+import { RbacService } from '../rbac/rbac.service.js';
 import { UserPolicy } from '../users/user.policy.js';
 import { AuthService } from './auth.service.js';
 import {
@@ -31,7 +32,11 @@ import {
 @ApiTags('auth')
 @Controller({ path: 'auth', version: '1' })
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly rbacService: RbacService,
+    private readonly authContext: AuthenticationContext,
+  ) {}
 
   @ApiBearerAuth()
   @Can(UserPolicy, 'manage')
@@ -77,6 +82,15 @@ export class AuthController {
   @Get('me')
   getMe() {
     return this.authService.getMe();
+  }
+
+  /** 登录后拉取当前用户可见菜单、操作权限、数据权限与最近访问模块 */
+  @ApiBearerAuth()
+  @Can.Anyone()
+  @Get('access')
+  getMyAccess() {
+    const user = this.authContext.requireUser();
+    return this.rbacService.getUserAccessContext(user);
   }
 
   @Public()

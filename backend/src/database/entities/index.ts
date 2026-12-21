@@ -10,6 +10,13 @@ import { FamilyEntity } from './family.entity.js';
 import { FamilyMemberEntity } from './family-member.entity.js';
 import { FamilyInvitationEntity } from './family-invitation.entity.js';
 import { FamilySettingEntity } from './family-setting.entity.js';
+import { MenuModuleEntity } from './menu-module.entity.js';
+import { RoleEntity } from './role.entity.js';
+import { UserRoleEntity } from './user-role.entity.js';
+import { RolePermissionEntity } from './role-permission.entity.js';
+import { UserPermissionEntity } from './user-permission.entity.js';
+import { UserDataScopeEntity } from './user-data-scope.entity.js';
+import { UserMenuAccessEntity } from './user-menu-access.entity.js';
 
 export {
   BaseEntity,
@@ -22,6 +29,13 @@ export {
   FamilyMemberEntity,
   FamilyInvitationEntity,
   FamilySettingEntity,
+  MenuModuleEntity,
+  RoleEntity,
+  UserRoleEntity,
+  RolePermissionEntity,
+  UserPermissionEntity,
+  UserDataScopeEntity,
+  UserMenuAccessEntity,
 };
 
 export const ALL_ENTITIES = [
@@ -34,4 +48,11 @@ export const ALL_ENTITIES = [
   FamilyMemberEntity,
   FamilyInvitationEntity,
   FamilySettingEntity,
+  MenuModuleEntity,
+  RoleEntity,
+  UserRoleEntity,
+  RolePermissionEntity,
+  UserPermissionEntity,
+  UserDataScopeEntity,
+  UserMenuAccessEntity,
 ];

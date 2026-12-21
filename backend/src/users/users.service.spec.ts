@@ -114,6 +114,12 @@ describe('UsersService', () => {
 
   it('revokes all tokens when admin disables another user', async () => {
     const targetId = '00000000-0000-0000-0000-000000000099';
+    usersRepository.findById.mockResolvedValue({
+      ...adminUser,
+      id: targetId,
+      role: 'user',
+      status: 'active',
+    });
     usersRepository.updateFields.mockResolvedValue({
       ...adminUser,
       id: targetId,

@@ -9,6 +9,7 @@ import { UsersModule } from './users/users.module.js';
 import { FamiliesModule } from './families/families.module.js';
 import { HealthModule } from './health/health.module.js';
 import { RateLimitModule } from './rate-limit/rate-limit.module.js';
+import { RbacModule } from './rbac/rbac.module.js';
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { RateLimitModule } from './rate-limit/rate-limit.module.js';
     HealthModule,
     UsersModule,
     FamiliesModule,
+    RbacModule,
     AuthModule,
   ],
 })

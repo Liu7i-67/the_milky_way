@@ -46,11 +46,14 @@ function LakeExperience() {
   const setThemePreference = useThemeStore((s) => s.setThemePreference);
   const syncClockMode = useThemeStore((s) => s.syncClockMode);
 
-  // 认证状态（Zustand）
+  // 认证与权限状态（Zustand）
   const user = useAuthStore((s) => s.user);
+  const access = useAuthStore((s) => s.access);
+  const recentModules = useAuthStore((s) => s.recentModules);
   const families = useAuthStore((s) => s.families);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const hydrateSession = useAuthStore((s) => s.hydrateSession);
+  const recordModuleVisit = useAuthStore((s) => s.recordModuleVisit);
   const logout = useAuthStore((s) => s.logout);
   const checkHealth = useAuthStore((s) => s.checkHealth);
 
@@ -149,7 +152,15 @@ function LakeExperience() {
 
   const handleModuleClick = (mod: SystemModule) => {
     setActiveModuleId(mod.id);
-    message.info(`正在进入「${mod.name}」模块（后续功能接入中）`);
+    // 记录最近访问到后端数据库，成功后自动更新底部拓展坞
+    void recordModuleVisit(mod.id);
+    if (mod.id !== 'roles' && mod.id !== 'permissions') {
+      message.info(`正在进入「${mod.name}」模块（后续功能接入中）`);
+    }
+  };
+
+  const handleBackToMenu = () => {
+    setActiveModuleId(null);
   };
 
   const isLoginOpen = morphState === 'open';
@@ -255,11 +266,14 @@ function LakeExperience() {
           timeMode={timeMode}
           visible={isMenuOpen}
           user={user}
+          access={access}
+          recentModules={recentModules}
           families={families}
           activeModuleId={activeModuleId}
           themePreference={themePreference}
           onSelectTheme={setThemePreference}
           onModuleClick={handleModuleClick}
+          onBackToMenu={handleBackToMenu}
           onLogout={() => void handleLogout()}
           onClose={handleCloseModal}
         />

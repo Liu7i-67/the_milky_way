@@ -3,6 +3,9 @@ import type {
   AuthSessionResponse,
   FamilySummary,
   LoginPayload,
+  PermissionAction,
+  RecentModuleAccessDTO,
+  UserAccessContext,
   UserIdentityInfo,
   UserInfo,
 } from '@/types';
@@ -12,6 +15,7 @@ import {
   loginByPassword,
   logoutSession,
 } from '@/api/auth';
+import { fetchMyAccess, recordMenuAccess } from '@/api/rbac';
 import {
   ApiError,
   clearStoredTokens,
@@ -32,9 +36,14 @@ interface AuthState {
   user: UserInfo | null;
   identities: UserIdentityInfo[];
   families: FamilySummary[];
+  /** 当前用户的菜单、操作权限、数据权限与角色聚合上下文 */
+  access: UserAccessContext | null;
+  /** 最近访问的 3 个功能模块（持久化在后端数据库，驱动底部拓展坞） */
+  recentModules: RecentModuleAccessDTO[];
   isAuthenticated: boolean;
   isLoading: boolean;
   isHydrating: boolean;
+  isAccessLoading: boolean;
   error: AuthErrorDetail | null;
 
   /** 后端连通性调试状态 */
@@ -44,6 +53,9 @@ interface AuthState {
 
   clearError: () => void;
   checkHealth: () => Promise<void>;
+  refreshAccess: () => Promise<UserAccessContext | null>;
+  recordModuleVisit: (moduleCode: string) => Promise<void>;
+  hasPermission: (moduleCode: string, action?: PermissionAction) => boolean;
   hydrateSession: () => Promise<void>;
   login: (payload: LoginPayload) => Promise<AuthSessionResponse | null>;
   logout: () => Promise<void>;
@@ -62,13 +74,16 @@ const toErrorDetail = (err: unknown): AuthErrorDetail => {
   };
 };
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   identities: [],
   families: [],
+  access: null,
+  recentModules: [],
   isAuthenticated: false,
   isLoading: false,
   isHydrating: false,
+  isAccessLoading: false,
   error: null,
 
   apiStatus: 'idle',
@@ -95,6 +110,57 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
+  refreshAccess: async () => {
+    const tokens = readStoredTokens();
+    if (!tokens?.accessToken) return null;
+
+    set({ isAccessLoading: true });
+    try {
+      const access = await fetchMyAccess();
+      set({
+        access,
+        recentModules: access.recentModules ?? [],
+        isAccessLoading: false,
+      });
+      return access;
+    } catch {
+      set({ isAccessLoading: false });
+      return null;
+    }
+  },
+
+  recordModuleVisit: async (moduleCode: string) => {
+    try {
+      const recent = await recordMenuAccess(moduleCode);
+      set((state) => ({
+        recentModules: recent,
+        access: state.access
+          ? { ...state.access, recentModules: recent }
+          : state.access,
+      }));
+    } catch {
+      // 记录失败时不阻断当前模块切换
+    }
+  },
+
+  hasPermission: (moduleCode: string, action: PermissionAction = 'view') => {
+    const { access, user } = get();
+    // 超级管理员自动具备所有菜单与最高操作权限
+    if (access?.isSuperAdmin || user?.role === 'admin') return true;
+    const perm = access?.permissions?.[moduleCode];
+    if (!perm) return false;
+    switch (action) {
+      case 'view':
+        return perm.canView;
+      case 'create':
+        return perm.canCreate;
+      case 'update':
+        return perm.canUpdate;
+      case 'delete':
+        return perm.canDelete;
+    }
+  },
+
   hydrateSession: async () => {
     const tokens = readStoredTokens();
     if (!tokens?.accessToken) {
@@ -113,12 +179,15 @@ export const useAuthStore = create<AuthState>((set) => ({
         isHydrating: false,
         error: null,
       });
+      await get().refreshAccess();
     } catch {
       clearStoredTokens();
       set({
         user: null,
         identities: [],
         families: [],
+        access: null,
+        recentModules: [],
         isAuthenticated: false,
         isHydrating: false,
       });
@@ -137,6 +206,8 @@ export const useAuthStore = create<AuthState>((set) => ({
         isLoading: false,
         error: null,
       });
+      // 登录成功后立即拉取当前用户可见菜单、操作权限、数据权限与最近访问记录
+      await get().refreshAccess();
       return session;
     } catch (err) {
       set({
@@ -154,6 +225,8 @@ export const useAuthStore = create<AuthState>((set) => ({
       user: null,
       identities: [],
       families: [],
+      access: null,
+      recentModules: [],
       isAuthenticated: false,
       error: null,
     });

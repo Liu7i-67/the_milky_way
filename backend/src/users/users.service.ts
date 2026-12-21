@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -119,6 +120,11 @@ export class UsersService {
   }
 
   async adminCreateUser(input: AdminCreateUserInput): Promise<UserResponse> {
+    if (input.role === 'admin') {
+      throw new ForbiddenException(
+        '超级管理员账号不支持通过接口创建，请直接通过 SQL 操作数据库',
+      );
+    }
     const passwordHash = await this.passwordHasher.hash(input.password);
     const created = await this.usersRepository.create({
       username: input.username,
@@ -127,7 +133,7 @@ export class UsersService {
       email: input.email,
       phone: input.phone,
       passwordHash,
-      role: input.role,
+      role: 'user',
       status: input.status,
     });
     return toUserResponse(created);
@@ -143,6 +149,23 @@ export class UsersService {
     }
     if (actor.id === id && input.role === 'user') {
       throw new BadRequestException('Cannot remove your own admin role');
+    }
+    if (input.role === 'admin') {
+      throw new ForbiddenException(
+        '超级管理员角色不支持通过接口授予，请直接通过 SQL 操作数据库',
+      );
+    }
+
+    const target = await this.usersRepository.findById(id);
+    if (!target) throw new NotFoundException('User not found');
+
+    if (
+      target.role === 'admin' &&
+      (input.role !== undefined || input.status !== undefined)
+    ) {
+      throw new ForbiddenException(
+        '超级管理员账号的性质与状态不支持通过接口修改，请直接通过 SQL 操作数据库',
+      );
     }
 
     const updated = await this.usersRepository.updateFields(id, input);

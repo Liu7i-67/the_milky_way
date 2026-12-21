@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import type { AppEnv } from '../config/env.schema.js';
 import { ALL_ENTITIES } from './entities/index.js';
 import { InitAuthAndFamilies1766290000000 } from './migrations/1766290000000-InitAuthAndFamilies.js';
+import { AddRbacAndMenuAccess1766300000000 } from './migrations/1766300000000-AddRbacAndMenuAccess.js';
 
 @Module({
   imports: [
@@ -29,7 +30,7 @@ import { InitAuthAndFamilies1766290000000 } from './migrations/1766290000000-Ini
               }),
           ssl: ssl ? { rejectUnauthorized: false } : false,
           entities: ALL_ENTITIES,
-          migrations: [InitAuthAndFamilies1766290000000],
+          migrations: [InitAuthAndFamilies1766290000000, AddRbacAndMenuAccess1766300000000],
           migrationsRun,
           synchronize: false,
           logging,

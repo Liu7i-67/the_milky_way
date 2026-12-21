@@ -5,6 +5,8 @@ import {
   CheckSquare,
   FileText,
   Users,
+  Shield,
+  KeyRound,
   Calendar,
   MessageSquare,
   Cloud,
@@ -16,9 +18,52 @@ import {
   Cpu,
   Settings,
 } from 'lucide-react';
-import type { SystemModule } from '@/types';
+import type { ComponentType } from 'react';
+import type { MenuModuleDTO, SystemModule } from '@/types';
 
-/** 系统功能模块菜单配置（突出大尺寸渐变图标与简洁说明） */
+/** Lucide 图标名称 → 组件映射表（供后端菜单接口动态解析） */
+export const MODULE_ICON_MAP: Record<string, ComponentType<{ className?: string }>> = {
+  LayoutDashboard,
+  BarChart3,
+  FolderKanban,
+  CheckSquare,
+  FileText,
+  Users,
+  Shield,
+  KeyRound,
+  Calendar,
+  MessageSquare,
+  Cloud,
+  GitBranch,
+  Wallet,
+  Briefcase,
+  Layers,
+  ShieldCheck,
+  Cpu,
+  Settings,
+};
+
+/** 根据后端返回的图标名称解析对应组件，未匹配时回退为 LayoutDashboard */
+export const resolveModuleIcon = (
+  iconName?: string
+): ComponentType<{ className?: string }> => {
+  if (iconName && MODULE_ICON_MAP[iconName]) {
+    return MODULE_ICON_MAP[iconName];
+  }
+  return LayoutDashboard;
+};
+
+/** 将后端 MenuModuleDTO 转换为前端可渲染的 SystemModule */
+export const mapMenuModuleToSystemModule = (dto: MenuModuleDTO): SystemModule => ({
+  id: dto.code,
+  name: dto.name,
+  description: dto.description,
+  icon: resolveModuleIcon(dto.icon),
+  gradient: dto.gradient || 'from-sky-400 to-blue-600',
+  glow: dto.glow || 'shadow-sky-500/35',
+});
+
+/** 系统功能模块本地兜底菜单配置（突出大尺寸渐变图标与简洁说明） */
 export const SYSTEM_MODULES: SystemModule[] = [
   {
     id: 'dashboard',
@@ -67,6 +112,22 @@ export const SYSTEM_MODULES: SystemModule[] = [
     icon: Users,
     gradient: 'from-amber-400 to-orange-600',
     glow: 'shadow-amber-500/35',
+  },
+  {
+    id: 'roles',
+    name: '角色管理',
+    description: '业务角色与数据范围配置',
+    icon: Shield,
+    gradient: 'from-amber-500 to-rose-600',
+    glow: 'shadow-amber-500/35',
+  },
+  {
+    id: 'permissions',
+    name: '权限管理',
+    description: '人员与角色权限分配聚合',
+    icon: KeyRound,
+    gradient: 'from-indigo-500 to-sky-600',
+    glow: 'shadow-indigo-500/35',
   },
   {
     id: 'calendar',

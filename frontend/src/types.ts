@@ -243,3 +243,129 @@ export interface ApiErrorBody {
   path?: string;
   timestamp?: string;
 }
+
+// ============================================================================
+// RBAC 角色管理、权限管理与最近访问拓展坞契约
+// ============================================================================
+
+/** 数据权限级别：self 我创建的 | all 全部 */
+export type DataScope = 'self' | 'all';
+
+/** 权限动作类型 */
+export type PermissionAction = 'view' | 'create' | 'update' | 'delete';
+
+/** 单个菜单模块的生效权限 */
+export interface EffectiveModulePermission {
+  canView: boolean;
+  canCreate: boolean;
+  canUpdate: boolean;
+  canDelete: boolean;
+}
+
+/** 菜单功能模块（后端返回） */
+export interface MenuModuleDTO {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  icon: string;
+  gradient: string;
+  glow: string;
+  sortOrder: number;
+  isEnabled: boolean;
+  isSystem: boolean;
+}
+
+/** 单条模块权限配置项 */
+export interface ModulePermissionItem {
+  moduleCode: string;
+  canView: boolean;
+  canCreate: boolean;
+  canUpdate: boolean;
+  canDelete: boolean;
+}
+
+/** 最近访问的功能模块记录 */
+export interface RecentModuleAccessDTO {
+  moduleCode: string;
+  visitedAt: string;
+  visitCount: number;
+  module: MenuModuleDTO;
+}
+
+/** 角色简要信息 */
+export interface RoleBriefDTO {
+  id: string;
+  code: string;
+  name: string;
+  dataScope: DataScope;
+  isSystem: boolean;
+}
+
+/** 登录后拉取的当前用户菜单与权限上下文 */
+export interface UserAccessContext {
+  userId: string;
+  username: string;
+  nickname: string;
+  role: UserRole;
+  accountType: 'super_admin' | 'user';
+  isSuperAdmin: boolean;
+  dataScope: DataScope;
+  roles: RoleBriefDTO[];
+  menus: MenuModuleDTO[];
+  permissions: Record<string, EffectiveModulePermission>;
+  recentModules: RecentModuleAccessDTO[];
+}
+
+/** 角色完整对象（角色管理列表） */
+export interface RoleDTO {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  dataScope: DataScope;
+  isSystem: boolean;
+  isEnabled: boolean;
+  createdBy: string | null;
+  memberCount: number;
+  permissions: ModulePermissionItem[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** 人员权限列表项 */
+export interface RbacUserSummary {
+  id: string;
+  username: string;
+  nickname: string;
+  role: UserRole;
+  accountType: 'super_admin' | 'user';
+  isSuperAdmin: boolean;
+  status: UserStatus;
+  roles: RoleBriefDTO[];
+  directDataScope: DataScope | null;
+  effectiveDataScope: DataScope;
+  directPermissions: ModulePermissionItem[];
+  effectivePermissions: Record<string, EffectiveModulePermission>;
+}
+
+export interface CreateRolePayload {
+  code: string;
+  name: string;
+  description?: string | null;
+  dataScope: DataScope;
+  isEnabled?: boolean;
+}
+
+export interface UpdateRolePayload {
+  name?: string;
+  description?: string | null;
+  dataScope?: DataScope;
+  isEnabled?: boolean;
+}
+
+export interface SetUserAccessPayload {
+  roleIds?: string[];
+  directDataScope?: DataScope | null;
+  directPermissions?: ModulePermissionItem[];
+}
