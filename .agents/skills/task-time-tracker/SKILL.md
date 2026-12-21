@@ -61,9 +61,22 @@ description: >-
    ```
    确认记录已成功持久化到 `docs/time.json`。
 
+## 按日归档机制
+
+- **当天记录**：始终存放在 `docs/time.json`。
+- **归档配置**：`docs/config.json` 中的 `time_update` 字段记录上次归档日期（`YYYY-MM-DD`）。
+- **自动触发**：每次执行 `record_time.py start` 或 `finish` 写入前，脚本自动检查 `time_update` 是否为今天：
+  - 若不是今天，则先将 `docs/time.json` 中非当天的**已完成**任务按各自 `start_time` 日期移动归档至 `docs/time/YYYY-MM-DD.json`（同 `id` 自动去重合并），保留当天任务及仍处于 `in_progress` 状态的任务；
+  - 随后将 `docs/config.json` 的 `time_update` 更新为今天日期。
+- **手动归档**（可选）：
+  ```powershell
+  python .agents/skills/task-time-tracker/scripts/record_time.py archive
+  ```
+- **工时面板**：`script/time/server.py` 会自动合并读取 `docs/time/YYYY-MM-DD.json` 与 `docs/time.json`，展示整个项目的累计工时。
+
 ## 注意事项
 
-- 脚本使用原子写（临时文件 + `os.replace`），避免并发或异常中断损坏 `docs/time.json`。
+- 脚本使用原子写（临时文件 + `os.replace`），避免并发或异常中断损坏 `docs/time.json`、`docs/config.json` 或归档文件。
 - 如需查看项目累计工时，可启动 `script/time/` 下的工时面板：
   ```powershell
   python script/time/server.py
