@@ -31,6 +31,36 @@
       "duration_seconds": 13,
       "status": "completed",
       "summary": "通过 qgit 提交并推送工时记录技能、工时面板与 qgit 技能"
+    },
+    {
+      "id": "20261221-114129-55ef",
+      "task": "优化 qgit 技能要求提交备注使用简体中文",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T11:41:29+08:00",
+      "end_time": "2026-12-21T11:41:33+08:00",
+      "duration_seconds": 5,
+      "status": "completed",
+      "summary": "更新 .agents/skills/qgit/SKILL.md，约束 commit 备注必须使用简体中文"
+    },
+    {
+      "id": "20261221-114212-c341",
+      "task": "在项目中安装 nestjs/agent-skills 技能",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T11:42:12+08:00",
+      "end_time": "2026-12-21T11:42:30+08:00",
+      "duration_seconds": 18,
+      "status": "completed",
+      "summary": "安装 nestjs/agent-skills 中的 6 个技能至 .agents/skills/"
+    },
+    {
+      "id": "20261221-114311-0dbb",
+      "task": "执行 qgit 提交并推送变动",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T11:43:11+08:00",
+      "end_time": "2026-12-21T11:43:19+08:00",
+      "duration_seconds": 9,
+      "status": "completed",
+      "summary": "执行 qgit 提交并推送 nestjs 技能集与 qgit 中文备注规则"
     }
   ]
 }
