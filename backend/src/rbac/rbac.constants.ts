@@ -1,6 +1,6 @@
 /**
  * 系统内置菜单功能模块种子定义
- * 仅保留当前已实现对应功能的模块（角色管理与权限管理）。
+ * 仅保留当前已实现对应功能的 4 个内置模块（人员管理、家庭管理、角色管理与权限管理）。
  */
 export interface SeedMenuModule {
   code: string;
@@ -14,6 +14,26 @@ export interface SeedMenuModule {
 }
 
 export const SEED_MENU_MODULES: SeedMenuModule[] = [
+  {
+    code: 'users',
+    name: '人员管理',
+    description: '系统账号查询、创建与状态管理',
+    icon: 'Users',
+    gradient: 'from-emerald-500 to-teal-600',
+    glow: 'shadow-emerald-500/35',
+    sortOrder: 60,
+    isSystem: true,
+  },
+  {
+    code: 'families',
+    name: '家庭管理',
+    description: '家庭信息、成员、邀请码与设置',
+    icon: 'Home',
+    gradient: 'from-orange-500 to-amber-600',
+    glow: 'shadow-orange-500/35',
+    sortOrder: 62,
+    isSystem: true,
+  },
   {
     code: 'roles',
     name: '角色管理',
