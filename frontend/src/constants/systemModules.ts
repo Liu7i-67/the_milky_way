@@ -5,6 +5,7 @@ import {
   CheckSquare,
   FileText,
   Users,
+  Home,
   Shield,
   KeyRound,
   Calendar,
@@ -29,6 +30,7 @@ export const MODULE_ICON_MAP: Record<string, ComponentType<{ className?: string 
   CheckSquare,
   FileText,
   Users,
+  Home,
   Shield,
   KeyRound,
   Calendar,
@@ -64,7 +66,7 @@ export const mapMenuModuleToSystemModule = (dto: MenuModuleDTO): SystemModule =>
 });
 
 /** 前端当前已实现对应功能的内置模块 ID 集合 */
-export const IMPLEMENTED_MODULE_IDS = new Set<string>(['roles', 'permissions']);
+export const IMPLEMENTED_MODULE_IDS = new Set<string>(['users', 'families', 'roles', 'permissions']);
 
 /** 判断指定模块是否已在前端实现对应功能 */
 export const isModuleImplemented = (moduleId?: string | null): boolean =>
@@ -72,6 +74,22 @@ export const isModuleImplemented = (moduleId?: string | null): boolean =>
 
 /** 系统功能模块本地兜底菜单配置（仅保留已实现对应功能的模块） */
 export const SYSTEM_MODULES: SystemModule[] = [
+  {
+    id: 'users',
+    name: '人员管理',
+    description: '系统账号查询、创建与状态管理',
+    icon: Users,
+    gradient: 'from-emerald-500 to-teal-600',
+    glow: 'shadow-emerald-500/35',
+  },
+  {
+    id: 'families',
+    name: '家庭管理',
+    description: '家庭信息、成员、邀请码与设置',
+    icon: Home,
+    gradient: 'from-orange-500 to-amber-600',
+    glow: 'shadow-orange-500/35',
+  },
   {
     id: 'roles',
     name: '角色管理',

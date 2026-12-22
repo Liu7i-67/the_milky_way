@@ -15,6 +15,7 @@ import {
   loginByPassword,
   logoutSession,
 } from '@/api/auth';
+import { fetchMyFamilies } from '@/api/families';
 import { fetchMyAccess, recordMenuAccess } from '@/api/rbac';
 import {
   ApiError,
@@ -52,6 +53,8 @@ interface AuthState {
   apiTimestamp: string | null;
 
   clearError: () => void;
+  setFamilies: (families: FamilySummary[]) => void;
+  refreshFamilies: () => Promise<FamilySummary[]>;
   checkHealth: () => Promise<void>;
   refreshAccess: () => Promise<UserAccessContext | null>;
   recordModuleVisit: (moduleCode: string) => Promise<void>;
@@ -91,6 +94,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   apiTimestamp: null,
 
   clearError: () => set({ error: null }),
+
+  setFamilies: (families) => set({ families }),
+
+  refreshFamilies: async () => {
+    try {
+      const families = await fetchMyFamilies();
+      set({ families });
+      return families;
+    } catch {
+      return get().families;
+    }
+  },
 
   checkHealth: async () => {
     set({ apiStatus: 'checking' });
