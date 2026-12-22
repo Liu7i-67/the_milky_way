@@ -3,6 +3,7 @@ import { DataSource } from 'typeorm';
 import { ALL_ENTITIES } from './entities/index.js';
 import { InitAuthAndFamilies1766290000000 } from './migrations/1766290000000-InitAuthAndFamilies.js';
 import { AddRbacAndMenuAccess1766300000000 } from './migrations/1766300000000-AddRbacAndMenuAccess.js';
+import { AddUsersAndFamiliesMenuModules1766310000000 } from './migrations/1766310000000-AddUsersAndFamiliesMenuModules.js';
 
 const databaseUrl = process.env.DATABASE_URL;
 const ssl = process.env.DB_SSL === 'true' || process.env.DB_SSL === '1';
@@ -20,7 +21,11 @@ export const AppDataSource = new DataSource({
       }),
   ssl: ssl ? { rejectUnauthorized: false } : false,
   entities: ALL_ENTITIES,
-  migrations: [InitAuthAndFamilies1766290000000, AddRbacAndMenuAccess1766300000000],
+  migrations: [
+    InitAuthAndFamilies1766290000000,
+    AddRbacAndMenuAccess1766300000000,
+    AddUsersAndFamiliesMenuModules1766310000000,
+  ],
   synchronize: false,
   logging: process.env.DB_LOGGING === 'true',
 });
