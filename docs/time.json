@@ -101,6 +101,36 @@
       "duration_seconds": 21,
       "status": "completed",
       "summary": "通过 qdep 推送前后端改动至 origin/master，先部署前端再构建重启后端"
+    },
+    {
+      "id": "20261222-174306-ffd6",
+      "task": "前端实现人员管理与家庭管理模块",
+      "agent": "antigravity",
+      "start_time": "2026-12-22T17:43:06+08:00",
+      "end_time": "2026-12-22T17:50:00+08:00",
+      "duration_seconds": 415,
+      "status": "completed",
+      "summary": "在独立分支 feat/people-family-management 完成人员管理与家庭管理模块前后端开发、独立评审及4项P1修复并验证构建通过"
+    },
+    {
+      "id": "20261222-175145-fdca",
+      "task": "优化qgit技能支持分支与worktree合并清理询问",
+      "agent": "antigravity",
+      "start_time": "2026-12-22T17:51:45+08:00",
+      "end_time": "2026-12-22T17:52:01+08:00",
+      "duration_seconds": 16,
+      "status": "completed",
+      "summary": "优化qgit技能，新增分支与worktree检测、合并及安全清理询问流程"
+    },
+    {
+      "id": "20261222-175221-bf1e",
+      "task": "执行qgit提交合并推送并清理worktree",
+      "agent": "antigravity",
+      "start_time": "2026-12-22T17:52:21+08:00",
+      "end_time": "2026-12-22T17:52:46+08:00",
+      "duration_seconds": 26,
+      "status": "completed",
+      "summary": "执行新版本qgit技能，完成feat/people-family-management合并至master、推送并清理worktree"
     }
   ]
 }
