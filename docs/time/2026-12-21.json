@@ -1,0 +1,407 @@
+{
+  "project": "the_milky_way",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "20261221-113604-6aa6",
+      "task": "新增项目工时记录技能约束与工时面板",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T11:36:04+08:00",
+      "end_time": "2026-12-21T11:36:51+08:00",
+      "duration_seconds": 47,
+      "status": "completed",
+      "summary": "创建 AGENTS.md、task-time-tracker 技能脚本、docs/time.json 及 script/time 工时面板"
+    },
+    {
+      "id": "20261221-113934-32c8",
+      "task": "构建项目级 qgit 技能",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T11:39:34+08:00",
+      "end_time": "2026-12-21T11:39:46+08:00",
+      "duration_seconds": 13,
+      "status": "completed",
+      "summary": "创建项目级手动触发技能 .agents/skills/qgit/SKILL.md"
+    },
+    {
+      "id": "20261221-114016-c5de",
+      "task": "执行 qgit 提交并推送全部变动",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T11:40:16+08:00",
+      "end_time": "2026-12-21T11:40:29+08:00",
+      "duration_seconds": 13,
+      "status": "completed",
+      "summary": "通过 qgit 提交并推送工时记录技能、工时面板与 qgit 技能"
+    },
+    {
+      "id": "20261221-114129-55ef",
+      "task": "优化 qgit 技能要求提交备注使用简体中文",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T11:41:29+08:00",
+      "end_time": "2026-12-21T11:41:33+08:00",
+      "duration_seconds": 5,
+      "status": "completed",
+      "summary": "更新 .agents/skills/qgit/SKILL.md，约束 commit 备注必须使用简体中文"
+    },
+    {
+      "id": "20261221-114212-c341",
+      "task": "在项目中安装 nestjs/agent-skills 技能",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T11:42:12+08:00",
+      "end_time": "2026-12-21T11:42:30+08:00",
+      "duration_seconds": 18,
+      "status": "completed",
+      "summary": "安装 nestjs/agent-skills 中的 6 个技能至 .agents/skills/"
+    },
+    {
+      "id": "20261221-114311-0dbb",
+      "task": "执行 qgit 提交并推送变动",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T11:43:11+08:00",
+      "end_time": "2026-12-21T11:43:19+08:00",
+      "duration_seconds": 9,
+      "status": "completed",
+      "summary": "执行 qgit 提交并推送 nestjs 技能集与 qgit 中文备注规则"
+    },
+    {
+      "id": "20261221-114659-bcbd",
+      "task": "按日期拆分归档 docs/time.json 并接入 docs/config.json",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T11:46:59+08:00",
+      "end_time": "2026-12-21T11:47:28+08:00",
+      "duration_seconds": 30,
+      "status": "completed",
+      "summary": "实现 docs/config.json time_update 按日自动归档至 docs/time/YYYY-MM-DD.json，并更新工时面板聚合读取"
+    },
+    {
+      "id": "20261221-114826-59f1",
+      "task": "执行 qgit 提交并推送按日归档优化",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T11:48:26+08:00",
+      "end_time": "2026-12-21T11:48:35+08:00",
+      "duration_seconds": 10,
+      "status": "completed",
+      "summary": "执行 qgit 提交并推送工时按日归档优化"
+    },
+    {
+      "id": "20261221-115527-55e7",
+      "task": "重构 NestJS12+TypeORM+PostgreSQL 后端骨架及账号/家庭/登录模块",
+      "agent": "main-agent",
+      "start_time": "2026-12-21T11:55:27+08:00",
+      "end_time": "2026-12-21T12:02:09+08:00",
+      "duration_seconds": 402,
+      "status": "completed",
+      "summary": "完成 NestJS 12 + TypeORM 1.1 + PostgreSQL backend 骨架、初始迁移、认证/登录/账号管理/家庭管理模块及单元与 E2E 测试验证（build/lint/test/test:e2e 全通过）"
+    },
+    {
+      "id": "20261221-133749-fd86",
+      "task": "新增实体中文字段注释约束并补全已有实体注释",
+      "agent": "main-agent",
+      "start_time": "2026-12-21T13:37:49+08:00",
+      "end_time": "2026-12-21T13:38:32+08:00",
+      "duration_seconds": 44,
+      "status": "completed",
+      "summary": "在根目录 AGENTS.md 与 backend/AGENTS.md 新增实体中文字段注释约束，并为现有 9 个实体文件补全类及全字段中文 JSDoc 注释，build 与 lint 均通过"
+    },
+    {
+      "id": "20261221-134123-a083",
+      "task": "新增所有注释优先使用简体中文约束并更新 .env.example",
+      "agent": "main-agent",
+      "start_time": "2026-12-21T13:41:23+08:00",
+      "end_time": "2026-12-21T13:41:34+08:00",
+      "duration_seconds": 12,
+      "status": "completed",
+      "summary": "在根目录 AGENTS.md 与 backend/AGENTS.md 新增注释优先使用简体中文约束，并更新 backend/.env.example 注释为简体中文"
+    },
+    {
+      "id": "20261221-134214-15dc",
+      "task": "将 backend/src 现有英文注释统一改为简体中文",
+      "agent": "main-agent",
+      "start_time": "2026-12-21T13:42:14+08:00",
+      "end_time": "2026-12-21T13:42:31+08:00",
+      "duration_seconds": 18,
+      "status": "completed",
+      "summary": "将 backend/src 及 backend/.gitignore 中所有剩余英文注释统一改为简体中文，build 与 lint 均通过"
+    },
+    {
+      "id": "20261221-140534-af90",
+      "task": "构建项目重构技能qref",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T14:05:34+08:00",
+      "end_time": "2026-12-21T14:06:12+08:00",
+      "duration_seconds": 39,
+      "status": "completed",
+      "summary": "创建项目级手动触发重构技能 .agents/skills/qref/SKILL.md"
+    },
+    {
+      "id": "20261221-140650-9c5c",
+      "task": "执行 qgit 提交并推送变动",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T14:06:50+08:00",
+      "end_time": "2026-12-21T14:07:21+08:00",
+      "duration_seconds": 32,
+      "status": "completed",
+      "summary": "通过 qgit 提交并推送后端服务骨架、qref 重构技能及中文注释规范"
+    },
+    {
+      "id": "20261221-141517-1314",
+      "task": "测试SSH密钥访问1.12.56.62云服务器",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T14:15:17+08:00",
+      "end_time": "2026-12-21T14:15:43+08:00",
+      "duration_seconds": 26,
+      "status": "completed",
+      "summary": "成功通过临时受限权限副本使用 yinhe.pem SSH 登录 root@1.12.56.62（VM-0-8-opencloudos），并已清理临时副本"
+    },
+    {
+      "id": "20261221-141755-59d1",
+      "task": "检查1.12.56.62服务器状态与后端部署条件",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T14:17:55+08:00",
+      "end_time": "2026-12-21T14:18:34+08:00",
+      "duration_seconds": 40,
+      "status": "completed",
+      "summary": "完成1.12.56.62服务器资源、端口、服务、数据库及SafeLine证书目录检查"
+    },
+    {
+      "id": "20261221-151648-98c6",
+      "task": "检查1.12.56.62服务器8007端口占用情况",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T15:16:48+08:00",
+      "end_time": "2026-12-21T15:16:56+08:00",
+      "duration_seconds": 8,
+      "status": "completed",
+      "summary": "确认8007端口被PM2进程midway_app（旧版midway后端，雷池koa.llylq.cn上游）占用"
+    },
+    {
+      "id": "20261221-151812-4c39",
+      "task": "检查1.12.56.62服务器8607端口是否可用",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T15:18:12+08:00",
+      "end_time": "2026-12-21T15:18:29+08:00",
+      "duration_seconds": 17,
+      "status": "completed",
+      "summary": "确认8607端口空闲，无进程监听及SafeLine/Nginx引用"
+    },
+    {
+      "id": "20261221-151959-0ecd",
+      "task": "部署backend服务到1.12.56.62服务器（8607端口）",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T15:19:59+08:00",
+      "end_time": "2026-12-21T15:23:03+08:00",
+      "duration_seconds": 184,
+      "status": "completed",
+      "summary": "完成backend部署：上传至/home/qbb/github/the_milky_way/backend、通过腾讯云镜像启动PostgreSQL 16容器、完成构建与数据库迁移、PM2启动the_milky_way_backend监听8607端口，/health与/ready均返回200"
+    },
+    {
+      "id": "20261221-152320-71f4",
+      "task": "切换服务器代码同步方式为GitHub SSH拉取",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T15:23:20+08:00",
+      "end_time": "2026-12-21T15:23:58+08:00",
+      "duration_seconds": 39,
+      "status": "completed",
+      "summary": "已将服务器/home/qbb/github/the_milky_way切换为git@github.com:Liu7i-67/the_milky_way.git的master分支干净克隆，保留.env(600)与node_modules/dist，重启PM2并验证健康检查200"
+    },
+    {
+      "id": "20261221-152544-8ed3",
+      "task": "构建项目级手动部署技能qdep",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T15:25:44+08:00",
+      "end_time": "2026-12-21T15:26:06+08:00",
+      "duration_seconds": 23,
+      "status": "completed",
+      "summary": "创建项目级手动触发部署技能 .agents/skills/qdep/SKILL.md，固化 GitHub SSH 拉取 master + 仅变动时单传未入库文件及 8607/PM2/PostgreSQL/SafeLine 部署规范"
+    },
+    {
+      "id": "20261221-154929-3820",
+      "task": "将后端HTTPS域名api.llylq.cn写入qdep技能",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T15:49:29+08:00",
+      "end_time": "2026-12-21T15:49:34+08:00",
+      "duration_seconds": 6,
+      "status": "completed",
+      "summary": "已将后端对外域名 https://api.llylq.cn 写入 .agents/skills/qdep/SKILL.md 的环境信息、健康检查校验命令及汇报清单"
+    },
+    {
+      "id": "20261221-155259-154b",
+      "task": "优化qgit技能避免推送后docs/time.json未提交",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T15:52:59+08:00",
+      "end_time": "2026-12-21T15:53:04+08:00",
+      "duration_seconds": 5,
+      "status": "completed",
+      "summary": "优化 .agents/skills/qgit/SKILL.md：要求在 git add -A 前先执行 record_time.py finish，禁止推送后再修改 docs/time.json，并增加推送后 git status -s 校验"
+    },
+    {
+      "id": "20261221-155452-f52f",
+      "task": "执行qgit提交并推送当前变动",
+      "agent": "Antigravity",
+      "start_time": "2026-12-21T15:54:52+08:00",
+      "end_time": "2026-12-21T15:55:01+08:00",
+      "duration_seconds": 10,
+      "status": "completed",
+      "summary": "执行qgit提交并推送qdep技能、qgit优化及工时记录"
+    },
+    {
+      "id": "20261221-160609-68a5",
+      "task": "参考milky_web_new重构设计frontend",
+      "agent": "main",
+      "start_time": "2026-12-21T16:06:09+08:00",
+      "end_time": "2026-12-21T16:11:19+08:00",
+      "duration_seconds": 311,
+      "status": "completed",
+      "summary": "参考 milky_web_new 实现 frontend（React 19 + Tailwind CSS 4 + Ant Design 6 + Lucide React + Zustand 5 + 升级版 WebGL 湖面与 api.llylq.cn 登录调试），typecheck 与 build 均通过"
+    },
+    {
+      "id": "20261221-162042-0388",
+      "task": "说明Navicat连接生产数据库方法",
+      "agent": "main",
+      "start_time": "2026-12-21T16:20:42+08:00",
+      "end_time": "2026-12-21T16:20:51+08:00",
+      "duration_seconds": 10,
+      "status": "completed",
+      "summary": "说明Navicat通过SSH隧道连接生产PostgreSQL数据库的步骤与安全注意事项"
+    },
+    {
+      "id": "20261221-164000-b1eb",
+      "task": "解答PostgreSQL账户重置与Navicat报错",
+      "agent": "main",
+      "start_time": "2026-12-21T16:40:00+08:00",
+      "end_time": "2026-12-21T16:40:07+08:00",
+      "duration_seconds": 8,
+      "status": "completed",
+      "summary": "说明Navicat连接PG16报datlastsysoid不存在的原因及解决方案，并提供安全重置PG账户与密码的SQL步骤"
+    },
+    {
+      "id": "20261221-164147-69d9",
+      "task": "更新生产.env并迁移PostgreSQL账户",
+      "agent": "main",
+      "start_time": "2026-12-21T16:41:47+08:00",
+      "end_time": "2026-12-21T16:46:01+08:00",
+      "duration_seconds": 255,
+      "status": "completed",
+      "summary": "将生产PostgreSQL角色postgres重命名为qbb并更新密码（旧postgres已删除），同步更新远端backend/.env中的DB_USER/DB_PASSWORD/DATABASE_URL，重建PG容器健康检查并清理PM2旧环境变量重启后端，/health与/ready均200通过"
+    },
+    {
+      "id": "20261221-165353-0378",
+      "task": "调整前端涟漪/提示/备案号并关闭公开注册",
+      "agent": "main",
+      "start_time": "2026-12-21T16:53:53+08:00",
+      "end_time": "2026-12-21T16:54:45+08:00",
+      "duration_seconds": 53,
+      "status": "completed",
+      "summary": "移除鼠标移动涟漪与左下角提示，底部居中恢复蜀ICP备20010725号-4备案链接，并移除前端注册入口与注册接口封装，typecheck与build均通过"
+    },
+    {
+      "id": "20261221-165707-adf8",
+      "task": "梳理系统权限机制设计",
+      "agent": "main",
+      "start_time": "2026-12-21T16:57:07+08:00",
+      "end_time": "2026-12-21T16:57:16+08:00",
+      "duration_seconds": 9,
+      "status": "completed",
+      "summary": "梳理并说明后端双层权限模型（系统级角色UserPolicy与家庭级角色FamilyPolicy）、鉴权流程、各接口权限现状及注册接口风险"
+    },
+    {
+      "id": "20261221-165907-bb94",
+      "task": "注册接口仅管理员可用+修复备案链接颜色+优化池塘性能",
+      "agent": "main",
+      "start_time": "2026-12-21T16:59:07+08:00",
+      "end_time": "2026-12-21T17:00:29+08:00",
+      "duration_seconds": 83,
+      "status": "completed",
+      "summary": "注册接口改为仅admin可用并补e2e校验(9/9通过)，修复底部备案链接被Antd默认蓝色覆盖问题，完成池塘渲染引擎多项性能优化与显存释放，前端typecheck/build均通过"
+    },
+    {
+      "id": "20261221-170142-3d7d",
+      "task": "使用qgit提交并推送代码",
+      "agent": "main",
+      "start_time": "2026-12-21T17:01:42+08:00",
+      "end_time": "2026-12-21T17:02:00+08:00",
+      "duration_seconds": 19,
+      "status": "completed",
+      "summary": "通过 qgit 提交并推送 frontend 实现、池塘性能优化及后端注册接口权限调整"
+    },
+    {
+      "id": "20261221-170823-0302",
+      "task": "优化qdep技能并部署前端与配置Nginx",
+      "agent": "antigravity",
+      "start_time": "2026-12-21T17:08:23+08:00",
+      "end_time": "2026-12-21T17:10:10+08:00",
+      "duration_seconds": 108,
+      "status": "completed",
+      "summary": "拆分 qdep 前后端部署子文档，构建 frontend 产物至 web/ 并提交推送，随后服务器拉取并配置 Nginx 3607 端口托管"
+    },
+    {
+      "id": "20261221-171338-1dd1",
+      "task": "排查前端登录跨域报错与CORS配置",
+      "agent": "antigravity",
+      "start_time": "2026-12-21T17:13:38+08:00",
+      "end_time": "2026-12-21T17:13:54+08:00",
+      "duration_seconds": 17,
+      "status": "completed",
+      "summary": "确认本地及服务器 backend/.env 中 CORS_ORIGINS 缺少 https://new.llylq.cn"
+    },
+    {
+      "id": "20261221-171514-d3c8",
+      "task": "同步backend/.env并重启后端服务",
+      "agent": "antigravity",
+      "start_time": "2026-12-21T17:15:14+08:00",
+      "end_time": "2026-12-21T17:16:58+08:00",
+      "duration_seconds": 105,
+      "status": "completed",
+      "summary": "同步 backend/.env 至服务器，排查并注释掉模板残留的占位 DATABASE_URL，重启 the_milky_way_backend 并验证健康检查与 https://new.llylq.cn CORS 预检通过"
+    },
+    {
+      "id": "20261221-171805-4a2a",
+      "task": "说明DATABASE_URL正确格式",
+      "agent": "antigravity",
+      "start_time": "2026-12-21T17:18:05+08:00",
+      "end_time": "2026-12-21T17:18:10+08:00",
+      "duration_seconds": 6,
+      "status": "completed",
+      "summary": "说明正确的 DATABASE_URL 拼接格式及无需额外 URL 编码"
+    },
+    {
+      "id": "20261221-171943-aceb",
+      "task": "同步注释DATABASE_URL后的.env并验证后端部署流程",
+      "agent": "antigravity",
+      "start_time": "2026-12-21T17:19:43+08:00",
+      "end_time": "2026-12-21T17:20:15+08:00",
+      "duration_seconds": 33,
+      "status": "completed",
+      "summary": "同步注释 DATABASE_URL 后的 backend/.env 并模拟验证完整后端部署链路（git pull、PG 健康检查、source .env + migration:show、PM2 重启、健康检查及 CORS 预检）全部通过"
+    },
+    {
+      "id": "20261221-175405-e727",
+      "task": "网站图标、菜单优化、最近访问拓展坞与角色权限系统",
+      "agent": "main",
+      "start_time": "2026-12-21T17:54:05+08:00",
+      "end_time": "2026-12-21T17:59:04+08:00",
+      "duration_seconds": 300,
+      "status": "completed",
+      "summary": "完成网站图标、全宽菜单与搜索框、底部拓展坞、RBAC角色/权限管理及qbb超管SQL与保护逻辑，前后端构建及30项单测通过"
+    },
+    {
+      "id": "20261221-175935-0744",
+      "task": "qgit 提交并推送改动",
+      "agent": "main",
+      "start_time": "2026-12-21T17:59:35+08:00",
+      "end_time": "2026-12-21T17:59:49+08:00",
+      "duration_seconds": 15,
+      "status": "completed",
+      "summary": "暂存全部变动并提交推送至 master 分支"
+    },
+    {
+      "id": "20261221-180030-daa6",
+      "task": "qdep 部署前端与后端",
+      "agent": "main",
+      "start_time": "2026-12-21T18:00:30+08:00",
+      "end_time": "2026-12-21T18:01:14+08:00",
+      "duration_seconds": 45,
+      "status": "completed",
+      "summary": "部署 c032951 至 1.12.56.62：迁移执行、qbb 提权确认、前后端健康检查全部 200"
+    }
+  ],
+  "date": "2026-12-21"
+}

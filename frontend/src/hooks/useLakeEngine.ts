@@ -284,7 +284,7 @@ export const useLakeEngine = (params: LakeEngineParams): LakeEngine => {
       }
 
       if (useWebGL && gl) {
-        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
       } else if (ctx2d) {
         ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
@@ -407,7 +407,11 @@ export const useLakeEngine = (params: LakeEngineParams): LakeEngine => {
           gl.uniform1i(uniforms.u_underwaterTex, 0);
         }
 
-        gl.uniform2f(uniforms.u_resolution, canvas.width, canvas.height);
+        gl.uniform2f(
+          uniforms.u_resolution,
+          gl.drawingBufferWidth,
+          gl.drawingBufferHeight
+        );
         gl.uniform1f(uniforms.u_time, elapsedSec);
         gl.uniform3fv(uniforms.u_deepColor, cur.deepColor);
         gl.uniform3fv(uniforms.u_shallowColor, cur.shallowColor);
