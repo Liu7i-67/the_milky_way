@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Empty, Tag, Tooltip } from 'antd';
 import { ArrowLeft, Crown, Home, LogOut, Search, X } from 'lucide-react';
 import type {
@@ -12,6 +12,7 @@ import type {
 } from '@/types';
 import {
   SYSTEM_MODULES,
+  isModuleImplemented,
   mapMenuModuleToSystemModule,
   resolveModuleIcon,
 } from '@/constants/systemModules';
@@ -60,17 +61,33 @@ export const SystemMenuPanel = ({
   onClose,
 }: SystemMenuPanelProps) => {
   const [keyword, setKeyword] = useState('');
+  // 菜单展开动画完成后再开启点击交互，防止双击小黄鸭时穿透误触功能模块
+  const [isContentInteractive, setIsContentInteractive] = useState(false);
+
+  useEffect(() => {
+    if (!visible) {
+      setIsContentInteractive(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setIsContentInteractive(true);
+    }, 520);
+    return () => window.clearTimeout(timer);
+  }, [visible]);
+
   const isDay = timeMode === 'day';
   const displayName = user?.nickname || user?.username || '湖畔访客';
   const primaryFamily = families[0];
   const isSuperAdmin = access?.isSuperAdmin || user?.role === 'admin';
 
-  // 基于后端 /api/v1/auth/access 返回的可见菜单进行展示与权限检查
+  // 基于后端 /api/v1/auth/access 返回的可见菜单进行过滤，仅展示前端已实现对应功能的模块
   const availableModules = useMemo<SystemModule[]>(() => {
     if (access) {
-      return access.menus.map(mapMenuModuleToSystemModule);
+      return access.menus
+        .filter((dto) => isModuleImplemented(dto.code))
+        .map(mapMenuModuleToSystemModule);
     }
-    // 权限上下文加载瞬间：仅超级管理员兜底显示全部，普通用户不越权预展示
+    // 权限上下文加载瞬间：仅超级管理员兜底显示已实现模块，普通用户不越权预展示
     if (user?.role === 'admin') {
       return SYSTEM_MODULES;
     }
@@ -94,19 +111,23 @@ export const SystemMenuPanel = ({
     [availableModules, activeModuleId]
   );
 
-  // 当前是否进入内置子模块页面（角色管理 / 权限管理）
-  const isEmbeddedModuleOpen =
-    activeModuleId === 'roles' || activeModuleId === 'permissions';
+  // 当前是否进入内置子模块页面（仅限已实现模块）
+  const isEmbeddedModuleOpen = isModuleImplemented(activeModuleId);
 
-  // 底部拓展坞最多展示最近 3 个访问过的模块
-  const dockItems = useMemo(() => recentModules.slice(0, 3), [recentModules]);
-  const showDock = dockItems.length > 0;
+  // 底部拓展坞最多展示最近 3 个已实现的访问模块
+  const dockItems = useMemo(
+    () => recentModules.filter((item) => isModuleImplemented(item.moduleCode)).slice(0, 3),
+    [recentModules]
+  );
+  const showDock = visible && dockItems.length > 0;
 
   return (
     <div
       className={`absolute inset-0 w-full h-full flex flex-col transition-all duration-400 ${
         visible
-          ? 'opacity-100 scale-100 delay-150 pointer-events-auto'
+          ? `opacity-100 scale-100 delay-150 ${
+              isContentInteractive ? 'pointer-events-auto' : 'pointer-events-none'
+            }`
           : 'opacity-0 scale-95 pointer-events-none'
       }`}
     >
@@ -344,7 +365,9 @@ export const SystemMenuPanel = ({
           <div
             role="navigation"
             aria-label="最近访问的功能模块拓展坞"
-            className={`pointer-events-auto flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 rounded-3xl border backdrop-blur-2xl shadow-2xl transition-all duration-300 ${
+            className={`${
+              isContentInteractive ? 'pointer-events-auto' : 'pointer-events-none'
+            } flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 rounded-3xl border backdrop-blur-2xl shadow-2xl transition-all duration-300 ${
               isDay
                 ? 'bg-white/72 border-white/90 shadow-slate-900/15'
                 : 'bg-slate-900/68 border-white/18 shadow-black/40'

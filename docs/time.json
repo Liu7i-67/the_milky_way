@@ -21,6 +21,26 @@
       "duration_seconds": 14,
       "status": "completed",
       "summary": "通过 qdep 构建并推送前端产物至 origin/master，准备在 1.12.56.62 拉取上线"
+    },
+    {
+      "id": "20261222-095202-9b30",
+      "task": "移除未实现菜单项并修复点击小鸭子误触进入模块bug",
+      "agent": "antigravity",
+      "start_time": "2026-12-22T09:52:02+08:00",
+      "end_time": "2026-12-22T09:52:45+08:00",
+      "duration_seconds": 43,
+      "status": "completed",
+      "summary": "移除前端 16 个未实现菜单项并过滤后端返回与拓展坞；修复点击小黄鸭展开菜单时连点穿透误触及 activeModuleId 残留问题；完成 typecheck 与 build"
+    },
+    {
+      "id": "20261222-095308-fce2",
+      "task": "qdep部署前端",
+      "agent": "antigravity",
+      "start_time": "2026-12-22T09:53:08+08:00",
+      "end_time": "2026-12-22T09:53:18+08:00",
+      "duration_seconds": 11,
+      "status": "completed",
+      "summary": "通过 qdep 推送前端菜单精简与误触修复产物至 origin/master，并在 1.12.56.62 拉取上线"
     }
   ]
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { MouseEvent as ReactMouseEvent } from 'react';
 import { App as AntdApp, ConfigProvider } from 'antd';
 import type { DuckPhysics, SystemModule } from '@/types';
+import { isModuleImplemented } from '@/constants/systemModules';
 import { useLakeEngine } from '@/hooks/useLakeEngine';
 import { getMorphContainerStyle } from '@/lib/morphContainer';
 import { getAntdThemeConfig } from '@/lib/antdTheme';
@@ -28,6 +29,8 @@ function LakeExperience() {
   const overlayCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const duckWrapperRef = useRef<HTMLDivElement | null>(null);
   const duckVisualRef = useRef<HTMLDivElement | null>(null);
+  // 菜单展开保护期截止时间戳，防止双击小黄鸭时穿透误触进入功能模块
+  const menuReadyAtRef = useRef<number>(0);
   const duckPhysicsRef = useRef<DuckPhysics>({
     x: typeof window !== 'undefined' ? window.innerWidth * 0.45 : 420,
     y: typeof window !== 'undefined' ? window.innerHeight * 0.56 : 360,
@@ -97,7 +100,7 @@ function LakeExperience() {
     spawnRipple(e.clientX, e.clientY, 1.0);
   };
 
-  // 点击小黄鸭 -> 未登录展开登录弹窗，已登录直接展开功能菜单
+  // 点击小黄鸭 -> 未登录展开登录弹窗，已登录直接展开功能菜单（始终回到菜单主页）
   const handleDuckClick = (e: ReactMouseEvent) => {
     e.stopPropagation();
     if (morphState !== 'swimming') return;
@@ -106,21 +109,26 @@ function LakeExperience() {
     spawnRipple(x, y + 16, 0.92);
     setAnchorPos({ x, y });
     setIsHovered(false);
+    setActiveModuleId(null);
 
-    requestAnimationFrame(() => {
-      setMorphState(isAuthenticated ? 'menu' : 'open');
-    });
+    if (isAuthenticated) {
+      menuReadyAtRef.current = performance.now() + 550;
+      setMorphState('menu');
+    } else {
+      setMorphState('open');
+    }
   };
 
-  // 关闭弹窗 -> 平滑回收至小黄鸭继续游动
+  // 关闭弹窗 -> 平滑回收至小黄鸭继续游动，同时重置已选中的模块
   const handleCloseModal = useCallback(() => {
     if (morphState !== 'open' && morphState !== 'menu') return;
+    setActiveModuleId(null);
     setMorphState('closing');
 
     window.setTimeout(() => {
       setMorphState('swimming');
     }, 520);
-  }, [morphState, setMorphState]);
+  }, [morphState, setActiveModuleId, setMorphState]);
 
   // 退出登录 -> 调用后端吊销 refreshToken 并返回湖面
   const handleLogout = useCallback(async () => {
@@ -147,16 +155,18 @@ function LakeExperience() {
 
   const handleAuthSuccess = (displayName: string) => {
     message.success(`欢迎回来，${displayName}！`);
+    setActiveModuleId(null);
+    menuReadyAtRef.current = performance.now() + 550;
     setMorphState('menu');
   };
 
   const handleModuleClick = (mod: SystemModule) => {
+    // 菜单展开动画尚未完成或模块未实现时，忽略点击以防误触
+    if (performance.now() < menuReadyAtRef.current) return;
+    if (!isModuleImplemented(mod.id)) return;
     setActiveModuleId(mod.id);
     // 记录最近访问到后端数据库，成功后自动更新底部拓展坞
     void recordModuleVisit(mod.id);
-    if (mod.id !== 'roles' && mod.id !== 'permissions') {
-      message.info(`正在进入「${mod.name}」模块（后续功能接入中）`);
-    }
   };
 
   const handleBackToMenu = () => {
