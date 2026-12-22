@@ -3,6 +3,25 @@ import type { ApiErrorBody, TokenPairResponse } from '@/types';
 /** 后端接口基础地址（本地开发走 proxy，留空即可；生产环境可通过 PUBLIC_API_BASE_URL 覆盖） */
 export const API_BASE_URL = (import.meta.env.PUBLIC_API_BASE_URL ?? '').replace(/\/+$/, '');
 
+/** 生产环境校验传输协议，禁止向非本地地址发起明文 HTTP 请求 */
+function assertSecureTransport(url: string, path: string): void {
+  if (!import.meta.env.PROD || !/^http:\/\//i.test(url)) return;
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') {
+      return;
+    }
+  } catch {
+    return;
+  }
+  throw new ApiError({
+    statusCode: 0,
+    error: 'INSECURE_TRANSPORT',
+    message: '安全拦截：生产环境禁止通过明文 HTTP 传输数据，请使用 HTTPS',
+    path,
+  });
+}
+
 /** 展示用接口地址标签（用于调试面板） */
 export const API_TARGET_LABEL =
   API_BASE_URL || (import.meta.env.DEV ? 'api.llylq.cn（代理）' : window.location.host);
@@ -141,9 +160,12 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     }
   }
 
+  const targetUrl = `${API_BASE_URL}${path}`;
+  assertSecureTransport(targetUrl, path);
+
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    response = await fetch(targetUrl, {
       ...rest,
       headers: finalHeaders,
       body: body === undefined ? undefined : JSON.stringify(body),

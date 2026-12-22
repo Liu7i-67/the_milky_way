@@ -100,6 +100,7 @@ export const PermissionManagementPanel = ({ timeMode }: PermissionManagementPane
         fetchRoles(),
         fetchRbacUsers(),
       ]);
+      // 直接使用后端数据库返回的菜单模块配置
       setModules(mods);
       setRoles(roleList);
       setUsers(userList);

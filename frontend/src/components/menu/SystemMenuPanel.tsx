@@ -80,14 +80,12 @@ export const SystemMenuPanel = ({
   const primaryFamily = families[0];
   const isSuperAdmin = access?.isSuperAdmin || user?.role === 'admin';
 
-  // 基于后端 /api/v1/auth/access 返回的可见菜单进行过滤，仅展示前端已实现对应功能的模块
+  // 直接渲染后端 /api/v1/auth/access 返回的可见菜单
   const availableModules = useMemo<SystemModule[]>(() => {
     if (access) {
-      return access.menus
-        .filter((dto) => isModuleImplemented(dto.code))
-        .map(mapMenuModuleToSystemModule);
+      return access.menus.map(mapMenuModuleToSystemModule);
     }
-    // 权限上下文加载瞬间：仅超级管理员兜底显示已实现模块，普通用户不越权预展示
+    // 权限上下文加载瞬间：仅超级管理员兜底显示内置模块，普通用户不越权预展示
     if (user?.role === 'admin') {
       return SYSTEM_MODULES;
     }
@@ -114,11 +112,8 @@ export const SystemMenuPanel = ({
   // 当前是否进入内置子模块页面（仅限已实现模块）
   const isEmbeddedModuleOpen = isModuleImplemented(activeModuleId);
 
-  // 底部拓展坞最多展示最近 3 个已实现的访问模块
-  const dockItems = useMemo(
-    () => recentModules.filter((item) => isModuleImplemented(item.moduleCode)).slice(0, 3),
-    [recentModules]
-  );
+  // 底部拓展坞最多展示最近 3 个访问过的模块
+  const dockItems = useMemo(() => recentModules.slice(0, 3), [recentModules]);
   const showDock = visible && dockItems.length > 0;
 
   return (

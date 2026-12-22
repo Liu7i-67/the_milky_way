@@ -7,6 +7,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { GlobalHttpExceptionFilter } from './common/filters/http-exception.filter.js';
+import { enforceHttpsMiddleware } from './common/middleware/https-enforce.middleware.js';
 import { requestIdMiddleware } from './common/middleware/request-id.middleware.js';
 import type { AppEnv } from './config/env.schema.js';
 
@@ -21,7 +22,20 @@ export function configureApp(app: NestExpressApplication): void {
   }
 
   app.use(requestIdMiddleware);
-  app.use(helmet());
+  // 生产环境且位于反向代理后时，拒绝代理透传的明文 HTTP 业务请求
+  if (nodeEnv === 'production' && trustProxy > 0) {
+    app.use(enforceHttpsMiddleware);
+  }
+  app.use(
+    helmet({
+      // 显式开启一年期 HSTS（含子域名），强制浏览器后续直接走 HTTPS
+      hsts: {
+        maxAge: 31536000,
+        includeSubDomains: true,
+        preload: true,
+      },
+    }),
+  );
   app.useBodyParser('json', { limit: '2mb' });
 
   app.enableCors({
