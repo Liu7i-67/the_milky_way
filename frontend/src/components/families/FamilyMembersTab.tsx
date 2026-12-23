@@ -23,6 +23,7 @@ import {
 import { formatApiErrorMessage } from '@/api/client';
 import type { FamilyRole, TimeMode } from '@/types';
 import type { FamilyMember } from '@/types/management';
+import { useAuthStore } from '@/stores/useAuthStore';
 import { AddFamilyMemberModal } from './AddFamilyMemberModal';
 
 export interface FamilyMembersTabProps {
@@ -80,9 +81,15 @@ export const FamilyMembersTab = ({
   onChanged,
 }: FamilyMembersTabProps) => {
   const { message } = AntdApp.useApp();
+  const hasPermission = useAuthStore((s) => s.hasPermission);
   const isDay = timeMode === 'day';
   const canManage = myRole === 'owner' || myRole === 'admin';
   const isOwner = myRole === 'owner';
+
+  const canAddMemberPerm = hasPermission('families', 'add_member');
+  const canEditMemberPerm = hasPermission('families', 'edit_member');
+  const canRemoveMemberPerm = hasPermission('families', 'remove_member');
+  const canTransferOwnershipPerm = hasPermission('families', 'transfer_ownership');
 
   const [members, setMembers] = useState<FamilyMember[]>([]);
   const [loading, setLoading] = useState(false);
@@ -225,14 +232,19 @@ export const FamilyMembersTab = ({
       width: 220,
       render: (_, record) => {
         const isSelf = Boolean(currentUserId && record.userId === currentUserId);
-        // 房主/管理员可编辑自己或权限低于自己的成员，也可编辑自身别名
-        const canEdit = isSelf || (canManage && ROLE_RANK[myRole] > ROLE_RANK[record.role]);
-        // 房主/管理员可移除低于自己权限的成员；本人且非房主可主动退出
+        // 房主/管理员可编辑自己或权限低于自己的成员，也可编辑自身别名（同时受操作级权限控制）
+        const canEdit =
+          canEditMemberPerm &&
+          (isSelf || (canManage && ROLE_RANK[myRole] > ROLE_RANK[record.role]));
+        // 移除其他成员需同时满足家庭角色层级与操作级权限；本人【退出家庭】不进行 RBAC 权限控制
         const canRemove =
-          (canManage && !isSelf && ROLE_RANK[myRole] > ROLE_RANK[record.role]) ||
+          (canManage &&
+            !isSelf &&
+            canRemoveMemberPerm &&
+            ROLE_RANK[myRole] > ROLE_RANK[record.role]) ||
           (isSelf && record.role !== 'owner');
-        // 仅房主可转让给其他成员
-        const canTransfer = isOwner && !isSelf;
+        // 仅房主且拥有转让权限时可转让给其他成员
+        const canTransfer = isOwner && !isSelf && canTransferOwnershipPerm;
 
         if (!canEdit && !canRemove && !canTransfer) {
           return <span className={`text-xs ${isDay ? 'text-slate-400' : 'text-white/40'}`}>-</span>;
@@ -287,7 +299,7 @@ export const FamilyMembersTab = ({
         </div>
         <Space>
           <Button icon={<RefreshCw className="w-4 h-4" />} loading={loading} onClick={() => void loadMembers()}>刷新</Button>
-          {canManage && (
+          {canManage && canAddMemberPerm && (
             <Button type="primary" icon={<UserPlus className="w-4 h-4" />} onClick={openAddModal}>添加成员</Button>
           )}
         </Space>

@@ -28,6 +28,12 @@ export const FamilyManagementPanel = ({ timeMode }: FamilyManagementPanelProps) 
   const { message } = AntdApp.useApp();
   const user = useAuthStore((s) => s.user);
   const setFamiliesInStore = useAuthStore((s) => s.setFamilies);
+  const hasPermission = useAuthStore((s) => s.hasPermission);
+
+  const canJoinByCode = hasPermission('families', 'join_by_code');
+  const canCreateFamily = hasPermission('families', 'create');
+  const canEditFamilyPerm = hasPermission('families', 'edit_family');
+  const canDeleteFamilyPerm = hasPermission('families', 'delete_family');
 
   const [families, setFamilies] = useState<FamilySummary[]>([]);
   const [selectedFamilyId, setSelectedFamilyId] = useState<string | null>(null);
@@ -168,8 +174,8 @@ export const FamilyManagementPanel = ({ timeMode }: FamilyManagementPanelProps) 
 
   const selectedSummary = families.find((f) => f.id === selectedFamilyId) ?? null;
   const activeRole = detail?.myRole ?? selectedSummary?.myRole ?? 'member';
-  const canEdit = activeRole === 'owner' || activeRole === 'admin';
-  const canDelete = activeRole === 'owner';
+  const canEdit = (activeRole === 'owner' || activeRole === 'admin') && canEditFamilyPerm;
+  const canDelete = activeRole === 'owner' && canDeleteFamilyPerm;
 
   const cardSurface = isDay
     ? 'bg-white/65 border-white/80'
@@ -195,12 +201,16 @@ export const FamilyManagementPanel = ({ timeMode }: FamilyManagementPanelProps) 
           <Button icon={<RefreshCw className="w-4 h-4" />} loading={listLoading || detailLoading} onClick={() => void handleRefresh()}>
             刷新
           </Button>
-          <Button icon={<UserPlus className="w-4 h-4" />} onClick={() => setJoinModalOpen(true)}>
-            邀请码加入
-          </Button>
-          <Button type="primary" icon={<Plus className="w-4 h-4" />} onClick={openCreateModal}>
-            创建家庭
-          </Button>
+          {canJoinByCode && (
+            <Button icon={<UserPlus className="w-4 h-4" />} onClick={() => setJoinModalOpen(true)}>
+              邀请码加入
+            </Button>
+          )}
+          {canCreateFamily && (
+            <Button type="primary" icon={<Plus className="w-4 h-4" />} onClick={openCreateModal}>
+              创建家庭
+            </Button>
+          )}
         </Space>
       </div>
 
@@ -215,12 +225,16 @@ export const FamilyManagementPanel = ({ timeMode }: FamilyManagementPanelProps) 
             }
           >
             <Space wrap>
-              <Button type="primary" icon={<Plus className="w-4 h-4" />} onClick={openCreateModal}>
-                创建家庭
-              </Button>
-              <Button icon={<UserPlus className="w-4 h-4" />} onClick={() => setJoinModalOpen(true)}>
-                邀请码加入
-              </Button>
+              {canCreateFamily && (
+                <Button type="primary" icon={<Plus className="w-4 h-4" />} onClick={openCreateModal}>
+                  创建家庭
+                </Button>
+              )}
+              {canJoinByCode && (
+                <Button icon={<UserPlus className="w-4 h-4" />} onClick={() => setJoinModalOpen(true)}>
+                  邀请码加入
+                </Button>
+              )}
             </Space>
           </Empty>
         </div>

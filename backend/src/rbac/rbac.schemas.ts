@@ -8,6 +8,8 @@ export const modulePermissionItemSchema = z.object({
   canCreate: z.boolean().default(false),
   canUpdate: z.boolean().default(false),
   canDelete: z.boolean().default(false),
+  /** 细粒度操作级权限编码列表（可选，未传时默认空数组） */
+  actions: z.array(z.string().trim().min(1).max(64)).default([]),
 });
 
 export type ModulePermissionItemInput = z.infer<typeof modulePermissionItemSchema>;

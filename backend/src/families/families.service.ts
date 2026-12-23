@@ -16,6 +16,7 @@ import {
 import { FamilyEntity } from '../database/entities/family.entity.js';
 import { FamilyInvitationEntity } from '../database/entities/family-invitation.entity.js';
 import { FamilyMemberEntity } from '../database/entities/family-member.entity.js';
+import { RbacService } from '../rbac/rbac.service.js';
 import {
   toFamilyDetailResponse,
   toFamilyInvitationResponse,
@@ -58,6 +59,7 @@ export class FamiliesService {
     private readonly familiesRepo: FamiliesRepository,
     private readonly authContext: AuthenticationContext,
     private readonly authorization: AuthorizationService,
+    private readonly rbacService: RbacService,
   ) {}
 
   async listFamiliesForUser(userId: string): Promise<FamilySummaryResponse[]> {
@@ -79,6 +81,7 @@ export class FamiliesService {
 
   async createFamily(input: CreateFamilyInput): Promise<FamilyDetailResponse> {
     const user = this.authContext.requireUser();
+    await this.rbacService.requirePermission(user, 'families', 'create');
     const dataSource = this.familiesRepo.getManagerSource();
 
     const { family, membership } = await dataSource.transaction(
@@ -127,6 +130,8 @@ export class FamiliesService {
     familyId: string,
     input: UpdateFamilyInput,
   ): Promise<FamilyDetailResponse> {
+    const user = this.authContext.requireUser();
+    await this.rbacService.requirePermission(user, 'families', 'edit_family');
     const { membership } = await this.requireFamilyAccess(familyId, 'update');
     const updated = await this.familiesRepo.updateFamilyFields(familyId, input);
     if (!updated) throw new NotFoundException('Family not found');
@@ -135,6 +140,8 @@ export class FamiliesService {
   }
 
   async deleteFamily(familyId: string): Promise<void> {
+    const user = this.authContext.requireUser();
+    await this.rbacService.requirePermission(user, 'families', 'delete_family');
     await this.requireFamilyAccess(familyId, 'delete');
     const deactivated = await this.familiesRepo.deactivateFamily(familyId);
     if (!deactivated) throw new NotFoundException('Family not found');
@@ -169,6 +176,8 @@ export class FamiliesService {
       status: 'active' | 'disabled';
     } | null;
   }> {
+    const user = this.authContext.requireUser();
+    await this.rbacService.requirePermission(user, 'families', 'add_member');
     await this.requireFamilyAccess(familyId, 'manageMembers');
     const targetUser = await this.familiesRepo.findUserByIdOrUsername(
       query.userId,
@@ -198,6 +207,8 @@ export class FamiliesService {
     familyId: string,
     input: AddFamilyMemberInput,
   ): Promise<FamilyMemberResponse> {
+    const user = this.authContext.requireUser();
+    await this.rbacService.requirePermission(user, 'families', 'add_member');
     const { membership: actorMembership } = await this.requireFamilyAccess(
       familyId,
       'manageMembers',
@@ -277,6 +288,7 @@ export class FamiliesService {
     input: UpdateFamilyMemberInput,
   ): Promise<FamilyMemberResponse> {
     const user = this.authContext.requireUser();
+    await this.rbacService.requirePermission(user, 'families', 'edit_member');
     const { membership: actorMembership } = await this.requireFamilyAccess(
       familyId,
       'view',
@@ -359,6 +371,8 @@ export class FamiliesService {
 
     const isSelf = user.id === targetUserId;
     if (!isSelf) {
+      // 移除其他成员需要系统操作权限；本人【退出家庭】不进行 RBAC 权限控制
+      await this.rbacService.requirePermission(user, 'families', 'remove_member');
       await this.authorization.authorize(FamilyPolicy, 'manageMembers', user, {
         familyId,
         memberRole: actorMembership.role,
@@ -409,6 +423,11 @@ export class FamiliesService {
     input: TransferOwnershipInput,
   ): Promise<void> {
     const user = this.authContext.requireUser();
+    await this.rbacService.requirePermission(
+      user,
+      'families',
+      'transfer_ownership',
+    );
     await this.requireFamilyAccess(familyId, 'transferOwnership');
 
     if (input.newOwnerUserId === user.id) {
@@ -451,6 +470,11 @@ export class FamiliesService {
     input: CreateInvitationInput,
   ): Promise<FamilyInvitationResponse> {
     const user = this.authContext.requireUser();
+    await this.rbacService.requirePermission(
+      user,
+      'families',
+      'create_invitation',
+    );
     const { membership } = await this.requireFamilyAccess(
       familyId,
       'manageInvitations',
@@ -501,6 +525,12 @@ export class FamiliesService {
     familyId: string,
     invitationId: string,
   ): Promise<void> {
+    const user = this.authContext.requireUser();
+    await this.rbacService.requirePermission(
+      user,
+      'families',
+      'revoke_invitation',
+    );
     await this.requireFamilyAccess(familyId, 'manageInvitations');
     const revoked = await this.familiesRepo.revokeInvitation(
       familyId,
@@ -514,6 +544,7 @@ export class FamiliesService {
     input: JoinByInvitationInput,
   ): Promise<FamilyDetailResponse> {
     const user = this.authContext.requireUser();
+    await this.rbacService.requirePermission(user, 'families', 'join_by_code');
     const dataSource = this.familiesRepo.getManagerSource();
 
     const { family, membership } = await dataSource.transaction(
@@ -620,6 +651,12 @@ export class FamiliesService {
     value: unknown,
   ): Promise<FamilySettingResponse> {
     const user = this.authContext.requireUser();
+    const existing = await this.familiesRepo.getSetting(familyId, key);
+    await this.rbacService.requirePermission(
+      user,
+      'families',
+      existing ? 'edit_setting' : 'create_setting',
+    );
     await this.requireFamilyAccess(familyId, 'writeSettings');
     const saved = await this.familiesRepo.upsertSetting(
       familyId,
@@ -631,6 +668,8 @@ export class FamiliesService {
   }
 
   async deleteSetting(familyId: string, key: string): Promise<void> {
+    const user = this.authContext.requireUser();
+    await this.rbacService.requirePermission(user, 'families', 'delete_setting');
     await this.requireFamilyAccess(familyId, 'deleteSettings');
     const deleted = await this.familiesRepo.deleteSetting(familyId, key);
     if (!deleted) throw new NotFoundException(`Setting "${key}" not found`);

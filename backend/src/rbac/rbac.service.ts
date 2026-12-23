@@ -13,8 +13,8 @@ import {
   DATA_SCOPE_RANK,
   SUPER_ADMIN_ROLE_CODE,
   type DataScope,
-  type PermissionAction,
 } from '../common/types/domain.types.js';
+import { getModuleActions } from './rbac.constants.js';
 import { MenuModuleEntity } from '../database/entities/menu-module.entity.js';
 import { RoleEntity } from '../database/entities/role.entity.js';
 import { RolePermissionEntity } from '../database/entities/role-permission.entity.js';
@@ -39,22 +39,39 @@ import type {
   UserAccessContextResponse,
 } from './rbac.types.js';
 
-/** 判断某个权限对象在指定动作上是否放行 */
+/** 判断某个权限对象在指定动作（基础动作或细粒度操作编码）上是否放行 */
 function isActionAllowed(
   perm: EffectiveModulePermission | undefined,
-  action: PermissionAction,
+  action: string,
 ): boolean {
   if (!perm) return false;
+  if (action === 'view') {
+    return perm.canView;
+  }
+  const actions = perm.actions ?? [];
+  if (actions.includes(action)) {
+    return true;
+  }
   switch (action) {
-    case 'view':
-      return perm.canView;
     case 'create':
       return perm.canCreate;
     case 'update':
       return perm.canUpdate;
     case 'delete':
       return perm.canDelete;
+    default:
+      return false;
   }
+}
+
+/** 校验并去重模块下的操作级权限编码 */
+function sanitizeModuleActions(
+  moduleCode: string,
+  incomingActions: string[] | undefined,
+): string[] {
+  const validCodes = new Set(getModuleActions(moduleCode).map((a) => a.code));
+  if (!incomingActions || incomingActions.length === 0) return [];
+  return Array.from(new Set(incomingActions.filter((a) => validCodes.has(a))));
 }
 
 /** 从候选数据权限列表中选取最高级别（'all' > 'self'） */
@@ -69,7 +86,7 @@ function pickMaxDataScope(scopes: Array<DataScope | null | undefined>): DataScop
   return maxScope;
 }
 
-/** 合并两条模块权限（显示与操作权限取并集） */
+/** 合并两条模块权限（显示权限与细粒度操作权限均取并集） */
 function mergeModulePermission(
   target: EffectiveModulePermission | undefined,
   incoming: {
@@ -77,16 +94,31 @@ function mergeModulePermission(
     canCreate: boolean;
     canUpdate: boolean;
     canDelete: boolean;
+    actions?: string[];
   },
 ): EffectiveModulePermission {
-  const canCreate = Boolean(target?.canCreate || incoming.canCreate);
-  const canUpdate = Boolean(target?.canUpdate || incoming.canUpdate);
-  const canDelete = Boolean(target?.canDelete || incoming.canDelete);
-  // 若拥有任意写权限，默认同时具备查看权限，避免出现有写无看的孤立状态
-  const canView = Boolean(
-    target?.canView || incoming.canView || canCreate || canUpdate || canDelete,
+  const actions = Array.from(
+    new Set([...(target?.actions ?? []), ...(incoming.actions ?? [])]),
   );
-  return { canView, canCreate, canUpdate, canDelete };
+  const canCreate = Boolean(
+    target?.canCreate || incoming.canCreate || actions.includes('create'),
+  );
+  const canUpdate = Boolean(
+    target?.canUpdate || incoming.canUpdate || actions.includes('update'),
+  );
+  const canDelete = Boolean(
+    target?.canDelete || incoming.canDelete || actions.includes('delete'),
+  );
+  // 若拥有任意写权限或操作权限，默认同时具备查看权限，避免出现有操作无查看的孤立状态
+  const canView = Boolean(
+    target?.canView ||
+      incoming.canView ||
+      canCreate ||
+      canUpdate ||
+      canDelete ||
+      actions.length > 0,
+  );
+  return { canView, canCreate, canUpdate, canDelete, actions };
 }
 
 function toMenuModuleResponse(entity: MenuModuleEntity): MenuModuleResponse {
@@ -101,13 +133,14 @@ function toMenuModuleResponse(entity: MenuModuleEntity): MenuModuleResponse {
     sortOrder: entity.sortOrder,
     isEnabled: entity.isEnabled,
     isSystem: entity.isSystem,
+    availableActions: getModuleActions(entity.code),
   };
 }
 
 function toPermissionItemResponse(
   entity: Pick<
     RolePermissionEntity | UserPermissionEntity,
-    'moduleCode' | 'canView' | 'canCreate' | 'canUpdate' | 'canDelete'
+    'moduleCode' | 'canView' | 'canCreate' | 'canUpdate' | 'canDelete' | 'actions'
   >,
 ): ModulePermissionItemResponse {
   return {
@@ -116,6 +149,7 @@ function toPermissionItemResponse(
     canCreate: entity.canCreate,
     canUpdate: entity.canUpdate,
     canDelete: entity.canDelete,
+    actions: Array.isArray(entity.actions) ? entity.actions : [],
   };
 }
 
@@ -172,6 +206,7 @@ export class RbacService {
           canCreate: true,
           canUpdate: true,
           canDelete: true,
+          actions: getModuleActions(menu.code).map((a) => a.code),
         };
       }
       const recentModules = await this.getRecentModulesWithContext(
@@ -281,11 +316,11 @@ export class RbacService {
     };
   }
 
-  /** 校验当前用户在指定菜单模块上是否具备所需操作权限 */
+  /** 校验当前用户在指定菜单模块上是否具备所需操作权限（支持细粒度操作编码） */
   async requirePermission(
     user: AuthUser,
     moduleCode: string,
-    action: PermissionAction,
+    action: string,
   ): Promise<UserAccessContextResponse> {
     const context = await this.getUserAccessContext(user);
     if (context.isSuperAdmin) return context;
@@ -590,26 +625,39 @@ export class RbacService {
 
     const enabledMenus = await this.menuRepo.find({ where: { isEnabled: true } });
     const validCodes = new Set(enabledMenus.map((m) => m.code));
-    const filtered = permissions.filter(
-      (p) =>
-        validCodes.has(p.moduleCode) &&
-        (p.canView || p.canCreate || p.canUpdate || p.canDelete),
-    );
+    const filtered = permissions
+      .filter((p) => validCodes.has(p.moduleCode))
+      .map((p) => {
+        const actions = sanitizeModuleActions(p.moduleCode, p.actions);
+        const canCreate = p.canCreate || actions.includes('create');
+        const canUpdate = p.canUpdate || actions.includes('update');
+        const canDelete = p.canDelete || actions.includes('delete');
+        const hasAnyAction = canCreate || canUpdate || canDelete || actions.length > 0;
+        return {
+          moduleCode: p.moduleCode,
+          canView: p.canView || hasAnyAction,
+          canCreate,
+          canUpdate,
+          canDelete,
+          actions,
+        };
+      })
+      .filter((p) => p.canView);
 
     await this.rolePermRepo.delete({ roleId });
     if (filtered.length > 0) {
-      const entities = filtered.map((p) => {
-        const hasWrite = p.canCreate || p.canUpdate || p.canDelete;
-        return this.rolePermRepo.create({
+      const entities = filtered.map((p) =>
+        this.rolePermRepo.create({
           roleId,
           moduleCode: p.moduleCode,
-          canView: p.canView || hasWrite,
+          canView: p.canView,
           canCreate: p.canCreate,
           canUpdate: p.canUpdate,
           canDelete: p.canDelete,
+          actions: p.actions,
           createdBy: actor.id,
-        });
-      });
+        }),
+      );
       await this.rolePermRepo.save(entities);
     }
 
@@ -697,6 +745,7 @@ export class RbacService {
             canCreate: true,
             canUpdate: true,
             canDelete: true,
+            actions: getModuleActions(m.code).map((a) => a.code),
           };
         }
         return {
@@ -840,26 +889,39 @@ export class RbacService {
         where: { isEnabled: true },
       });
       const validCodes = new Set(enabledMenus.map((m) => m.code));
-      const filtered = input.directPermissions.filter(
-        (p) =>
-          validCodes.has(p.moduleCode) &&
-          (p.canView || p.canCreate || p.canUpdate || p.canDelete),
-      );
+      const filtered = input.directPermissions
+        .filter((p) => validCodes.has(p.moduleCode))
+        .map((p) => {
+          const actions = sanitizeModuleActions(p.moduleCode, p.actions);
+          const canCreate = p.canCreate || actions.includes('create');
+          const canUpdate = p.canUpdate || actions.includes('update');
+          const canDelete = p.canDelete || actions.includes('delete');
+          const hasAnyAction = canCreate || canUpdate || canDelete || actions.length > 0;
+          return {
+            moduleCode: p.moduleCode,
+            canView: p.canView || hasAnyAction,
+            canCreate,
+            canUpdate,
+            canDelete,
+            actions,
+          };
+        })
+        .filter((p) => p.canView);
 
       await this.userPermRepo.delete({ userId: targetUserId });
       if (filtered.length > 0) {
-        const entities = filtered.map((p) => {
-          const hasWrite = p.canCreate || p.canUpdate || p.canDelete;
-          return this.userPermRepo.create({
+        const entities = filtered.map((p) =>
+          this.userPermRepo.create({
             userId: targetUserId,
             moduleCode: p.moduleCode,
-            canView: p.canView || hasWrite,
+            canView: p.canView,
             canCreate: p.canCreate,
             canUpdate: p.canUpdate,
             canDelete: p.canDelete,
+            actions: p.actions,
             createdBy: actor.id,
-          });
-        });
+          }),
+        );
         await this.userPermRepo.save(entities);
       }
     }

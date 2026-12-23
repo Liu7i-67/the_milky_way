@@ -17,6 +17,7 @@ import { deleteFamilySetting, fetchFamilySettings, upsertFamilySetting } from '@
 import { formatApiErrorMessage } from '@/api/client';
 import type { FamilyRole, TimeMode } from '@/types';
 import type { FamilySetting } from '@/types/management';
+import { useAuthStore } from '@/stores/useAuthStore';
 
 export interface FamilySettingsTabProps {
   /** 当前选中的家庭 ID */
@@ -66,8 +67,12 @@ function formatDateTime(value: string): string {
 /** 家庭设置子页签：键值对列表、新增/编辑（支持 JSON 与纯文本解析模式）与删除 */
 export const FamilySettingsTab = ({ familyId, myRole, timeMode }: FamilySettingsTabProps) => {
   const { message } = AntdApp.useApp();
+  const hasPermission = useAuthStore((s) => s.hasPermission);
   const isDay = timeMode === 'day';
-  const canDelete = myRole === 'owner' || myRole === 'admin';
+  const canCreateSettingPerm = hasPermission('families', 'create_setting');
+  const canEditSettingPerm = hasPermission('families', 'edit_setting');
+  const canDeleteSettingPerm = hasPermission('families', 'delete_setting');
+  const canDelete = (myRole === 'owner' || myRole === 'admin') && canDeleteSettingPerm;
 
   const [settings, setSettings] = useState<FamilySetting[]>([]);
   const [loading, setLoading] = useState(false);
@@ -210,31 +215,38 @@ export const FamilySettingsTab = ({ familyId, myRole, timeMode }: FamilySettings
       title: '操作',
       key: 'actions',
       width: 150,
-      render: (_, record) => (
-        <Space size="small">
-          <Button
-            type="link"
-            size="small"
-            icon={<Pencil className="w-3.5 h-3.5" />}
-            onClick={() => openEditModal(record)}
-          >
-            编辑
-          </Button>
-          {canDelete && (
-            <Popconfirm
-              title={`确定删除设置「${record.key}」？`}
-              description="删除后该键值配置将立即移除。"
-              okText="确认删除"
-              cancelText="取消"
-              onConfirm={() => void handleDelete(record.key)}
-            >
-              <Button type="link" size="small" danger icon={<Trash2 className="w-3.5 h-3.5" />}>
-                删除
+      render: (_, record) => {
+        if (!canEditSettingPerm && !canDelete) {
+          return <span className={`text-xs ${isDay ? 'text-slate-400' : 'text-white/40'}`}>-</span>;
+        }
+        return (
+          <Space size="small">
+            {canEditSettingPerm && (
+              <Button
+                type="link"
+                size="small"
+                icon={<Pencil className="w-3.5 h-3.5" />}
+                onClick={() => openEditModal(record)}
+              >
+                编辑
               </Button>
-            </Popconfirm>
-          )}
-        </Space>
-      ),
+            )}
+            {canDelete && (
+              <Popconfirm
+                title={`确定删除设置「${record.key}」？`}
+                description="删除后该键值配置将立即移除。"
+                okText="确认删除"
+                cancelText="取消"
+                onConfirm={() => void handleDelete(record.key)}
+              >
+                <Button type="link" size="small" danger icon={<Trash2 className="w-3.5 h-3.5" />}>
+                  删除
+                </Button>
+              </Popconfirm>
+            )}
+          </Space>
+        );
+      },
     },
   ];
 
@@ -262,9 +274,11 @@ export const FamilySettingsTab = ({ familyId, myRole, timeMode }: FamilySettings
           >
             刷新
           </Button>
-          <Button type="primary" icon={<Plus className="w-4 h-4" />} onClick={openCreateModal}>
-            新增设置
-          </Button>
+          {canCreateSettingPerm && (
+            <Button type="primary" icon={<Plus className="w-4 h-4" />} onClick={openCreateModal}>
+              新增设置
+            </Button>
+          )}
         </Space>
       </div>
 

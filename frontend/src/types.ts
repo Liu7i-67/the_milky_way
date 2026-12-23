@@ -251,8 +251,15 @@ export interface ApiErrorBody {
 /** 数据权限级别：self 我创建的 | all 全部 */
 export type DataScope = 'self' | 'all';
 
-/** 权限动作类型 */
-export type PermissionAction = 'view' | 'create' | 'update' | 'delete';
+/** 单个功能模块下可配置的操作级权限定义 */
+export interface ModuleActionDefinition {
+  code: string;
+  label: string;
+  description?: string;
+}
+
+/** 权限动作类型（兼容基础动作与任意模块细粒度操作编码） */
+export type PermissionAction = 'view' | 'create' | 'update' | 'delete' | (string & {});
 
 /** 单个菜单模块的生效权限 */
 export interface EffectiveModulePermission {
@@ -260,6 +267,8 @@ export interface EffectiveModulePermission {
   canCreate: boolean;
   canUpdate: boolean;
   canDelete: boolean;
+  /** 生效的细粒度操作级权限编码列表 */
+  actions: string[];
 }
 
 /** 菜单功能模块（后端返回） */
@@ -274,6 +283,8 @@ export interface MenuModuleDTO {
   sortOrder: number;
   isEnabled: boolean;
   isSystem: boolean;
+  /** 该模块支持配置的操作级权限列表 */
+  availableActions: ModuleActionDefinition[];
 }
 
 /** 单条模块权限配置项 */
@@ -283,6 +294,8 @@ export interface ModulePermissionItem {
   canCreate: boolean;
   canUpdate: boolean;
   canDelete: boolean;
+  /** 已勾选的细粒度操作级权限编码列表 */
+  actions: string[];
 }
 
 /** 最近访问的功能模块记录 */

@@ -8,10 +8,12 @@ import {
   Space,
   Tabs,
   Tag,
+  Tooltip,
 } from 'antd';
 import { Crown, KeyRound, Lock, RefreshCw, Save, Shield, User } from 'lucide-react';
 import type {
   DataScope,
+  EffectiveModulePermission,
   MenuModuleDTO,
   ModulePermissionItem,
   RbacUserSummary,
@@ -32,19 +34,24 @@ export interface PermissionManagementPanelProps {
   timeMode: TimeMode;
 }
 
-type PermMatrixMap = Record<
-  string,
-  { canView: boolean; canCreate: boolean; canUpdate: boolean; canDelete: boolean }
->;
+interface PermMatrixEntry {
+  canView: boolean;
+  actions: string[];
+}
+
+type PermMatrixMap = Record<string, PermMatrixEntry>;
 
 const buildMatrix = (items: ModulePermissionItem[]): PermMatrixMap => {
   const map: PermMatrixMap = {};
   for (const item of items) {
+    const actions = new Set<string>(Array.isArray(item.actions) ? item.actions : []);
+    // 兼容历史仅存在布尔字段的记录
+    if (item.canCreate) actions.add('create');
+    if (item.canUpdate) actions.add('update');
+    if (item.canDelete) actions.add('delete');
     map[item.moduleCode] = {
-      canView: item.canView,
-      canCreate: item.canCreate,
-      canUpdate: item.canUpdate,
-      canDelete: item.canDelete,
+      canView: item.canView || actions.size > 0,
+      actions: Array.from(actions),
     };
   }
   return map;
@@ -52,14 +59,18 @@ const buildMatrix = (items: ModulePermissionItem[]): PermMatrixMap => {
 
 const matrixToList = (matrix: PermMatrixMap): ModulePermissionItem[] =>
   Object.entries(matrix)
-    .filter(([, p]) => p.canView || p.canCreate || p.canUpdate || p.canDelete)
-    .map(([moduleCode, p]) => ({
-      moduleCode,
-      canView: p.canView || p.canCreate || p.canUpdate || p.canDelete,
-      canCreate: p.canCreate,
-      canUpdate: p.canUpdate,
-      canDelete: p.canDelete,
-    }));
+    .filter(([, p]) => p.canView || p.actions.length > 0)
+    .map(([moduleCode, p]) => {
+      const actions = Array.from(new Set(p.actions));
+      return {
+        moduleCode,
+        canView: p.canView || actions.length > 0,
+        canCreate: actions.includes('create'),
+        canUpdate: actions.includes('update'),
+        canDelete: actions.includes('delete'),
+        actions,
+      };
+    });
 
 /**
  * 权限管理功能面板
@@ -154,30 +165,56 @@ export const PermissionManagementPanel = ({ timeMode }: PermissionManagementPane
     setUserMatrix(buildMatrix(selectedUser.directPermissions));
   }, [selectedUser]);
 
-  const toggleMatrixCell = (
+  const toggleViewCell = (
     setter: React.Dispatch<React.SetStateAction<PermMatrixMap>>,
     moduleCode: string,
-    field: 'canView' | 'canCreate' | 'canUpdate' | 'canDelete',
+    checked: boolean
+  ) => {
+    setter((prev) => ({
+      ...prev,
+      [moduleCode]: checked
+        ? { canView: true, actions: prev[moduleCode]?.actions ?? [] }
+        : { canView: false, actions: [] },
+    }));
+  };
+
+  const toggleActionCell = (
+    setter: React.Dispatch<React.SetStateAction<PermMatrixMap>>,
+    moduleCode: string,
+    actionCode: string,
     checked: boolean
   ) => {
     setter((prev) => {
-      const current = prev[moduleCode] ?? {
-        canView: false,
-        canCreate: false,
-        canUpdate: false,
-        canDelete: false,
-      };
-      const next = { ...current, [field]: checked };
-      // 取消查看权限时同步清空写权限；勾选任意写权限时自动勾选查看权限
-      if (field === 'canView' && !checked) {
-        next.canCreate = false;
-        next.canUpdate = false;
-        next.canDelete = false;
-      } else if (field !== 'canView' && checked) {
-        next.canView = true;
+      const current = prev[moduleCode] ?? { canView: false, actions: [] };
+      const nextSet = new Set(current.actions);
+      if (checked) {
+        nextSet.add(actionCode);
+      } else {
+        nextSet.delete(actionCode);
       }
-      return { ...prev, [moduleCode]: next };
+      const nextActions = Array.from(nextSet);
+      return {
+        ...prev,
+        [moduleCode]: {
+          // 勾选任意操作权限时自动勾选查看权限
+          canView: checked ? true : current.canView,
+          actions: nextActions,
+        },
+      };
     });
+  };
+
+  const setModuleAllActions = (
+    setter: React.Dispatch<React.SetStateAction<PermMatrixMap>>,
+    mod: MenuModuleDTO,
+    selectAll: boolean
+  ) => {
+    setter((prev) => ({
+      ...prev,
+      [mod.code]: selectAll
+        ? { canView: true, actions: (mod.availableActions ?? []).map((a) => a.code) }
+        : { canView: prev[mod.code]?.canView ?? false, actions: [] },
+    }));
   };
 
   const handleSaveRolePerms = async () => {
@@ -218,39 +255,39 @@ export const PermissionManagementPanel = ({ timeMode }: PermissionManagementPane
     matrix: PermMatrixMap,
     setter: React.Dispatch<React.SetStateAction<PermMatrixMap>>,
     readOnly: boolean,
-    inheritedMap?: Record<string, { canView: boolean; canCreate: boolean; canUpdate: boolean; canDelete: boolean }>
+    inheritedMap?: Record<string, EffectiveModulePermission>
   ) => (
     <div
       className={`rounded-2xl border overflow-x-auto ${
         isDay ? 'bg-white/75 border-white/85' : 'bg-slate-900/45 border-white/12'
       }`}
     >
-      <table className="w-full min-w-[600px] text-left text-xs sm:text-sm">
+      <table className="w-full min-w-[680px] text-left text-xs sm:text-sm">
         <thead>
           <tr
             className={`border-b ${
               isDay ? 'border-slate-900/10 text-slate-600' : 'border-white/10 text-white/65'
             }`}
           >
-            <th className="py-2.5 px-4 font-semibold">功能模块</th>
+            <th className="py-2.5 px-4 font-semibold w-48">功能模块</th>
             <th className="py-2.5 px-3 font-semibold text-center w-24">显示/查看</th>
-            <th className="py-2.5 px-3 font-semibold text-center w-20">新增</th>
-            <th className="py-2.5 px-3 font-semibold text-center w-20">编辑</th>
-            <th className="py-2.5 px-3 font-semibold text-center w-20">删除</th>
+            <th className="py-2.5 px-3 font-semibold">操作级权限</th>
             {inheritedMap && (
-              <th className="py-2.5 px-3 font-semibold text-center w-36">最终生效（并集）</th>
+              <th className="py-2.5 px-3 font-semibold text-center w-40">最终生效（并集）</th>
             )}
           </tr>
         </thead>
         <tbody>
           {modules.map((mod) => {
-            const row = matrix[mod.code] ?? {
-              canView: false,
-              canCreate: false,
-              canUpdate: false,
-              canDelete: false,
-            };
+            const row = matrix[mod.code] ?? { canView: false, actions: [] };
+            const availableActions = mod.availableActions ?? [];
+            const selectedSet = new Set(row.actions);
+            const allSelected =
+              availableActions.length > 0 && availableActions.every((a) => selectedSet.has(a.code));
             const eff = inheritedMap?.[mod.code];
+            const effActionLabels = availableActions
+              .filter((a) => eff?.actions?.includes(a.code))
+              .map((a) => a.label);
             return (
               <tr
                 key={mod.code}
@@ -260,42 +297,73 @@ export const PermissionManagementPanel = ({ timeMode }: PermissionManagementPane
                     : 'border-white/6 hover:bg-white/5'
                 }`}
               >
-                <td className="py-2.5 px-4">
+                <td className="py-3 px-4 align-top">
                   <div className="font-medium">{mod.name}</div>
                   <div className={`text-[11px] ${isDay ? 'text-slate-500' : 'text-white/50'}`}>
                     {mod.code} · {mod.description}
                   </div>
                 </td>
-                {(['canView', 'canCreate', 'canUpdate', 'canDelete'] as const).map((field) => (
-                  <td key={field} className="py-2.5 px-3 text-center">
-                    <Checkbox
-                      checked={readOnly ? true : row[field]}
-                      disabled={readOnly}
-                      onChange={(e) => toggleMatrixCell(setter, mod.code, field, e.target.checked)}
-                    />
-                  </td>
-                ))}
+                <td className="py-3 px-3 text-center align-top">
+                  <Checkbox
+                    checked={readOnly ? true : row.canView}
+                    disabled={readOnly}
+                    onChange={(e) => toggleViewCell(setter, mod.code, e.target.checked)}
+                  />
+                </td>
+                <td className="py-3 px-3 align-top">
+                  {availableActions.length === 0 ? (
+                    <span className={`text-xs ${isDay ? 'text-slate-400' : 'text-white/40'}`}>
+                      无特殊操作
+                    </span>
+                  ) : (
+                    <div className="flex flex-col gap-2">
+                      <div className="flex flex-wrap gap-x-4 gap-y-2">
+                        {availableActions.map((act) => (
+                          <Checkbox
+                            key={act.code}
+                            checked={readOnly ? true : selectedSet.has(act.code)}
+                            disabled={readOnly}
+                            onChange={(e) =>
+                              toggleActionCell(setter, mod.code, act.code, e.target.checked)
+                            }
+                          >
+                            <span className="text-xs">{act.label}</span>
+                          </Checkbox>
+                        ))}
+                      </div>
+                      {!readOnly && (
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            className={`text-[11px] cursor-pointer hover:underline ${
+                              isDay ? 'text-sky-600' : 'text-sky-300'
+                            }`}
+                            onClick={() => setModuleAllActions(setter, mod, !allSelected)}
+                          >
+                            {allSelected ? '清空操作' : '全选操作'}
+                          </button>
+                          <span className={`text-[11px] ${isDay ? 'text-slate-400' : 'text-white/40'}`}>
+                            已选 {selectedSet.size} / {availableActions.length}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </td>
                 {inheritedMap && (
-                  <td className="py-2.5 px-3 text-center">
+                  <td className="py-3 px-3 text-center align-top">
                     {eff?.canView ? (
-                      <Tag color="success" variant="filled" className="!m-0 !rounded-full !text-[11px]">
-                        可见
-                        {[
-                          eff.canCreate ? '增' : '',
-                          eff.canUpdate ? '改' : '',
-                          eff.canDelete ? '删' : '',
-                        ]
-                          .filter(Boolean)
-                          .join('/')
-                          ? `(${[
-                              eff.canCreate ? '增' : '',
-                              eff.canUpdate ? '改' : '',
-                              eff.canDelete ? '删' : '',
-                            ]
-                              .filter(Boolean)
-                              .join('/')})`
-                          : ''}
-                      </Tag>
+                      effActionLabels.length > 0 ? (
+                        <Tooltip title={effActionLabels.join('、')}>
+                          <Tag color="success" variant="filled" className="!m-0 !rounded-full !text-[11px]">
+                            可见（{effActionLabels.length}项操作）
+                          </Tag>
+                        </Tooltip>
+                      ) : (
+                        <Tag color="blue" variant="filled" className="!m-0 !rounded-full !text-[11px]">
+                          仅查看
+                        </Tag>
+                      )
                     ) : (
                       <Tag variant="filled" className="!m-0 !rounded-full !text-[11px]">
                         无权限

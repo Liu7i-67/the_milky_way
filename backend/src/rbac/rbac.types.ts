@@ -1,4 +1,5 @@
 import type { DataScope, UserRole } from '../common/types/domain.types.js';
+import type { ModuleActionDefinition } from './rbac.constants.js';
 
 /** 单个菜单模块的生效操作权限 */
 export interface EffectiveModulePermission {
@@ -6,6 +7,8 @@ export interface EffectiveModulePermission {
   canCreate: boolean;
   canUpdate: boolean;
   canDelete: boolean;
+  /** 生效的细粒度操作级权限编码列表 */
+  actions: string[];
 }
 
 /** 菜单模块展示对象 */
@@ -20,6 +23,8 @@ export interface MenuModuleResponse {
   sortOrder: number;
   isEnabled: boolean;
   isSystem: boolean;
+  /** 该模块支持配置的操作级权限列表 */
+  availableActions: ModuleActionDefinition[];
 }
 
 /** 角色响应对象 */
@@ -46,6 +51,8 @@ export interface ModulePermissionItemResponse {
   canCreate: boolean;
   canUpdate: boolean;
   canDelete: boolean;
+  /** 已勾选的细粒度操作级权限编码列表 */
+  actions: string[];
 }
 
 /** 账号简要信息（用于权限管理列表） */

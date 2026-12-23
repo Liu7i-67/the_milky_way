@@ -35,6 +35,10 @@ export class UserPermissionEntity extends BaseEntity {
   @Column({ name: 'can_delete', type: 'boolean', default: false })
   canDelete: boolean;
 
+  /** 模块细粒度操作权限编码列表（JSONB 字符串数组，如 ['create', 'edit_family']） */
+  @Column({ name: 'actions', type: 'jsonb', default: () => "'[]'::jsonb" })
+  actions: string[];
+
   /** 授权操作人用户 ID，可为空 */
   @Column({ name: 'created_by', type: 'uuid', nullable: true })
   createdBy: string | null;

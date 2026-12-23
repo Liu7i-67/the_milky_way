@@ -81,6 +81,26 @@
       "duration_seconds": 33,
       "status": "completed",
       "summary": "qdep 部署前端最新构建产物至生产服务器 1.12.56.62"
+    },
+    {
+      "id": "20261223-113611-9165",
+      "task": "优化权限管理模块与修复权限控制Bug",
+      "agent": "antigravity",
+      "start_time": "2026-12-23T11:36:11+08:00",
+      "end_time": "2026-12-23T11:39:02+08:00",
+      "duration_seconds": 172,
+      "status": "completed",
+      "summary": "完成RBAC细粒度操作级权限配置与家庭/人员模块前后端权限控制修复，全部测试与构建通过"
+    },
+    {
+      "id": "20261223-114547-7e10",
+      "task": "执行qdep部署前后端权限管理更新",
+      "agent": "antigravity",
+      "start_time": "2026-12-23T11:45:47+08:00",
+      "end_time": "2026-12-23T11:46:08+08:00",
+      "duration_seconds": 22,
+      "status": "completed",
+      "summary": "执行qdep完成前后端提交推送与生产服务器部署"
     }
   ]
 }

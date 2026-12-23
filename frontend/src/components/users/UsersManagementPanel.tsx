@@ -61,6 +61,11 @@ function formatDateTime(value: string | null): string {
 export const UsersManagementPanel = ({ timeMode }: UsersManagementPanelProps) => {
   const { message } = AntdApp.useApp();
   const currentUserId = useAuthStore((s) => s.user?.id);
+  const hasPermission = useAuthStore((s) => s.hasPermission);
+  const canCreateUser = hasPermission('users', 'create');
+  const canUpdateUser = hasPermission('users', 'update');
+  const canResetPassword = hasPermission('users', 'reset_password');
+  const canToggleUserStatus = hasPermission('users', 'toggle_status');
   const isDay = timeMode === 'day';
 
   const [items, setItems] = useState<UserInfo[]>([]);
@@ -300,26 +305,34 @@ export const UsersManagementPanel = ({ timeMode }: UsersManagementPanelProps) =>
       width: 230,
       fixed: 'right',
       render: (_, record) => {
-        const canToggleStatus = record.role !== 'admin' && record.id !== currentUserId;
+        const canToggleStatus =
+          canToggleUserStatus && record.role !== 'admin' && record.id !== currentUserId;
         const isActive = record.status === 'active';
+        if (!canUpdateUser && !canResetPassword && !canToggleStatus) {
+          return <span className={`text-xs ${isDay ? 'text-slate-400' : 'text-white/40'}`}>-</span>;
+        }
         return (
           <Space size="small" wrap={false}>
-            <Button
-              type="link"
-              size="small"
-              icon={<Pencil className="w-3.5 h-3.5" />}
-              onClick={() => openEditModal(record)}
-            >
-              编辑
-            </Button>
-            <Button
-              type="link"
-              size="small"
-              icon={<KeyRound className="w-3.5 h-3.5" />}
-              onClick={() => openResetModal(record)}
-            >
-              重置密码
-            </Button>
+            {canUpdateUser && (
+              <Button
+                type="link"
+                size="small"
+                icon={<Pencil className="w-3.5 h-3.5" />}
+                onClick={() => openEditModal(record)}
+              >
+                编辑
+              </Button>
+            )}
+            {canResetPassword && (
+              <Button
+                type="link"
+                size="small"
+                icon={<KeyRound className="w-3.5 h-3.5" />}
+                onClick={() => openResetModal(record)}
+              >
+                重置密码
+              </Button>
+            )}
             {canToggleStatus && (
               <Popconfirm
                 title={
@@ -406,9 +419,11 @@ export const UsersManagementPanel = ({ timeMode }: UsersManagementPanelProps) =>
           >
             刷新
           </Button>
-          <Button type="primary" icon={<Plus className="w-4 h-4" />} onClick={openCreateModal}>
-            新建人员
-          </Button>
+          {canCreateUser && (
+            <Button type="primary" icon={<Plus className="w-4 h-4" />} onClick={openCreateModal}>
+              新建人员
+            </Button>
+          )}
         </Space>
       </div>
 

@@ -9,6 +9,7 @@ import { Test } from '@nestjs/testing';
 import type { AuthUser } from '../auth/auth.types.js';
 import { FamilyEntity } from '../database/entities/family.entity.js';
 import { FamilyMemberEntity } from '../database/entities/family-member.entity.js';
+import { RbacService } from '../rbac/rbac.service.js';
 import { FamiliesRepository } from './families.repository.js';
 import { FamiliesService } from './families.service.js';
 import { FamilyPolicy } from './family.policy.js';
@@ -105,11 +106,16 @@ describe('FamiliesService', () => {
     requireUser: vi.fn(() => ownerUser),
   };
 
+  const rbacService = {
+    requirePermission: vi.fn().mockResolvedValue({}),
+  };
+
   let service: FamiliesService;
 
   beforeEach(async () => {
     vi.clearAllMocks();
     authContext.requireUser.mockReturnValue(ownerUser);
+    rbacService.requirePermission.mockResolvedValue({});
 
     const moduleRef = await Test.createTestingModule({
       imports: [AuthorizationModule.forRoot()],
@@ -118,6 +124,7 @@ describe('FamiliesService', () => {
         FamilyPolicy,
         { provide: FamiliesRepository, useValue: familiesRepo },
         { provide: AuthenticationContext, useValue: authContext },
+        { provide: RbacService, useValue: rbacService },
       ],
     }).compile();
 
@@ -185,6 +192,19 @@ describe('FamiliesService', () => {
       2,
       { id: target.id },
       { role: 'owner' },
+    );
+  });
+
+  it('本人退出家庭时不校验 RBAC 操作权限', async () => {
+    familiesRepo.findActiveMembership.mockResolvedValue(makeMembership('member'));
+    memberRepoMock.findOneBy.mockResolvedValue(makeMembership('member'));
+
+    await service.removeMember(familyId, ownerUser.id);
+
+    expect(rbacService.requirePermission).not.toHaveBeenCalled();
+    expect(memberRepoMock.update).toHaveBeenCalledWith(
+      { id: '22222222-2222-2222-2222-222222222222' },
+      { isActive: false },
     );
   });
 });

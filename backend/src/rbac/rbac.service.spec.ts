@@ -126,6 +126,7 @@ describe('RbacService', () => {
       canCreate: true,
       canUpdate: true,
       canDelete: true,
+      actions: ['create', 'update', 'delete'],
     });
   });
 
@@ -192,12 +193,14 @@ describe('RbacService', () => {
       canCreate: true,
       canUpdate: false,
       canDelete: false,
+      actions: [],
     });
     expect(ctx.permissions.docs).toEqual({
       canView: true,
       canCreate: false,
       canUpdate: true,
       canDelete: false,
+      actions: [],
     });
     expect(ctx.permissions.roles).toBeUndefined();
   });
@@ -246,6 +249,56 @@ describe('RbacService', () => {
 
     await expect(
       service.setUserAccess(admin, 'qbb-id', { roleIds: [] }),
+    ).rejects.toThrow(ForbiddenException);
+  });
+
+  it('细粒度操作权限仅在显式授权后放行，仅查看权限无法通过操作校验', async () => {
+    const menus = [makeMenu('families', '家庭管理', 62)];
+    menuRepo.find.mockResolvedValue(menus);
+    userRoleRepo.find.mockResolvedValue([]);
+    rolePermRepo.find.mockResolvedValue([]);
+    userPermRepo.find.mockResolvedValue([
+      {
+        userId: 'lly-id',
+        moduleCode: 'families',
+        canView: true,
+        canCreate: false,
+        canUpdate: false,
+        canDelete: false,
+        actions: [],
+      },
+    ]);
+    userDataScopeRepo.findOneBy.mockResolvedValue(null);
+    menuAccessRepo.find.mockResolvedValue([]);
+
+    const lly = makeUser({ id: 'lly-id', username: 'lly', role: 'user' });
+    await expect(
+      service.requirePermission(lly, 'families', 'view'),
+    ).resolves.toBeDefined();
+    await expect(
+      service.requirePermission(lly, 'families', 'create'),
+    ).rejects.toThrow(ForbiddenException);
+    await expect(
+      service.requirePermission(lly, 'families', 'create_invitation'),
+    ).rejects.toThrow(ForbiddenException);
+
+    // 仅授予「生成邀请码」操作后，允许 create_invitation，但仍拒绝 edit_family
+    userPermRepo.find.mockResolvedValue([
+      {
+        userId: 'lly-id',
+        moduleCode: 'families',
+        canView: true,
+        canCreate: false,
+        canUpdate: false,
+        canDelete: false,
+        actions: ['create_invitation'],
+      },
+    ]);
+    await expect(
+      service.requirePermission(lly, 'families', 'create_invitation'),
+    ).resolves.toBeDefined();
+    await expect(
+      service.requirePermission(lly, 'families', 'edit_family'),
     ).rejects.toThrow(ForbiddenException);
   });
 });

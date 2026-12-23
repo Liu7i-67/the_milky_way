@@ -22,6 +22,7 @@ import {
 import { formatApiErrorMessage } from '@/api/client';
 import type { FamilyRole, TimeMode } from '@/types';
 import type { FamilyInvitation } from '@/types/management';
+import { useAuthStore } from '@/stores/useAuthStore';
 
 export interface FamilyInvitationsTabProps {
   /** 当前选中的家庭 ID */
@@ -76,9 +77,12 @@ export const FamilyInvitationsTab = ({
   timeMode,
 }: FamilyInvitationsTabProps) => {
   const { message } = AntdApp.useApp();
+  const hasPermission = useAuthStore((s) => s.hasPermission);
   const isDay = timeMode === 'day';
   const isOwner = myRole === 'owner';
   const canManage = isOwner || myRole === 'admin';
+  const canCreateInvitationPerm = hasPermission('families', 'create_invitation');
+  const canRevokeInvitationPerm = hasPermission('families', 'revoke_invitation');
 
   const [invitations, setInvitations] = useState<FamilyInvitation[]>([]);
   const [loading, setLoading] = useState(false);
@@ -268,6 +272,9 @@ export const FamilyInvitationsTab = ({
             <span className={`text-xs ${isDay ? 'text-slate-400' : 'text-white/40'}`}>已撤销</span>
           );
         }
+        if (!canRevokeInvitationPerm) {
+          return <span className={`text-xs ${isDay ? 'text-slate-400' : 'text-white/40'}`}>-</span>;
+        }
         return (
           <Popconfirm
             title={`确定撤销邀请码「${record.code}」？`}
@@ -309,9 +316,11 @@ export const FamilyInvitationsTab = ({
           >
             刷新
           </Button>
-          <Button type="primary" icon={<Plus className="w-4 h-4" />} onClick={openCreateModal}>
-            生成邀请码
-          </Button>
+          {canCreateInvitationPerm && (
+            <Button type="primary" icon={<Plus className="w-4 h-4" />} onClick={openCreateModal}>
+              生成邀请码
+            </Button>
+          )}
         </Space>
       </div>
 

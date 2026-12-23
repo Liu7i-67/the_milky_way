@@ -164,15 +164,22 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (access?.isSuperAdmin || user?.role === 'admin') return true;
     const perm = access?.permissions?.[moduleCode];
     if (!perm) return false;
+    if (action === 'view') {
+      return perm.canView;
+    }
+    const actions = perm.actions ?? [];
+    if (actions.includes(action)) {
+      return true;
+    }
     switch (action) {
-      case 'view':
-        return perm.canView;
       case 'create':
         return perm.canCreate;
       case 'update':
         return perm.canUpdate;
       case 'delete':
         return perm.canDelete;
+      default:
+        return false;
     }
   },
 
