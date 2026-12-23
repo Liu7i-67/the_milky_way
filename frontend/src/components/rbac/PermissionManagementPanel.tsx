@@ -549,6 +549,8 @@ export const PermissionManagementPanel = ({ timeMode }: PermissionManagementPane
                               <Select
                                 mode="multiple"
                                 allowClear
+                                showSearch
+                                optionFilterProp="label"
                                 disabled={!canUpdate}
                                 placeholder="选择要绑定的业务角色"
                                 value={userRoleIds}

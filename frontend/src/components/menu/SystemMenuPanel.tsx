@@ -15,6 +15,7 @@ import {
   isModuleImplemented,
   mapMenuModuleToSystemModule,
   resolveModuleIcon,
+  resolveModuleImageIcon,
 } from '@/constants/systemModules';
 import { RealisticDuckSVG } from '@/components/duck/RealisticDuckSVG';
 import { ThemeSwitcher } from '@/components/theme/ThemeSwitcher';
@@ -313,16 +314,17 @@ export const SystemMenuPanel = ({
           </div>
         ) : (
           /* 取消两端过多留白，采用全宽平铺自适应换行网格 */
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(122px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(144px,1fr))] gap-3 sm:gap-4 w-full">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(122px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(148px,1fr))] gap-3 sm:gap-4 w-full">
             {filteredModules.map((mod) => {
               const Icon = mod.icon;
+              const customIconUrl = resolveModuleImageIcon(mod.id);
               const isActive = activeModuleId === mod.id;
               return (
                 <button
                   key={mod.id}
                   type="button"
                   onClick={() => onModuleClick(mod)}
-                  className={`group flex flex-col items-center justify-center py-4 px-2.5 rounded-2xl sm:rounded-3xl border transition-all duration-300 cursor-pointer ${
+                  className={`group relative aspect-square overflow-hidden flex items-center justify-center rounded-2xl sm:rounded-3xl border transition-all duration-300 cursor-pointer ${
                     isActive
                       ? isDay
                         ? 'bg-white/88 border-sky-400/80 shadow-lg scale-[1.02]'
@@ -332,26 +334,30 @@ export const SystemMenuPanel = ({
                       : 'bg-white/7 hover:bg-white/16 border-white/12 hover:border-white/28 hover:shadow-xl'
                   }`}
                 >
-                  <div
-                    className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br ${mod.gradient} ${mod.glow} shadow-lg flex items-center justify-center text-white mb-2.5 transition-all duration-300 group-hover:-translate-y-1 group-hover:scale-106 ring-1 ring-white/35`}
-                  >
-                    <Icon className="w-7 h-7 sm:w-8 sm:h-8 stroke-[1.8]" />
-                  </div>
+                  {customIconUrl ? (
+                    <img
+                      src={customIconUrl}
+                      alt={mod.name}
+                      draggable={false}
+                      className="w-full h-full object-contain p-1 select-none transition-transform duration-300 group-hover:scale-106 drop-shadow-[0_6px_14px_rgba(15,23,42,0.18)]"
+                    />
+                  ) : (
+                    <div
+                      className={`w-full h-full bg-gradient-to-br ${mod.gradient} ${mod.glow} flex items-center justify-center text-white pb-6 transition-transform duration-300 group-hover:scale-106`}
+                    >
+                      <Icon className="w-12 h-12 sm:w-14 sm:h-14 stroke-[1.6]" />
+                    </div>
+                  )}
                   <span
-                    className={`text-sm font-semibold tracking-wide text-center transition-colors ${
-                      isDay
-                        ? 'text-slate-800 group-hover:text-sky-700'
-                        : 'text-white/92 group-hover:text-white'
+                    className={`absolute bottom-2 left-1/2 -translate-x-1/2 max-w-[calc(100%-16px)] truncate px-2.5 py-0.5 rounded-full backdrop-blur-md text-xs sm:text-sm font-semibold tracking-wide shadow-sm border transition-all duration-300 ${
+                      customIconUrl
+                        ? isDay
+                          ? 'bg-white/80 text-slate-800 border-white/80 group-hover:bg-white/95 group-hover:text-sky-700'
+                          : 'bg-slate-900/65 text-white/95 border-white/20 group-hover:bg-slate-900/80'
+                        : 'bg-black/25 text-white border-white/25'
                     }`}
                   >
                     {mod.name}
-                  </span>
-                  <span
-                    className={`text-[11px] mt-0.5 text-center leading-tight line-clamp-1 ${
-                      isDay ? 'text-slate-500' : 'text-white/55'
-                    }`}
-                  >
-                    {mod.description}
                   </span>
                 </button>
               );
@@ -388,45 +394,53 @@ export const SystemMenuPanel = ({
             />
             {dockItems.map((item) => {
               const Icon = resolveModuleIcon(item.module.icon);
+              const customIconUrl = resolveModuleImageIcon(item.moduleCode);
               const isActive = activeModuleId === item.moduleCode;
               const modObj = mapMenuModuleToSystemModule(item.module);
               return (
-                <Tooltip
+                <button
                   key={item.moduleCode}
-                  title={`${item.module.name}（累计访问 ${item.visitCount} 次）`}
+                  type="button"
+                  onClick={() => onModuleClick(modObj)}
+                  className={`group relative flex flex-col items-center gap-1 px-2 py-1 rounded-2xl transition-all duration-200 cursor-pointer hover:-translate-y-1.5 ${
+                    isActive
+                      ? isDay
+                        ? 'bg-sky-100/80'
+                        : 'bg-white/18'
+                      : 'hover:bg-white/10'
+                  }`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => onModuleClick(modObj)}
-                    className={`group relative flex flex-col items-center gap-1 px-2 py-1 rounded-2xl transition-all duration-200 cursor-pointer hover:-translate-y-1.5 ${
-                      isActive
-                        ? isDay
-                          ? 'bg-sky-100/80'
-                          : 'bg-white/18'
-                        : 'hover:bg-white/10'
-                    }`}
-                  >
+                  {customIconUrl ? (
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center transition-transform duration-200 group-hover:scale-110">
+                      <img
+                        src={customIconUrl}
+                        alt={item.module.name}
+                        draggable={false}
+                        className="w-full h-full object-contain select-none drop-shadow-[0_4px_8px_rgba(15,23,42,0.22)]"
+                      />
+                    </div>
+                  ) : (
                     <div
                       className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br ${item.module.gradient} ${item.module.glow} shadow-md flex items-center justify-center text-white ring-1 ring-white/35 transition-transform duration-200 group-hover:scale-108`}
                     >
                       <Icon className="w-5 h-5 stroke-[1.9]" />
                     </div>
+                  )}
+                  <span
+                    className={`text-[10px] font-medium max-w-[60px] truncate ${
+                      isDay ? 'text-slate-700' : 'text-white/85'
+                    }`}
+                  >
+                    {item.module.name}
+                  </span>
+                  {isActive && (
                     <span
-                      className={`text-[10px] font-medium max-w-[60px] truncate ${
-                        isDay ? 'text-slate-700' : 'text-white/85'
+                      className={`absolute -bottom-0.5 w-1.5 h-1.5 rounded-full ${
+                        isDay ? 'bg-sky-500' : 'bg-sky-300'
                       }`}
-                    >
-                      {item.module.name}
-                    </span>
-                    {isActive && (
-                      <span
-                        className={`absolute -bottom-0.5 w-1.5 h-1.5 rounded-full ${
-                          isDay ? 'bg-sky-500' : 'bg-sky-300'
-                        }`}
-                      />
-                    )}
-                  </button>
-                </Tooltip>
+                    />
+                  )}
+                </button>
               );
             })}
           </div>

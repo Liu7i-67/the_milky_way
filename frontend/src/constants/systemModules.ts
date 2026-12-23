@@ -45,6 +45,22 @@ export const MODULE_ICON_MAP: Record<string, ComponentType<{ className?: string 
   Settings,
 };
 
+/** 模块自定义图片图标映射表（优先替代 Lucide 线性图标渲染） */
+export const MODULE_CUSTOM_ICON_MAP: Record<string, string> = {
+  users: '/icons/menu-users.png',
+  families: '/icons/menu-families.png',
+  roles: '/icons/menu-roles.png',
+  permissions: '/icons/menu-permissions.png',
+};
+
+/** 根据模块 code 解析自定义图片图标地址，未配置时返回 null */
+export const resolveModuleImageIcon = (moduleId?: string | null): string | null => {
+  if (moduleId && MODULE_CUSTOM_ICON_MAP[moduleId]) {
+    return MODULE_CUSTOM_ICON_MAP[moduleId];
+  }
+  return null;
+};
+
 /** 根据后端返回的图标名称解析对应组件，未匹配时回退为 LayoutDashboard */
 export const resolveModuleIcon = (
   iconName?: string

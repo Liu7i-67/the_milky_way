@@ -49,3 +49,13 @@
 - 行内注释、块注释、JSDoc 注释、配置文件注释（`.env.example`、`docker-compose.yml` 等）均应优先使用简体中文。
 - 专有名词、技术标识符、环境变量名、类型名、命令示例、协议/标准名及库 API 名称（如 `JWT_SECRET`、`CORS`、`UUID`、`UTC`、`ON DELETE CASCADE`、`openssl rand -base64 48`）可保留英文原文，其余说明性文字统一使用简体中文。
 - 修改或新增文件时，顺带将涉及区域的纯英文说明性注释改为简体中文，避免中英文说明混杂。
+
+## 强制要求：前端选择框搜索匹配展示名称
+
+在 `frontend` 中新增或修改任何可搜索的选择框（Ant Design `<Select>`，尤其是 `mode="multiple"`、`mode="tags"` 或开启 `showSearch` 的选择器）时，**必须**配置按**展示名称（`label`）**进行搜索过滤，严禁默认按 `value`/ID（如 UUID 或枚举编码）过滤导致中文名称无法搜索。
+
+### 约束细则
+
+- 所有支持搜索的 `<Select>` 必须显式设置 `optionFilterProp="label"`；若 `label` 为复杂 ReactNode 而非纯字符串，则必须提供自定义 `filterOption` 对可读展示文本进行大小写不敏感匹配。
+- 下拉选项使用 `options={[{ value, label }]}` 结构时，`label` 应为清晰的中文展示名称。
+- 修改或新增表单/筛选选择框时，必须自检在输入中文展示名称关键词时能够准确命中目标选项。

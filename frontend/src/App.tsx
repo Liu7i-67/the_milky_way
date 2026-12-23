@@ -142,16 +142,36 @@ function LakeExperience() {
     }, 520);
   }, [logout, message, setActiveModuleId, setMorphState]);
 
-  // 监听 ESC 返回湖面
+  const handleBackToMenu = useCallback(() => {
+    setActiveModuleId(null);
+  }, [setActiveModuleId]);
+
+  // 监听 ESC：
+  // - 若存在打开的重叠弹窗/抽屉或事件已被内部消费，则交由弹窗/抽屉自行关闭
+  // - 若处于任意功能模块且无重叠弹窗/抽屉，则返回菜单
+  // - 否则关闭当前菜单/登录弹窗返回湖面
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && (morphState === 'open' || morphState === 'menu')) {
-        handleCloseModal();
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (morphState !== 'open' && morphState !== 'menu') return;
+
+      const hasOpenOverlay = Boolean(
+        document.querySelector(
+          '.ant-modal-wrap:not([style*="display: none"]) .ant-modal, .ant-drawer-open'
+        )
+      );
+      if (hasOpenOverlay) return;
+
+      if (morphState === 'menu' && activeModuleId) {
+        handleBackToMenu();
+        return;
       }
+
+      handleCloseModal();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [morphState, handleCloseModal]);
+  }, [morphState, activeModuleId, handleBackToMenu, handleCloseModal]);
 
   const handleAuthSuccess = (displayName: string) => {
     message.success(`欢迎回来，${displayName}！`);
@@ -167,10 +187,6 @@ function LakeExperience() {
     setActiveModuleId(mod.id);
     // 记录最近访问到后端数据库，成功后自动更新底部拓展坞
     void recordModuleVisit(mod.id);
-  };
-
-  const handleBackToMenu = () => {
-    setActiveModuleId(null);
   };
 
   const isLoginOpen = morphState === 'open';

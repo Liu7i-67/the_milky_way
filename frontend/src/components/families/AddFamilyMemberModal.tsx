@@ -248,7 +248,8 @@ export const AddFamilyMemberModal = ({
               icon={<Search className="w-4 h-4" />}
               loading={lookingUp}
               onClick={() => void handleLookup()}
-              className="mt-[30px] shrink-0"
+              // 与 antdTheme 中 verticalLabelPadding(5px) 及 Input 高度(42px) 保持像素级对齐
+              className="mt-[27px] !h-[42px] shrink-0"
             >
               查询
             </Button>
@@ -286,7 +287,8 @@ export const AddFamilyMemberModal = ({
               icon={<Search className="w-4 h-4" />}
               loading={lookingUp}
               onClick={() => void handleLookup()}
-              className="mt-[30px] shrink-0"
+              // 与 antdTheme 中 verticalLabelPadding(5px) 及 Input 高度(42px) 保持像素级对齐
+              className="mt-[27px] !h-[42px] shrink-0"
             >
               查询
             </Button>

@@ -292,6 +292,8 @@ export const UserFormModal = ({
           <Select<string[]>
             mode="multiple"
             allowClear
+            showSearch
+            optionFilterProp="label"
             loading={rolesLoading}
             disabled={isEditingSuperAdmin}
             placeholder={rolesLoading ? '正在加载角色列表...' : '请选择要绑定的业务角色'}
