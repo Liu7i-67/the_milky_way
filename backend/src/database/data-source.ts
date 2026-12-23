@@ -5,6 +5,7 @@ import { InitAuthAndFamilies1766290000000 } from './migrations/1766290000000-Ini
 import { AddRbacAndMenuAccess1766300000000 } from './migrations/1766300000000-AddRbacAndMenuAccess.js';
 import { AddUsersAndFamiliesMenuModules1766310000000 } from './migrations/1766310000000-AddUsersAndFamiliesMenuModules.js';
 import { AddDefaultRoleFlag1766320000000 } from './migrations/1766320000000-AddDefaultRoleFlag.js';
+import { AddPermissionActions1766330000000 } from './migrations/1766330000000-AddPermissionActions.js';
 
 const databaseUrl = process.env.DATABASE_URL;
 const ssl = process.env.DB_SSL === 'true' || process.env.DB_SSL === '1';
@@ -27,6 +28,7 @@ export const AppDataSource = new DataSource({
     AddRbacAndMenuAccess1766300000000,
     AddUsersAndFamiliesMenuModules1766310000000,
     AddDefaultRoleFlag1766320000000,
+    AddPermissionActions1766330000000,
   ],
   synchronize: false,
   logging: process.env.DB_LOGGING === 'true',
