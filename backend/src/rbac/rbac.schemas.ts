@@ -28,6 +28,7 @@ export const createRoleSchema = z.object({
   description: z.string().trim().max(255).nullable().optional(),
   dataScope: z.enum(DATA_SCOPES).default('self'),
   isEnabled: z.boolean().default(true),
+  isDefault: z.boolean().default(false),
 });
 
 export type CreateRoleInput = z.infer<typeof createRoleSchema>;
@@ -39,6 +40,7 @@ export const updateRoleSchema = z
     description: z.string().trim().max(255).nullable(),
     dataScope: z.enum(DATA_SCOPES),
     isEnabled: z.boolean(),
+    isDefault: z.boolean(),
   })
   .partial();
 

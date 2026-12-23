@@ -10,6 +10,7 @@ import type {
   FamilyDetail,
   FamilyInvitation,
   FamilyMember,
+  FamilyMemberLookupResult,
   FamilySetting,
   JoinFamilyPayload,
   UpdateFamilyMemberPayload,
@@ -85,6 +86,27 @@ export function fetchFamilyMembers(familyId: string): Promise<FamilyMember[]> {
     method: 'GET',
     auth: true,
   });
+}
+
+/** 添加成员前按用户名或 UUID 查询校验目标账号是否存在 */
+export function lookupFamilyMember(
+  familyId: string,
+  params: { userId?: string; username?: string }
+): Promise<FamilyMemberLookupResult> {
+  const sp = new URLSearchParams();
+  if (params.userId?.trim()) {
+    sp.set('userId', params.userId.trim());
+  }
+  if (params.username?.trim()) {
+    sp.set('username', params.username.trim().toLowerCase());
+  }
+  return apiRequest<FamilyMemberLookupResult>(
+    `/api/v1/families/${familyId}/members/lookup?${sp.toString()}`,
+    {
+      method: 'GET',
+      auth: true,
+    }
+  );
 }
 
 /** 管理员直接向家庭添加成员（按用户 ID 或用户名） */

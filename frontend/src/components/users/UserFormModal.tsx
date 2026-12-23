@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { App as AntdApp, Form, Input, Modal, Switch } from 'antd';
+import { App as AntdApp, Form, Input, Modal, Select, Switch } from 'antd';
 import { Lock } from 'lucide-react';
-import type { TimeMode, UserInfo, UserStatus } from '@/types';
+import type { RoleDTO, TimeMode, UserInfo, UserStatus } from '@/types';
 import type { AdminCreateUserPayload, AdminUpdateUserPayload } from '@/types/management';
 import { createUser, updateUser } from '@/api/users';
+import { fetchRbacUsers, fetchRoles } from '@/api/rbac';
 import { formatApiErrorMessage } from '@/api/client';
 
 export interface UserFormModalProps {
@@ -28,6 +29,7 @@ interface UserFormValues {
   email?: string;
   phone?: string;
   enabled: boolean;
+  roleIds?: string[];
 }
 
 /** 人员新建 / 编辑弹窗组件（新建固定为普通用户角色，编辑禁用用户名与密码修改） */
@@ -42,6 +44,8 @@ export const UserFormModal = ({
   const { message } = AntdApp.useApp();
   const [form] = Form.useForm<UserFormValues>();
   const [submitting, setSubmitting] = useState(false);
+  const [roles, setRoles] = useState<RoleDTO[]>([]);
+  const [rolesLoading, setRolesLoading] = useState(false);
 
   const isEdit = Boolean(editingUser);
   const isDay = timeMode === 'day';
@@ -57,6 +61,8 @@ export const UserFormModal = ({
 
   useEffect(() => {
     if (!open) return;
+    let cancelled = false;
+
     if (editingUser) {
       form.setFieldsValue({
         username: editingUser.username,
@@ -65,6 +71,7 @@ export const UserFormModal = ({
         email: editingUser.email ?? '',
         phone: editingUser.phone ?? '',
         enabled: editingUser.status === 'active',
+        roleIds: [],
       });
     } else {
       form.resetFields();
@@ -75,9 +82,47 @@ export const UserFormModal = ({
         email: '',
         phone: '',
         enabled: true,
+        roleIds: [],
       });
     }
-  }, [open, editingUser, form]);
+
+    const loadRoleOptions = async () => {
+      setRolesLoading(true);
+      try {
+        const [roleList, rbacUsers] = await Promise.all([
+          fetchRoles(),
+          editingUser && !isEditingSuperAdmin ? fetchRbacUsers() : Promise.resolve(null),
+        ]);
+        if (cancelled) return;
+        const businessRoles = roleList.filter((r) => !r.isSystem);
+        setRoles(businessRoles);
+
+        if (editingUser && rbacUsers) {
+          const matched = rbacUsers.find((u) => u.id === editingUser.id);
+          form.setFieldValue(
+            'roleIds',
+            matched ? matched.roles.filter((r) => !r.isSystem).map((r) => r.id) : []
+          );
+        } else if (!editingUser) {
+          const defaultRole = businessRoles.find((r) => r.isDefault && r.isEnabled);
+          form.setFieldValue('roleIds', defaultRole ? [defaultRole.id] : []);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          message.error(formatApiErrorMessage(err));
+        }
+      } finally {
+        if (!cancelled) {
+          setRolesLoading(false);
+        }
+      }
+    };
+
+    void loadRoleOptions();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, editingUser, isEditingSuperAdmin, form, message]);
 
   const handleSubmit = async (values: UserFormValues) => {
     setSubmitting(true);
@@ -93,6 +138,7 @@ export const UserFormModal = ({
           email: trimmedEmail || null,
           phone: trimmedPhone || null,
           ...(disableStatusSwitch ? {} : { status: normalizedStatus }),
+          ...(isEditingSuperAdmin ? {} : { roleIds: values.roleIds ?? [] }),
         };
         await updateUser(editingUser.id, payload);
         message.success('人员信息已更新');
@@ -105,6 +151,7 @@ export const UserFormModal = ({
           phone: trimmedPhone || null,
           role: 'user',
           status: normalizedStatus,
+          roleIds: values.roleIds ?? [],
         };
         await createUser(payload);
         message.success('人员账号已创建');
@@ -231,6 +278,29 @@ export const UserFormModal = ({
           ]}
         >
           <Input placeholder="可选：例如 +86 13800138000" autoComplete="off" maxLength={32} />
+        </Form.Item>
+
+        <Form.Item
+          name="roleIds"
+          label="业务角色"
+          extra={
+            isEditingSuperAdmin
+              ? '超级管理员自动拥有全部权限，不支持通过接口修改业务角色'
+              : '可多选；新建时若系统已设置默认角色将自动预选'
+          }
+        >
+          <Select<string[]>
+            mode="multiple"
+            allowClear
+            loading={rolesLoading}
+            disabled={isEditingSuperAdmin}
+            placeholder={rolesLoading ? '正在加载角色列表...' : '请选择要绑定的业务角色'}
+            options={roles.map((r) => ({
+              value: r.id,
+              disabled: !r.isEnabled,
+              label: `${r.name}${r.isDefault ? '（默认）' : ''}${r.isEnabled ? '' : '（已停用）'}`,
+            }))}
+          />
         </Form.Item>
 
         <Form.Item

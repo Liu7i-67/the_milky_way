@@ -5,7 +5,10 @@ import {
   TokenService,
 } from '@nestjs/authentication';
 import { Test } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
 import type { AuthUser } from '../auth/auth.types.js';
+import { RoleEntity } from '../database/entities/role.entity.js';
+import { UserRoleEntity } from '../database/entities/user-role.entity.js';
 import { UsersRepository } from './users.repository.js';
 import { UsersService } from './users.service.js';
 
@@ -51,6 +54,27 @@ describe('UsersService', () => {
     requireUser: vi.fn(() => adminUser),
   };
 
+  const roleRepo = {
+    find: vi.fn(),
+    findOneBy: vi.fn(),
+  };
+
+  const userRoleManagerRepo = {
+    delete: vi.fn(),
+    create: vi.fn((data: unknown) => data),
+    save: vi.fn(),
+  };
+
+  const userRoleRepo = {
+    manager: {
+      transaction: vi.fn(async (cb: (manager: unknown) => Promise<unknown>) =>
+        cb({
+          getRepository: () => userRoleManagerRepo,
+        }),
+      ),
+    },
+  };
+
   let service: UsersService;
 
   beforeEach(async () => {
@@ -64,6 +88,8 @@ describe('UsersService', () => {
         { provide: PasswordHasher, useValue: passwordHasher },
         { provide: TokenService, useValue: tokenService },
         { provide: AuthenticationContext, useValue: authContext },
+        { provide: getRepositoryToken(RoleEntity), useValue: roleRepo },
+        { provide: getRepositoryToken(UserRoleEntity), useValue: userRoleRepo },
       ],
     }).compile();
 
@@ -136,5 +162,41 @@ describe('UsersService', () => {
     await expect(service.getMyPreference('theme')).rejects.toThrow(
       NotFoundException,
     );
+  });
+
+  it('binds default role automatically when creating a user without roleIds', async () => {
+    const defaultRoleId = '00000000-0000-0000-0000-000000000010';
+    const createdId = '00000000-0000-0000-0000-000000000020';
+    roleRepo.findOneBy.mockResolvedValue({
+      id: defaultRoleId,
+      code: 'member',
+      isDefault: true,
+      isEnabled: true,
+      isSystem: false,
+    });
+    passwordHasher.hash.mockResolvedValue('hashed-pwd');
+    usersRepository.create.mockResolvedValue({
+      ...adminUser,
+      id: createdId,
+      username: 'newuser',
+      role: 'user',
+    });
+
+    await service.adminCreateUser({
+      username: 'newuser',
+      password: 'strong-password-1',
+      role: 'user',
+      status: 'active',
+    });
+
+    expect(roleRepo.findOneBy).toHaveBeenCalledWith({
+      isDefault: true,
+      isEnabled: true,
+      isSystem: false,
+    });
+    expect(userRoleManagerRepo.delete).toHaveBeenCalledWith({ userId: createdId });
+    expect(userRoleManagerRepo.save).toHaveBeenCalledWith([
+      { userId: createdId, roleId: defaultRoleId, createdBy: adminUser.id },
+    ]);
   });
 });

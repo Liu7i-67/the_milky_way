@@ -31,6 +31,7 @@ export interface RoleResponse {
   dataScope: DataScope;
   isSystem: boolean;
   isEnabled: boolean;
+  isDefault: boolean;
   createdBy: string | null;
   memberCount: number;
   permissions: ModulePermissionItemResponse[];

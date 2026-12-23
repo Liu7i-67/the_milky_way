@@ -35,6 +35,7 @@ import type {
   CreateFamilyInput,
   CreateInvitationInput,
   JoinByInvitationInput,
+  LookupFamilyMemberQuery,
   TransferOwnershipInput,
   UpdateFamilyInput,
   UpdateFamilyMemberInput,
@@ -151,6 +152,46 @@ export class FamiliesService {
     await this.requireFamilyAccess(familyId, 'view');
     const members = await this.familiesRepo.listActiveMembers(familyId);
     return members.map(toFamilyMemberResponse);
+  }
+
+  /** 添加家庭成员前校验目标账号是否存在及是否已是当前家庭成员 */
+  async lookupMember(
+    familyId: string,
+    query: LookupFamilyMemberQuery,
+  ): Promise<{
+    found: boolean;
+    alreadyMember: boolean;
+    user: {
+      id: string;
+      username: string;
+      nickname: string;
+      avatar: string | null;
+      status: 'active' | 'disabled';
+    } | null;
+  }> {
+    await this.requireFamilyAccess(familyId, 'manageMembers');
+    const targetUser = await this.familiesRepo.findUserByIdOrUsername(
+      query.userId,
+      query.username,
+    );
+    if (!targetUser) {
+      return { found: false, alreadyMember: false, user: null };
+    }
+    const existing = await this.familiesRepo.findActiveMemberWithUser(
+      familyId,
+      targetUser.id,
+    );
+    return {
+      found: true,
+      alreadyMember: Boolean(existing),
+      user: {
+        id: targetUser.id,
+        username: targetUser.username,
+        nickname: targetUser.nickname,
+        avatar: targetUser.avatar,
+        status: targetUser.status,
+      },
+    };
   }
 
   async addMember(

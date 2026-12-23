@@ -30,6 +30,7 @@ interface RoleFormValues {
   description?: string;
   dataScope: DataScope;
   isEnabled: boolean;
+  isDefault: boolean;
 }
 
 /** 角色管理功能面板（受后端数据权限「全部 / 我创建的」与模块操作权限双重控制） */
@@ -48,6 +49,7 @@ export const RoleManagementPanel = ({ timeMode }: RoleManagementPanelProps) => {
   const [editingRole, setEditingRole] = useState<RoleDTO | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [form] = Form.useForm<RoleFormValues>();
+  const isEnabledWatch = Form.useWatch('isEnabled', form);
 
   const loadRoles = useCallback(async () => {
     setLoading(true);
@@ -73,6 +75,7 @@ export const RoleManagementPanel = ({ timeMode }: RoleManagementPanelProps) => {
       description: '',
       dataScope: 'self',
       isEnabled: true,
+      isDefault: false,
     });
     setModalOpen(true);
   };
@@ -85,6 +88,7 @@ export const RoleManagementPanel = ({ timeMode }: RoleManagementPanelProps) => {
       description: role.description ?? '',
       dataScope: role.dataScope,
       isEnabled: role.isEnabled,
+      isDefault: role.isDefault,
     });
     setModalOpen(true);
   };
@@ -92,12 +96,14 @@ export const RoleManagementPanel = ({ timeMode }: RoleManagementPanelProps) => {
   const handleSubmit = async (values: RoleFormValues) => {
     setSubmitting(true);
     try {
+      const safeIsDefault = values.isEnabled ? Boolean(values.isDefault) : false;
       if (editingRole) {
         await updateRole(editingRole.id, {
           name: values.name,
           description: values.description?.trim() || null,
           dataScope: values.dataScope,
           isEnabled: values.isEnabled,
+          isDefault: safeIsDefault,
         });
         message.success('角色已更新');
       } else {
@@ -107,6 +113,7 @@ export const RoleManagementPanel = ({ timeMode }: RoleManagementPanelProps) => {
           description: values.description?.trim() || null,
           dataScope: values.dataScope,
           isEnabled: values.isEnabled,
+          isDefault: safeIsDefault,
         });
         message.success('角色已创建');
       }
@@ -144,6 +151,13 @@ export const RoleManagementPanel = ({ timeMode }: RoleManagementPanelProps) => {
               <Tag color="gold" variant="filled" className="!m-0 !rounded-full !text-[11px]">
                 <Lock className="w-3 h-3 inline mr-1 -mt-0.5" />
                 内置锁定
+              </Tag>
+            </Tooltip>
+          )}
+          {record.isDefault && (
+            <Tooltip title="新建普通人员未显式指定角色时将自动绑定此角色">
+              <Tag color="cyan" variant="filled" className="!m-0 !rounded-full !text-[11px]">
+                默认角色
               </Tag>
             </Tooltip>
           )}
@@ -368,7 +382,34 @@ export const RoleManagementPanel = ({ timeMode }: RoleManagementPanelProps) => {
           </Form.Item>
 
           <Form.Item name="isEnabled" label="启用状态" valuePropName="checked">
-            <Switch checkedChildren="启用" unCheckedChildren="停用" />
+            <Switch
+              checkedChildren="启用"
+              unCheckedChildren="停用"
+              onChange={(checked) => {
+                if (!checked) {
+                  form.setFieldValue('isDefault', false);
+                }
+              }}
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="isDefault"
+            label="设为默认角色"
+            valuePropName="checked"
+            extra={
+              editingRole?.isSystem
+                ? '超级管理员角色不能设置为默认角色'
+                : isEnabledWatch === false
+                  ? '停用的角色不能设置为默认角色'
+                  : '开启后，新建普通人员未显式选择角色时将默认使用该角色，原默认角色将自动取消'
+            }
+          >
+            <Switch
+              checkedChildren="默认"
+              unCheckedChildren="否"
+              disabled={Boolean(editingRole?.isSystem) || isEnabledWatch === false}
+            />
           </Form.Item>
         </Form>
       </Modal>

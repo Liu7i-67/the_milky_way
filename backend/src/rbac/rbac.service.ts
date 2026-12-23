@@ -422,6 +422,7 @@ export class RbacService {
       dataScope: role.dataScope,
       isSystem: role.isSystem,
       isEnabled: role.isEnabled,
+      isDefault: role.isDefault,
       createdBy: role.createdBy,
       memberCount: memberCountMap.get(role.id) ?? 0,
       permissions: permMap.get(role.id) ?? [],
@@ -439,17 +440,28 @@ export class RbacService {
       );
     }
 
+    if (input.isDefault && !input.isEnabled) {
+      throw new BadRequestException('停用的角色不能设置为默认角色');
+    }
+
     try {
-      const entity = this.roleRepo.create({
-        code: input.code,
-        name: input.name,
-        description: input.description ?? null,
-        dataScope: input.dataScope,
-        isSystem: false,
-        isEnabled: input.isEnabled,
-        createdBy: actor.id,
+      const saved = await this.roleRepo.manager.transaction(async (manager) => {
+        const repo = manager.getRepository(RoleEntity);
+        if (input.isDefault) {
+          await repo.update({ isDefault: true }, { isDefault: false });
+        }
+        const entity = repo.create({
+          code: input.code,
+          name: input.name,
+          description: input.description ?? null,
+          dataScope: input.dataScope,
+          isSystem: false,
+          isEnabled: input.isEnabled,
+          isDefault: Boolean(input.isDefault),
+          createdBy: actor.id,
+        });
+        return repo.save(entity);
       });
-      const saved = await this.roleRepo.save(entity);
       return {
         id: saved.id,
         code: saved.code,
@@ -458,6 +470,7 @@ export class RbacService {
         dataScope: saved.dataScope,
         isSystem: saved.isSystem,
         isEnabled: saved.isEnabled,
+        isDefault: saved.isDefault,
         createdBy: saved.createdBy,
         memberCount: 0,
         permissions: [],
@@ -482,6 +495,9 @@ export class RbacService {
     if (!role) throw new NotFoundException('角色不存在');
 
     if (role.isSystem || role.code === SUPER_ADMIN_ROLE_CODE) {
+      if (input.isDefault) {
+        throw new ForbiddenException('超级管理员角色不能设置为默认角色');
+      }
       throw new ForbiddenException(
         '超级管理员或系统内置角色不支持通过接口修改，请直接通过 SQL 操作数据库',
       );
@@ -491,12 +507,28 @@ export class RbacService {
       throw new ForbiddenException('数据权限受限：仅可修改您自己创建的角色');
     }
 
-    if (input.name !== undefined) role.name = input.name;
-    if (input.description !== undefined) role.description = input.description;
-    if (input.dataScope !== undefined) role.dataScope = input.dataScope;
-    if (input.isEnabled !== undefined) role.isEnabled = input.isEnabled;
+    const nextEnabled = input.isEnabled ?? role.isEnabled;
+    if (input.isDefault === true && !nextEnabled) {
+      throw new BadRequestException('停用的角色不能设置为默认角色');
+    }
 
-    const saved = await this.roleRepo.save(role);
+    const saved = await this.roleRepo.manager.transaction(async (manager) => {
+      const repo = manager.getRepository(RoleEntity);
+      if (input.isDefault === true) {
+        await repo.update({ isDefault: true }, { isDefault: false });
+      }
+      if (input.name !== undefined) role.name = input.name;
+      if (input.description !== undefined) role.description = input.description;
+      if (input.dataScope !== undefined) role.dataScope = input.dataScope;
+      if (input.isEnabled !== undefined) role.isEnabled = input.isEnabled;
+      if (input.isDefault !== undefined) {
+        role.isDefault = input.isDefault;
+      } else if (!nextEnabled && role.isDefault) {
+        // 停用默认角色时自动取消默认标记
+        role.isDefault = false;
+      }
+      return repo.save(role);
+    });
     const [perms, memberCount] = await Promise.all([
       this.rolePermRepo.find({ where: { roleId: saved.id } }),
       this.userRoleRepo.countBy({ roleId: saved.id }),
@@ -510,6 +542,7 @@ export class RbacService {
       dataScope: saved.dataScope,
       isSystem: saved.isSystem,
       isEnabled: saved.isEnabled,
+      isDefault: saved.isDefault,
       createdBy: saved.createdBy,
       memberCount,
       permissions: perms.map(toPermissionItemResponse),

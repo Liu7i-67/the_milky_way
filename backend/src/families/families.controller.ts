@@ -8,6 +8,7 @@ import {
   Patch,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Can } from '@nestjs/authorization';
@@ -19,6 +20,7 @@ import {
   createInvitationSchema,
   familySettingKeySchema,
   joinByInvitationSchema,
+  lookupFamilyMemberQuerySchema,
   transferOwnershipSchema,
   updateFamilyMemberSchema,
   updateFamilySchema,
@@ -27,6 +29,7 @@ import {
   type CreateFamilyInput,
   type CreateInvitationInput,
   type JoinByInvitationInput,
+  type LookupFamilyMemberQuery,
   type TransferOwnershipInput,
   type UpdateFamilyInput,
   type UpdateFamilyMemberInput,
@@ -100,6 +103,17 @@ export class FamiliesController {
   @Can.Anyone()
   listMembers(@Param('familyId', { schema: uuidSchema }) familyId: string) {
     return this.familiesService.listMembers(familyId);
+  }
+
+  /** 添加成员前按用户名或 UUID 查询校验目标账号是否存在 */
+  @Get(':familyId/members/lookup')
+  @Can.Anyone()
+  lookupMember(
+    @Param('familyId', { schema: uuidSchema }) familyId: string,
+    @Query({ schema: lookupFamilyMemberQuerySchema })
+    query: LookupFamilyMemberQuery,
+  ) {
+    return this.familiesService.lookupMember(familyId, query);
   }
 
   @Post(':familyId/members')

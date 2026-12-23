@@ -47,6 +47,8 @@ export interface AdminCreateUserPayload {
   role: 'user';
   /** 初始账号状态 */
   status: UserStatus;
+  /** 可选：新建时绑定的业务角色 ID 列表（不传则自动绑定当前默认角色） */
+  roleIds?: string[];
 }
 
 /** 管理员更新人员信息请求载荷 */
@@ -61,6 +63,8 @@ export interface AdminUpdateUserPayload {
   phone?: string | null;
   /** 账号状态 */
   status?: UserStatus;
+  /** 可选：覆盖更新该人员绑定的业务角色 ID 列表（超级管理员不可修改） */
+  roleIds?: string[];
 }
 
 /** 管理员重置用户密码请求载荷 */
@@ -191,6 +195,22 @@ export interface AddFamilyMemberPayload {
   role: 'admin' | 'member';
   /** 家庭别名/称呼（可选） */
   alias?: string | null;
+}
+
+/** 添加家庭成员前的账号存在性查询校验结果 */
+export interface FamilyMemberLookupResult {
+  /** 是否查找到对应启用账号 */
+  found: boolean;
+  /** 该账号是否已是当前家庭的成员 */
+  alreadyMember: boolean;
+  /** 命中的账号基本信息 */
+  user: {
+    id: string;
+    username: string;
+    nickname: string;
+    avatar: string | null;
+    status: UserStatus;
+  } | null;
 }
 
 /** 更新家庭成员角色或别名请求载荷 */

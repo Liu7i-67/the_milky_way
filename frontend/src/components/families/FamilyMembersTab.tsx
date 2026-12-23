@@ -7,16 +7,14 @@ import {
   Input,
   Modal,
   Popconfirm,
-  Radio,
   Select,
   Space,
   Table,
   Tag,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { Crown, LogOut, Pencil, Plus, RefreshCw, Trash2, UserPlus, Users } from 'lucide-react';
+import { Crown, LogOut, Pencil, RefreshCw, Trash2, UserPlus, Users } from 'lucide-react';
 import {
-  addFamilyMember,
   fetchFamilyMembers,
   removeFamilyMember,
   transferFamilyOwnership,
@@ -25,6 +23,7 @@ import {
 import { formatApiErrorMessage } from '@/api/client';
 import type { FamilyRole, TimeMode } from '@/types';
 import type { FamilyMember } from '@/types/management';
+import { AddFamilyMemberModal } from './AddFamilyMemberModal';
 
 export interface FamilyMembersTabProps {
   /** 当前选中的家庭 ID */
@@ -37,16 +36,6 @@ export interface FamilyMembersTabProps {
   timeMode: TimeMode;
   /** 成员或房主身份变更后的回调，用于通知父面板刷新家庭详情与列表 */
   onChanged: () => void;
-}
-
-type AddMode = 'username' | 'userId';
-
-interface AddMemberFormValues {
-  mode: AddMode;
-  username?: string;
-  userId?: string;
-  role: 'member' | 'admin';
-  alias?: string;
 }
 
 interface EditMemberFormValues {
@@ -101,9 +90,6 @@ export const FamilyMembersTab = ({
   const reqIdRef = useRef(0);
 
   const [addModalOpen, setAddModalOpen] = useState(false);
-  const [addMode, setAddMode] = useState<AddMode>('username');
-  const [addSubmitting, setAddSubmitting] = useState(false);
-  const [addForm] = Form.useForm<AddMemberFormValues>();
 
   const [editingMember, setEditingMember] = useState<FamilyMember | null>(null);
   const [editSubmitting, setEditSubmitting] = useState(false);
@@ -131,43 +117,7 @@ export const FamilyMembersTab = ({
   }, [loadMembers]);
 
   const openAddModal = () => {
-    setAddMode('username');
-    addForm.setFieldsValue({
-      mode: 'username',
-      username: '',
-      userId: '',
-      role: 'member',
-      alias: '',
-    });
     setAddModalOpen(true);
-  };
-
-  const handleAddSubmit = async (values: AddMemberFormValues) => {
-    setAddSubmitting(true);
-    try {
-      const alias = values.alias?.trim() || null;
-      if (values.mode === 'username') {
-        await addFamilyMember(familyId, {
-          username: values.username?.trim().toLowerCase(),
-          role: values.role,
-          alias,
-        });
-      } else {
-        await addFamilyMember(familyId, {
-          userId: values.userId?.trim(),
-          role: values.role,
-          alias,
-        });
-      }
-      message.success('成员已添加');
-      setAddModalOpen(false);
-      await loadMembers();
-      onChanged();
-    } catch (err) {
-      message.error(formatApiErrorMessage(err));
-    } finally {
-      setAddSubmitting(false);
-    }
   };
 
   const openEditModal = (member: FamilyMember) => {
@@ -348,85 +298,18 @@ export const FamilyMembersTab = ({
         <Table<FamilyMember> rowKey="id" columns={columns} dataSource={members} loading={loading} scroll={{ x: 960 }} pagination={{ pageSize: 10, hideOnSinglePage: true }} size="middle" />
       </div>
 
-      {/* 添加成员弹窗 */}
-      <Modal
-        title={
-          <span className="inline-flex items-center gap-2">
-            <Plus className="w-4 h-4 text-orange-500" />
-            添加家庭成员
-          </span>
-        }
+      {/* 添加成员弹窗（内置用户名 / UUID 账号存在性查询校验） */}
+      <AddFamilyMemberModal
         open={addModalOpen}
-        onCancel={() => setAddModalOpen(false)}
-        onOk={() => addForm.submit()}
-        confirmLoading={addSubmitting}
-        okText="确认添加"
-        cancelText="取消"
-        destroyOnHidden
-      >
-        <Form<AddMemberFormValues>
-          form={addForm}
-          layout="vertical"
-          onFinish={(v) => void handleAddSubmit(v)}
-        >
-          <Form.Item name="mode" label="添加方式">
-            <Radio.Group
-              optionType="button"
-              buttonStyle="solid"
-              onChange={(e) => setAddMode(e.target.value as AddMode)}
-              options={[
-                { label: '按用户名', value: 'username' },
-                { label: '按用户 UUID', value: 'userId' },
-              ]}
-            />
-          </Form.Item>
-
-          {addMode === 'username' ? (
-            <Form.Item
-              name="username"
-              label="用户名"
-              rules={[
-                { required: true, message: '请输入用户名' },
-                { max: 64, message: '用户名长度不能超过 64 位' },
-              ]}
-            >
-              <Input placeholder="请输入已注册用户的登录用户名" />
-            </Form.Item>
-          ) : (
-            <Form.Item
-              name="userId"
-              label="用户 UUID"
-              rules={[
-                { required: true, message: '请输入用户 UUID' },
-                {
-                  pattern:
-                    /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/,
-                  message: '请输入合法的 UUID 格式',
-                },
-              ]}
-            >
-              <Input placeholder="例如：550e8400-e29b-41d4-a716-446655440000" />
-            </Form.Item>
-          )}
-
-          <Form.Item name="role" label="家庭角色" rules={[{ required: true }]}>
-            <Select<'member' | 'admin'>
-              options={
-                isOwner
-                  ? [
-                      { value: 'member', label: '成员（普通成员）' },
-                      { value: 'admin', label: '管理员（可管理成员与邀请码）' },
-                    ]
-                  : [{ value: 'member', label: '成员（普通成员）' }]
-              }
-            />
-          </Form.Item>
-
-          <Form.Item name="alias" label="家庭别名（可选）" rules={[{ max: 64, message: '别名长度不能超过 64 个字符' }]}>
-            <Input placeholder="例如：爸爸、妈妈、大宝" maxLength={64} />
-          </Form.Item>
-        </Form>
-      </Modal>
+        familyId={familyId}
+        isOwner={isOwner}
+        timeMode={timeMode}
+        onClose={() => setAddModalOpen(false)}
+        onAdded={() => {
+          void loadMembers();
+          onChanged();
+        }}
+      />
 
       {/* 编辑成员弹窗 */}
       <Modal

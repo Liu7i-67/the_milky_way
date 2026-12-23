@@ -81,6 +81,8 @@ export const adminCreateUserSchema = z.object({
     .optional(),
   role: z.enum(USER_ROLES).default('user'),
   status: z.enum(USER_STATUSES).default('active'),
+  /** 可选：新建人员绑定的业务角色 ID 列表（未传时自动绑定当前默认角色） */
+  roleIds: z.array(z.uuid()).optional(),
 });
 
 export type AdminCreateUserInput = z.infer<typeof adminCreateUserSchema>;
@@ -97,6 +99,8 @@ export const adminUpdateUserSchema = z
       .nullable(),
     role: z.enum(USER_ROLES),
     status: z.enum(USER_STATUSES),
+    /** 可选：覆盖更新该人员的业务角色 ID 列表（超级管理员账号不可通过接口修改角色） */
+    roleIds: z.array(z.uuid()),
   })
   .partial();
 

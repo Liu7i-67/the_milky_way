@@ -326,6 +326,8 @@ export interface RoleDTO {
   dataScope: DataScope;
   isSystem: boolean;
   isEnabled: boolean;
+  /** 是否为默认角色（新建普通人员未显式指定角色时自动绑定） */
+  isDefault: boolean;
   createdBy: string | null;
   memberCount: number;
   permissions: ModulePermissionItem[];
@@ -355,6 +357,7 @@ export interface CreateRolePayload {
   description?: string | null;
   dataScope: DataScope;
   isEnabled?: boolean;
+  isDefault?: boolean;
 }
 
 export interface UpdateRolePayload {
@@ -362,6 +365,7 @@ export interface UpdateRolePayload {
   description?: string | null;
   dataScope?: DataScope;
   isEnabled?: boolean;
+  isDefault?: boolean;
 }
 
 export interface SetUserAccessPayload {

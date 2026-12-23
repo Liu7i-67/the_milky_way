@@ -34,6 +34,10 @@ export class RoleEntity extends BaseEntity {
   @Column({ name: 'is_enabled', type: 'boolean', default: true })
   isEnabled: boolean;
 
+  /** 是否为默认角色（新建普通人员未显式指定角色时自动绑定；系统内置超级管理员角色不可设为默认） */
+  @Column({ name: 'is_default', type: 'boolean', default: false })
+  isDefault: boolean;
+
   /** 创建人用户 ID（用于「我创建的」数据权限过滤），可为空（如 SQL 初始化的内置角色） */
   @Index('idx_roles_created_by')
   @Column({ name: 'created_by', type: 'uuid', nullable: true })

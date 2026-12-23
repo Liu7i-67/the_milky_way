@@ -35,6 +35,20 @@ export const addFamilyMemberSchema = z
 
 export type AddFamilyMemberInput = z.infer<typeof addFamilyMemberSchema>;
 
+/** 家庭成员添加前的账号存在性校验查询参数 */
+export const lookupFamilyMemberQuerySchema = z
+  .object({
+    userId: z.uuid().optional(),
+    username: z.string().trim().toLowerCase().min(1).max(64).optional(),
+  })
+  .refine((data) => Boolean(data.userId || data.username), {
+    message: 'Either userId or username must be provided',
+  });
+
+export type LookupFamilyMemberQuery = z.infer<
+  typeof lookupFamilyMemberQuerySchema
+>;
+
 export const updateFamilyMemberSchema = z
   .object({
     role: z.enum(FAMILY_ROLES),
