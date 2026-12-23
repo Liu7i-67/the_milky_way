@@ -101,6 +101,36 @@
       "duration_seconds": 22,
       "status": "completed",
       "summary": "执行qdep完成前后端提交推送与生产服务器部署"
+    },
+    {
+      "id": "20261223-152812-23e7",
+      "task": "优化池塘小鸭子移动涟漪动画",
+      "agent": "main",
+      "start_time": "2026-12-23T15:28:12+08:00",
+      "end_time": "2026-12-23T15:33:11+08:00",
+      "duration_seconds": 299,
+      "status": "completed",
+      "summary": "将小黄鸭尾流涟漪从点击扩散波纹中独立出来，改为按移动距离生成的成串小号椭圆涟漪，并同步 WebGL 着色器与 2D 降级渲染"
+    },
+    {
+      "id": "20261223-153848-dc0f",
+      "task": "关闭本地启动的前端服务",
+      "agent": "main",
+      "start_time": "2026-12-23T15:38:48+08:00",
+      "end_time": "2026-12-23T15:39:03+08:00",
+      "duration_seconds": 16,
+      "status": "completed",
+      "summary": "已关闭占用 8189 端口的本地 rsbuild 前端开发服务（PID 35552），并确认 8189/8190 均已释放"
+    },
+    {
+      "id": "20261223-154001-ee26",
+      "task": "qdep部署前端代码",
+      "agent": "main",
+      "start_time": "2026-12-23T15:40:01+08:00",
+      "end_time": "2026-12-23T15:40:22+08:00",
+      "duration_seconds": 21,
+      "status": "completed",
+      "summary": "构建前端产物至 web/，提交推送至 origin/master 并准备 SSH 拉取部署"
     }
   ]
 }

@@ -1,7 +1,16 @@
 import type { TimeMode, WaterThemeUniforms } from '@/types';
 
-/** 涟漪池上限（与着色器 u_ripples[24] 一一对应，支持更细腻的鼠标拖尾与小黄鸭尾流） */
+/** 点击湖面涟漪池上限（与着色器 u_ripples[24] 一一对应） */
 export const MAX_RIPPLES = 24;
+
+/** 小黄鸭游动尾流涟漪池上限（与着色器 u_duckWakes[16] 一一对应，独立于点击波纹以免互相覆盖） */
+export const MAX_DUCK_WAKES = 16;
+
+/** 单条小黄鸭尾流涟漪的存活时长（秒），在身后拖出约 2 个身位的精致小涟漪串 */
+export const DUCK_WAKE_LIFETIME = 3.6;
+
+/** 小黄鸭尾流涟漪的最小生成间距（CSS 像素） */
+export const DUCK_WAKE_STEP_PX = 14;
 
 /** 昼夜三档水体与光影主题配置 */
 export const WATER_THEMES: Record<TimeMode, WaterThemeUniforms> = {

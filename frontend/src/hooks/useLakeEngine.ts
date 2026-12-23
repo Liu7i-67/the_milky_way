@@ -2,12 +2,19 @@ import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 import type {
   DuckPhysics,
+  DuckWakeData,
   MorphState,
   RippleData,
   TimeMode,
   WaterThemeUniforms,
 } from '@/types';
-import { MAX_RIPPLES, WATER_THEMES } from '@/constants/waterThemes';
+import {
+  DUCK_WAKE_LIFETIME,
+  DUCK_WAKE_STEP_PX,
+  MAX_DUCK_WAKES,
+  MAX_RIPPLES,
+  WATER_THEMES,
+} from '@/constants/waterThemes';
 import { lerp, lerpVec3Into } from '@/lib/lerp';
 import {
   FRAGMENT_SHADER_SRC,
@@ -31,7 +38,7 @@ export interface LakeEngineParams {
 }
 
 export interface LakeEngine {
-  /** 向湖面注入一条涟漪（供点击湖面与小黄鸭尾流共用） */
+  /** 向湖面注入一条点击扩散波纹 */
   spawnRipple: (clientX: number, clientY: number, strength?: number) => void;
 }
 
@@ -56,6 +63,8 @@ export const useLakeEngine = (params: LakeEngineParams): LakeEngine => {
   const targetModeRef = useRef<TimeMode>(timeMode);
   const startTimeRef = useRef<number>(performance.now() * 0.001);
   const ripplesRef = useRef<RippleData[]>([]);
+  const duckWakesRef = useRef<DuckWakeData[]>([]);
+  const lastWakePosRef = useRef<{ x: number; y: number } | null>(null);
   const underwaterSceneRef = useRef<ReturnType<typeof createUnderwaterScene> | null>(null);
 
   const currentUniformsRef = useRef<WaterThemeUniforms | null>(null);
@@ -211,6 +220,7 @@ export const useLakeEngine = (params: LakeEngineParams): LakeEngine => {
 
               uniforms = {
                 u_resolution: gl.getUniformLocation(prog, 'u_resolution'),
+                u_viewportSize: gl.getUniformLocation(prog, 'u_viewportSize'),
                 u_time: gl.getUniformLocation(prog, 'u_time'),
                 u_deepColor: gl.getUniformLocation(prog, 'u_deepColor'),
                 u_shallowColor: gl.getUniformLocation(prog, 'u_shallowColor'),
@@ -228,6 +238,9 @@ export const useLakeEngine = (params: LakeEngineParams): LakeEngine => {
                 u_ripples:
                   gl.getUniformLocation(prog, 'u_ripples[0]') ||
                   gl.getUniformLocation(prog, 'u_ripples'),
+                u_duckWakes:
+                  gl.getUniformLocation(prog, 'u_duckWakes[0]') ||
+                  gl.getUniformLocation(prog, 'u_duckWakes'),
               };
 
               underwaterTexture = gl.createTexture();
@@ -247,6 +260,7 @@ export const useLakeEngine = (params: LakeEngineParams): LakeEngine => {
 
     const ctx2d = !useWebGL ? canvas.getContext('2d') : null;
     const rippleUniformArray = new Float32Array(MAX_RIPPLES * 4);
+    const duckWakeUniformArray = new Float32Array(MAX_DUCK_WAKES * 4);
 
     const handleResize = () => {
       width = window.innerWidth;
@@ -349,7 +363,7 @@ export const useLakeEngine = (params: LakeEngineParams): LakeEngine => {
         );
       }
 
-      // 3. 清理过期涟漪并打包 Uniform 数组
+      // 3. 清理过期涟漪并打包点击波纹与小黄鸭尾流 Uniform 数组
       const activeRipples = ripplesRef.current;
       for (let i = activeRipples.length - 1; i >= 0; i--) {
         if (elapsedSec - activeRipples[i].startTime > 5.8) {
@@ -370,6 +384,29 @@ export const useLakeEngine = (params: LakeEngineParams): LakeEngine => {
           rippleUniformArray[idx + 1] = 0;
           rippleUniformArray[idx + 2] = -1.0;
           rippleUniformArray[idx + 3] = 0;
+        }
+      }
+
+      const activeWakes = duckWakesRef.current;
+      for (let i = activeWakes.length - 1; i >= 0; i--) {
+        if (elapsedSec - activeWakes[i].startTime > DUCK_WAKE_LIFETIME) {
+          activeWakes.splice(i, 1);
+        }
+      }
+
+      for (let i = 0; i < MAX_DUCK_WAKES; i++) {
+        const idx = i * 4;
+        if (i < activeWakes.length) {
+          const wk = activeWakes[i];
+          duckWakeUniformArray[idx] = wk.u;
+          duckWakeUniformArray[idx + 1] = wk.v;
+          duckWakeUniformArray[idx + 2] = elapsedSec - wk.startTime;
+          duckWakeUniformArray[idx + 3] = wk.strength;
+        } else {
+          duckWakeUniformArray[idx] = 0;
+          duckWakeUniformArray[idx + 1] = 0;
+          duckWakeUniformArray[idx + 2] = -1.0;
+          duckWakeUniformArray[idx + 3] = 0;
         }
       }
 
@@ -412,6 +449,7 @@ export const useLakeEngine = (params: LakeEngineParams): LakeEngine => {
           gl.drawingBufferWidth,
           gl.drawingBufferHeight
         );
+        gl.uniform2f(uniforms.u_viewportSize, Math.max(width, 1), Math.max(height, 1));
         gl.uniform1f(uniforms.u_time, elapsedSec);
         gl.uniform3fv(uniforms.u_deepColor, cur.deepColor);
         gl.uniform3fv(uniforms.u_shallowColor, cur.shallowColor);
@@ -427,6 +465,9 @@ export const useLakeEngine = (params: LakeEngineParams): LakeEngine => {
         gl.uniform3fv(uniforms.u_underwaterTint, cur.underwaterTint);
         if (uniforms.u_ripples) {
           gl.uniform4fv(uniforms.u_ripples, rippleUniformArray);
+        }
+        if (uniforms.u_duckWakes) {
+          gl.uniform4fv(uniforms.u_duckWakes, duckWakeUniformArray);
         }
 
         gl.drawArrays(gl.TRIANGLES, 0, 6);
@@ -450,6 +491,22 @@ export const useLakeEngine = (params: LakeEngineParams): LakeEngine => {
           ctx2d.ellipse(r.u * width, (1 - r.v) * height, radius, radius * 0.72, 0, 0, Math.PI * 2);
           ctx2d.strokeStyle = `rgba(255,255,255,${alpha})`;
           ctx2d.lineWidth = 1.6;
+          ctx2d.stroke();
+        });
+
+        // 2D 降级模式同步绘制小黄鸭身后的精致椭圆小涟漪串
+        activeWakes.forEach((wk) => {
+          const age = elapsedSec - wk.startTime;
+          const rx = 5.5 + age * 10.5;
+          const ry = rx / 2.2;
+          const fadeIn = Math.min(1, age / 0.2);
+          const fadeOut = Math.exp(-age * 0.72) * Math.max(0, 1 - Math.max(0, age - 2.6) / 1.0);
+          const alpha = fadeIn * fadeOut * 0.45 * wk.strength;
+          if (alpha <= 0.005) return;
+          ctx2d.beginPath();
+          ctx2d.ellipse(wk.u * width, (1 - wk.v) * height, rx, ry, 0, 0, Math.PI * 2);
+          ctx2d.strokeStyle = `rgba(255,255,255,${alpha})`;
+          ctx2d.lineWidth = 1.1;
           ctx2d.stroke();
         });
       }
@@ -510,12 +567,28 @@ export const useLakeEngine = (params: LakeEngineParams): LakeEngine => {
           duckVisualRef.current.style.transform = `translateY(${bobY.toFixed(2)}px) scaleX(${flipX}) rotate(${tilt.toFixed(2)}deg)`;
         }
 
-        // 小黄鸭身后周期性激起轻柔双侧尾流
-        if (elapsedSec - duck.lastWakeTime > 1.25) {
+        // 小黄鸭身后按移动距离连续留下一串精致小涟漪（独立于点击扩散波纹）
+        const wakeX = duck.x - Math.cos(duck.angle) * 18;
+        const wakeY = duck.y + 27 - Math.sin(duck.angle) * 6;
+        const prevWake = lastWakePosRef.current;
+        const distFromLast = prevWake
+          ? Math.hypot(wakeX - prevWake.x, wakeY - prevWake.y)
+          : Infinity;
+
+        if (distFromLast >= DUCK_WAKE_STEP_PX || elapsedSec - duck.lastWakeTime > 0.38) {
           duck.lastWakeTime = elapsedSec;
-          const backX = duck.x - Math.cos(duck.angle) * 26;
-          const backY = duck.y - Math.sin(duck.angle) * 14 + 20;
-          spawnRipple(backX, backY, 0.34);
+          lastWakePosRef.current = { x: wakeX, y: wakeY };
+
+          const wakeStrength = 0.88 + Math.min(0.2, duck.curiosity * 0.2);
+          activeWakes.push({
+            u: wakeX / Math.max(width, 1),
+            v: 1.0 - wakeY / Math.max(height, 1),
+            startTime: elapsedSec,
+            strength: wakeStrength,
+          });
+          if (activeWakes.length > MAX_DUCK_WAKES) {
+            activeWakes.shift();
+          }
         }
       }
 

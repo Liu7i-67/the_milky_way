@@ -21,6 +21,14 @@ export interface RippleData {
   strength: number;
 }
 
+/** 小黄鸭游动产生的单枚尾流小涟漪（独立于点击扩散波纹，半径小、衰减快、成串拖尾） */
+export interface DuckWakeData {
+  u: number;
+  v: number;
+  startTime: number;
+  strength: number;
+}
+
 /** WebGL 湖面着色器统一变量（随昼夜模式逐帧平滑插值） */
 export interface WaterThemeUniforms {
   deepColor: [number, number, number];

@@ -19,6 +19,7 @@ export const FRAGMENT_SHADER_SRC = `
   #endif
 
   uniform vec2 u_resolution;
+  uniform vec2 u_viewportSize;
   uniform float u_time;
   uniform vec3 u_deepColor;
   uniform vec3 u_shallowColor;
@@ -34,6 +35,7 @@ export const FRAGMENT_SHADER_SRC = `
   uniform vec3 u_underwaterTint;
   uniform sampler2D u_underwaterTex;
   uniform vec4 u_ripples[24];
+  uniform vec4 u_duckWakes[16];
 
   // 固定旋转变换，用于打破噪声与焦散的 X/Y 轴对齐，防止出现横线/竖线网格伪影
   // 使用内联函数而非 const mat2，确保低版本 WebGL 1.0 / 移动端 WebView 100% 兼容
@@ -98,13 +100,14 @@ export const FRAGMENT_SHADER_SRC = `
     grad += cos(phase) * amp * dir;
   }
 
-  // 计算水面高度场与解析梯度（包含 8 层非轴对齐多向涌浪 + 24 路物理涟漪，单次遍历更省性能）
-  float waterSurface(vec2 uv, float aspect, out vec2 grad) {
+  // 计算水面高度场、解析梯度以及小黄鸭尾流波峰高光（8 层非轴对齐涌浪 + 24 路点击涟漪 + 16 路尾流小涟漪）
+  float waterSurface(vec2 uv, float aspect, out vec2 grad, out float wakeGlow) {
     vec2 p = vec2(uv.x * aspect, uv.y);
     float t = u_time;
 
     float h = 0.0;
     grad = vec2(0.0);
+    wakeGlow = 0.0;
 
     // 1. 宏观涌浪与中频交错波纹（各方向斜交且频率非整倍数，无横竖条纹）
     addWave(p, vec2(4.1, 7.3), 0.015, 1.08, t, h, grad);
@@ -118,7 +121,7 @@ export const FRAGMENT_SHADER_SRC = `
     addWave(p, vec2(11.9, -27.4), 0.0019, 3.07, t, h, grad);
     addWave(p, vec2(-16.3, -24.8), 0.0015, -3.31, t, h, grad);
 
-    // 3. 点击、鼠标滑过与小黄鸭尾流产生的物理同心涟漪（解析求导）
+    // 3. 点击湖面产生的大范围物理同心扩散波纹（解析求导）
     for (int i = 0; i < 24; i++) {
       vec4 rp = u_ripples[i];
       if (rp.z >= 0.0 && rp.z < 5.6) {
@@ -142,6 +145,43 @@ export const FRAGMENT_SHADER_SRC = `
       }
     }
 
+    // 4. 小黄鸭移动时的精致小尾流（CSS 像素恒定尺度，半径极小、缓慢扩散、在身后拉成一串窄尾纹）
+    for (int j = 0; j < 16; j++) {
+      vec4 wp = u_duckWakes[j];
+      if (wp.z >= 0.0 && wp.z < 3.6) {
+        vec2 dPx = (uv - wp.xy) * u_viewportSize;
+        // 俯视视角纵向压扁 2.2 倍，贴合小黄鸭水面吃水线轮廓
+        vec2 ePx = vec2(dPx.x, dPx.y * 2.2);
+        // 包围圆快速剔除（最大半径 ~43px + 包络余量 ≈ 60px），绝大多数像素零三角函数开销
+        if (dot(ePx, ePx) < 3600.0) {
+          float dist = length(ePx);
+          float age = wp.z;
+          // 半径从 5.5px 极缓慢增至约 43px，始终克制在小鸭子身形比例内
+          float radius = 5.5 + age * 10.5;
+          float diff = dist - radius;
+          float expEnv = exp(-diff * diff * 0.028);
+          float fadeIn = smoothstep(0.0, 0.2, age);
+          float fadeOut = exp(-age * 0.72) * (1.0 - smoothstep(2.6, 3.6, age));
+          float env = expEnv * fadeIn * fadeOut * wp.w;
+
+          float arg = diff * 0.62 - age * 2.4;
+          float s = sin(arg);
+          float c = cos(arg);
+          h += s * env * 0.004;
+
+          // 柔和解析法线扰动（保持涟漪细腻灵动，不喧宾夺主）
+          float dWave = (0.62 * c - 0.056 * diff * s) * env * 0.56;
+          vec2 dir = dist > 0.001 ? (ePx / dist) : vec2(0.0);
+          grad += dir * dWave * vec2(1.0, 2.2);
+
+          // 极细波峰弯月高光（提升日间亮水与夜间暗水下的尾流辨识度）
+          float crest = max(0.0, s);
+          wakeGlow += crest * crest * env * 0.48;
+        }
+      }
+    }
+
+    wakeGlow = min(wakeGlow, 0.92);
     return h;
   }
 
@@ -157,7 +197,8 @@ export const FRAGMENT_SHADER_SRC = `
 
     // 解析计算 3D 水面法线（平滑连续，无有限差分量化噪点与网格线）
     vec2 grad;
-    float hC = waterSurface(uv, aspect, grad);
+    float wakeGlow;
+    float hC = waterSurface(uv, aspect, grad, wakeGlow);
     vec3 normal = normalize(vec3(-grad.x * 0.44, -grad.y * 0.44, 1.0));
 
     // 视线向量（略微俯视湖面的自然视角）
@@ -198,6 +239,12 @@ export const FRAGMENT_SHADER_SRC = `
 
     // 合成基础折射与反射
     vec3 color = mix(waterBase, skyReflect, fresnel * 0.6);
+
+    // 叠加小黄鸭尾流波峰的细腻水光（随昼夜主题色自然适配，日间略提亮以防被云影淹没）
+    if (wakeGlow > 0.002) {
+      vec3 wakeTint = mix(u_sparkleColor, vec3(0.98, 1.0, 1.0), 0.3);
+      color += wakeTint * wakeGlow * 0.28;
+    }
 
     // 阳光 / 月光在波面的柔和光路与细腻碎光闪烁
     vec3 lightDir = normalize(u_sunDir);
