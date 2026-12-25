@@ -1,0 +1,137 @@
+{
+  "project": "the_milky_way",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "20261223-092851-c034",
+      "task": "默认角色配置、人员角色绑定及家庭成员账号查询",
+      "agent": "antigravity",
+      "start_time": "2026-12-23T09:28:51+08:00",
+      "end_time": "2026-12-23T09:31:11+08:00",
+      "duration_seconds": 140,
+      "status": "completed",
+      "summary": "完成默认角色配置与迁移、人员新建编辑绑定角色、家庭添加成员账号查询校验，前后端构建与31条单测全部通过"
+    },
+    {
+      "id": "20261223-093142-05f1",
+      "task": "qdep部署默认角色、人员角色及成员查询功能",
+      "agent": "antigravity",
+      "start_time": "2026-12-23T09:31:42+08:00",
+      "end_time": "2026-12-23T09:31:56+08:00",
+      "duration_seconds": 15,
+      "status": "completed",
+      "summary": "提交推送默认角色、人员角色绑定及成员查询改动并部署至1.12.56.62"
+    },
+    {
+      "id": "20261223-103035-4d84",
+      "task": "提取四张菜单图标并替换前端菜单图标",
+      "agent": "Antigravity",
+      "start_time": "2026-12-23T10:30:35+08:00",
+      "end_time": "2026-12-23T10:32:27+08:00",
+      "duration_seconds": 113,
+      "status": "completed",
+      "summary": "从上传的 2x2 图中提取四枚居中裁剪的 256x256 PNG 图标并替换前端菜单网格与底部拓展坞图标，通过 typecheck 与 build"
+    },
+    {
+      "id": "20261223-103310-a1b0",
+      "task": "将四枚菜单图标抠成透明背景",
+      "agent": "Antigravity",
+      "start_time": "2026-12-23T10:33:10+08:00",
+      "end_time": "2026-12-23T10:34:34+08:00",
+      "duration_seconds": 85,
+      "status": "completed",
+      "summary": "使用 Lab 色差泛洪抠图+底部投影清理+边缘去溢色+预乘透明缩放生成四枚 256x256 透明 PNG 图标，移除菜单组件底色框并改为悬浮投影，重新构建通过"
+    },
+    {
+      "id": "20261223-110202-a8d7",
+      "task": "移除前端菜单名称下的功能描述文字",
+      "agent": "Antigravity",
+      "start_time": "2026-12-23T11:02:02+08:00",
+      "end_time": "2026-12-23T11:02:22+08:00",
+      "duration_seconds": 20,
+      "status": "completed",
+      "summary": "移除 SystemMenuPanel 菜单卡片名称下方的 description 展示，重新构建通过"
+    },
+    {
+      "id": "20261223-110318-3bae",
+      "task": "菜单图标铺满卡片并将名称悬浮底部居中",
+      "agent": "Antigravity",
+      "start_time": "2026-12-23T11:03:18+08:00",
+      "end_time": "2026-12-23T11:03:37+08:00",
+      "duration_seconds": 20,
+      "status": "completed",
+      "summary": "将 SystemMenuPanel 菜单卡片改为正方形铺满透明图标（悬停微放大），菜单名称以磨砂胶囊样式悬浮底部居中展示，构建通过"
+    },
+    {
+      "id": "20261223-110705-abd0",
+      "task": "优化拓展坞提示、Select搜索约束、ESC返回菜单与成员查询按钮高度",
+      "agent": "Antigravity",
+      "start_time": "2026-12-23T11:07:05+08:00",
+      "end_time": "2026-12-23T11:08:10+08:00",
+      "duration_seconds": 65,
+      "status": "completed",
+      "summary": "移除拓展坞访问次数Tooltip；在AGENTS.md新增选择框按展示名称搜索硬性约束并修复业务角色多选Select；调整ESC优先关闭弹窗/抽屉、模块内无叠加层时返回菜单；对齐添加家庭成员查询按钮高度至42px"
+    },
+    {
+      "id": "20261223-111114-269c",
+      "task": "qdep部署前端代码",
+      "agent": "Antigravity",
+      "start_time": "2026-12-23T11:11:14+08:00",
+      "end_time": "2026-12-23T11:11:46+08:00",
+      "duration_seconds": 33,
+      "status": "completed",
+      "summary": "qdep 部署前端最新构建产物至生产服务器 1.12.56.62"
+    },
+    {
+      "id": "20261223-113611-9165",
+      "task": "优化权限管理模块与修复权限控制Bug",
+      "agent": "antigravity",
+      "start_time": "2026-12-23T11:36:11+08:00",
+      "end_time": "2026-12-23T11:39:02+08:00",
+      "duration_seconds": 172,
+      "status": "completed",
+      "summary": "完成RBAC细粒度操作级权限配置与家庭/人员模块前后端权限控制修复，全部测试与构建通过"
+    },
+    {
+      "id": "20261223-114547-7e10",
+      "task": "执行qdep部署前后端权限管理更新",
+      "agent": "antigravity",
+      "start_time": "2026-12-23T11:45:47+08:00",
+      "end_time": "2026-12-23T11:46:08+08:00",
+      "duration_seconds": 22,
+      "status": "completed",
+      "summary": "执行qdep完成前后端提交推送与生产服务器部署"
+    },
+    {
+      "id": "20261223-152812-23e7",
+      "task": "优化池塘小鸭子移动涟漪动画",
+      "agent": "main",
+      "start_time": "2026-12-23T15:28:12+08:00",
+      "end_time": "2026-12-23T15:33:11+08:00",
+      "duration_seconds": 299,
+      "status": "completed",
+      "summary": "将小黄鸭尾流涟漪从点击扩散波纹中独立出来，改为按移动距离生成的成串小号椭圆涟漪，并同步 WebGL 着色器与 2D 降级渲染"
+    },
+    {
+      "id": "20261223-153848-dc0f",
+      "task": "关闭本地启动的前端服务",
+      "agent": "main",
+      "start_time": "2026-12-23T15:38:48+08:00",
+      "end_time": "2026-12-23T15:39:03+08:00",
+      "duration_seconds": 16,
+      "status": "completed",
+      "summary": "已关闭占用 8189 端口的本地 rsbuild 前端开发服务（PID 35552），并确认 8189/8190 均已释放"
+    },
+    {
+      "id": "20261223-154001-ee26",
+      "task": "qdep部署前端代码",
+      "agent": "main",
+      "start_time": "2026-12-23T15:40:01+08:00",
+      "end_time": "2026-12-23T15:40:22+08:00",
+      "duration_seconds": 21,
+      "status": "completed",
+      "summary": "构建前端产物至 web/，提交推送至 origin/master 并准备 SSH 拉取部署"
+    }
+  ],
+  "date": "2026-12-23"
+}
