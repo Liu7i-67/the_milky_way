@@ -192,10 +192,10 @@ export const DataDictFilterBar = ({
         isDay ? 'bg-white/55 border-white/75' : 'bg-white/6 border-white/10'
       }`}
     >
-      {/* 第一行：作用域、家庭、分类、启用状态、人员筛选 */}
-      <div className="flex flex-wrap items-center gap-2.5">
+      {/* 第一行：作用域、家庭、分类、启用状态、人员筛选、模糊文本搜索 */}
+      <div className="flex flex-wrap items-center gap-2">
         <Select<DataDictScope>
-          className="w-32"
+          className="w-28"
           value={draft.scope}
           onChange={handleScopeChange}
           options={SCOPE_OPTIONS}
@@ -206,7 +206,7 @@ export const DataDictFilterBar = ({
           allowClear
           showSearch
           optionFilterProp="label"
-          className="w-48"
+          className="w-40"
           placeholder="全部所属家庭"
           loading={familiesLoading}
           disabled={draft.scope === 'global'}
@@ -220,7 +220,7 @@ export const DataDictFilterBar = ({
           allowClear
           showSearch
           optionFilterProp="label"
-          className="w-48"
+          className="w-40"
           placeholder="全部分类"
           loading={categoriesLoading}
           value={draft.categoryId}
@@ -231,7 +231,7 @@ export const DataDictFilterBar = ({
 
         <Select<'enabled' | 'disabled'>
           allowClear
-          className="w-28"
+          className="w-24"
           placeholder="全部状态"
           value={statusValue}
           onChange={(val) =>
@@ -248,8 +248,8 @@ export const DataDictFilterBar = ({
           showSearch
           optionFilterProp="label"
           filterOption={false}
-          className="w-44"
-          placeholder="创建人（可搜索）"
+          className="w-36"
+          placeholder="创建人"
           loading={userLoading}
           value={draft.createdBy}
           onSearch={handleUserRemoteSearch}
@@ -263,8 +263,8 @@ export const DataDictFilterBar = ({
           showSearch
           optionFilterProp="label"
           filterOption={false}
-          className="w-44"
-          placeholder="最后编辑人（可搜索）"
+          className="w-36"
+          placeholder="最后编辑人"
           loading={userLoading}
           value={draft.updatedBy}
           onSearch={handleUserRemoteSearch}
@@ -272,14 +272,11 @@ export const DataDictFilterBar = ({
           options={buildUserSelectOptions(draft.updatedBy)}
           aria-label="最后编辑人"
         />
-      </div>
 
-      {/* 第二行：模糊文本搜索 */}
-      <div className="flex flex-wrap items-center gap-2.5">
         <Input
           allowClear
-          className="w-full sm:w-52"
-          placeholder="标题关键字（模糊）"
+          className="w-36"
+          placeholder="标题（模糊）"
           aria-label="标题关键字"
           prefix={<Search className="w-3.5 h-3.5 opacity-50" />}
           value={draft.title}
@@ -289,8 +286,8 @@ export const DataDictFilterBar = ({
 
         <Input
           allowClear
-          className="w-full sm:w-52"
-          placeholder="参数值关键字（模糊）"
+          className="w-36"
+          placeholder="参数值（模糊）"
           aria-label="参数值关键字"
           prefix={<Search className="w-3.5 h-3.5 opacity-50" />}
           value={draft.value}
@@ -300,8 +297,8 @@ export const DataDictFilterBar = ({
 
         <Input
           allowClear
-          className="w-full sm:w-52"
-          placeholder="备注关键字（模糊）"
+          className="w-36"
+          placeholder="备注（模糊）"
           aria-label="备注关键字"
           prefix={<Search className="w-3.5 h-3.5 opacity-50" />}
           value={draft.remark}
@@ -310,7 +307,7 @@ export const DataDictFilterBar = ({
         />
       </div>
 
-      {/* 第三行：时间范围筛选 + 查询 / 重置 / 分页开关 */}
+      {/* 第二行：时间范围筛选 + 查询 / 重置 / 分页开关 */}
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-1.5">

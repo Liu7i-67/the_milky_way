@@ -116,9 +116,9 @@ export const SystemMenuPanel = ({
   // 当前是否进入内置子模块页面（仅限已实现模块）
   const isEmbeddedModuleOpen = isModuleImplemented(activeModuleId);
 
-  // 底部拓展坞最多展示最近 3 个访问过的模块
+  // 底部拓展坞仅在菜单主页展示（进入功能模块后隐藏），最多展示最近 3 个访问过的模块
   const dockItems = useMemo(() => recentModules.slice(0, 3), [recentModules]);
-  const showDock = visible && dockItems.length > 0;
+  const showDock = visible && !isEmbeddedModuleOpen && dockItems.length > 0;
 
   return (
     <div
