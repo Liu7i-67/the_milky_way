@@ -211,6 +211,36 @@
       "duration_seconds": 0,
       "status": "completed",
       "summary": "提交并推送 Antd 中文语言包、日期范围选择器、高度对齐与多家庭快捷切换至 origin/master"
+    },
+    {
+      "id": "20261225-172149-d106",
+      "task": "调整菜单弹窗铺满整个浏览器",
+      "agent": "antigravity",
+      "start_time": "2026-12-25T17:21:49+08:00",
+      "end_time": "2026-12-25T17:22:30+08:00",
+      "duration_seconds": 42,
+      "status": "completed",
+      "summary": "将系统功能菜单弹窗调整为 100vw × 100vh 无圆角无外边框全屏铺满，并更新相关注释与构建校验"
+    },
+    {
+      "id": "20261225-172805-0732",
+      "task": "实现日记模块（基于数据字典存储）",
+      "agent": "antigravity",
+      "start_time": "2026-12-25T17:28:05+08:00",
+      "end_time": "2026-12-25T17:30:31+08:00",
+      "duration_seconds": 147,
+      "status": "completed",
+      "summary": "完成前后端日记模块：复用数据字典全局「日记」分类存储，接口无需 familyId 且严格按 createdBy 隔离；前端实现左侧月历标记与右侧详情增删改左右布局"
+    },
+    {
+      "id": "20261225-173801-af8f",
+      "task": "qdep 部署前后端代码",
+      "agent": "antigravity",
+      "start_time": "2026-12-25T17:38:01+08:00",
+      "end_time": "2026-12-25T17:38:21+08:00",
+      "duration_seconds": 21,
+      "status": "completed",
+      "summary": "qdep 提交推送前后端及 web 产物并部署至 1.12.56.62"
     }
   ]
 }

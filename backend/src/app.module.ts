@@ -11,6 +11,7 @@ import { HealthModule } from './health/health.module.js';
 import { RateLimitModule } from './rate-limit/rate-limit.module.js';
 import { RbacModule } from './rbac/rbac.module.js';
 import { DataDictModule } from './data-dict/data-dict.module.js';
+import { DiaryModule } from './diary/diary.module.js';
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { DataDictModule } from './data-dict/data-dict.module.js';
     RbacModule,
     AuthModule,
     DataDictModule,
+    DiaryModule,
   ],
 })
 export class AppModule {}

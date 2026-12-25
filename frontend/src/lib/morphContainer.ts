@@ -9,7 +9,7 @@ export interface MorphAnchor {
 
 /**
  * 核心形变容器的几何样式：
- * 小黄鸭圆形 ↔ 居中登录弹窗 ↔ 接近全屏功能菜单 ↔ 关闭回收至锚点
+ * 小黄鸭圆形 ↔ 居中登录弹窗 ↔ 全屏功能菜单 ↔ 关闭回收至锚点
  */
 export const getMorphContainerStyle = (
   morphState: MorphState,
@@ -39,9 +39,9 @@ export const getMorphContainerStyle = (
       return {
         left: '50%',
         top: '50%',
-        width: 'calc(100vw - clamp(36px, 7vw, 116px))',
-        height: 'calc(100vh - clamp(96px, 13vh, 140px))',
-        borderRadius: '32px',
+        width: '100vw',
+        height: '100vh',
+        borderRadius: '0px',
         transform: 'translate(-50%, -50%)',
       };
     default:

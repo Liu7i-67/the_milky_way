@@ -16,13 +16,13 @@ export const getModalThemeClasses = (timeMode: TimeMode): string =>
     ? 'bg-rose-950/64 border-amber-200/32 text-amber-50 shadow-[0_28px_72px_-12px_rgba(45,15,45,0.58),inset_0_1px_0_rgba(255,235,200,0.2)]'
     : 'bg-white/82 border-white/80 text-slate-800 shadow-[0_28px_68px_-14px_rgba(8,47,73,0.38),inset_0_1px_0_rgba(255,255,255,0.9)]';
 
-/** 根据昼夜模式适配接近全屏功能菜单的通透磨砂材质样式 */
+/** 根据昼夜模式适配全屏功能菜单的通透磨砂材质样式 */
 export const getMenuModalThemeClasses = (timeMode: TimeMode): string =>
   timeMode === 'night'
-    ? 'bg-slate-900/56 border-slate-300/20 text-slate-100 shadow-[0_32px_88px_-16px_rgba(2,6,23,0.74),inset_0_1px_0_rgba(255,255,255,0.1)]'
+    ? 'bg-slate-900/56 text-slate-100'
     : timeMode === 'dusk'
-    ? 'bg-rose-950/48 border-amber-200/28 text-amber-50 shadow-[0_32px_88px_-16px_rgba(45,15,45,0.52),inset_0_1px_0_rgba(255,235,200,0.16)]'
-    : 'bg-white/58 border-white/75 text-slate-800 shadow-[0_32px_88px_-16px_rgba(8,47,73,0.28),inset_0_1px_0_rgba(255,255,255,0.85)]';
+    ? 'bg-rose-950/48 text-amber-50'
+    : 'bg-white/58 text-slate-800';
 
 /** 根据昼夜模式适配登录按钮渐变样式 */
 export const getButtonThemeClasses = (timeMode: TimeMode): string =>

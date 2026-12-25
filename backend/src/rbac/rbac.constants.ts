@@ -1,6 +1,6 @@
 /**
  * 系统内置菜单功能模块种子定义
- * 仅保留当前已实现对应功能的内置模块（人员管理、家庭管理、角色管理、权限管理与数据字典）。
+ * 仅保留当前已实现对应功能的内置模块（人员管理、家庭管理、角色管理、权限管理、数据字典与日记）。
  */
 export interface SeedMenuModule {
   code: string;
@@ -63,6 +63,11 @@ export const MODULE_ACTION_DEFINITIONS: Record<string, ModuleActionDefinition[]>
     { code: 'delete', label: '删除字典项' },
     { code: 'toggle_status', label: '启停字典项' },
   ],
+  diary: [
+    { code: 'create', label: '写日记' },
+    { code: 'update', label: '编辑日记' },
+    { code: 'delete', label: '删除日记' },
+  ],
 };
 
 /** 获取指定功能模块允许配置的操作级权限列表 */
@@ -119,6 +124,16 @@ export const SEED_MENU_MODULES: SeedMenuModule[] = [
     gradient: 'from-cyan-500 to-blue-600',
     glow: 'shadow-cyan-500/35',
     sortOrder: 70,
+    isSystem: true,
+  },
+  {
+    code: 'diary',
+    name: '日记',
+    description: '按日历记录个人日常日记',
+    icon: 'Calendar',
+    gradient: 'from-sky-400 to-indigo-500',
+    glow: 'shadow-sky-500/35',
+    sortOrder: 50,
     isSystem: true,
   },
 ];

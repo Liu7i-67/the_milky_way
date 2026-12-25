@@ -91,6 +91,7 @@ export const IMPLEMENTED_MODULE_IDS = new Set<string>([
   'roles',
   'permissions',
   'data_dict',
+  'diary',
 ]);
 
 /** 判断指定模块是否已在前端实现对应功能 */
@@ -138,5 +139,13 @@ export const SYSTEM_MODULES: SystemModule[] = [
     icon: BookOpen,
     gradient: 'from-cyan-500 to-blue-600',
     glow: 'shadow-cyan-500/35',
+  },
+  {
+    id: 'diary',
+    name: '日记',
+    description: '按日历记录个人日常日记',
+    icon: Calendar,
+    gradient: 'from-sky-400 to-indigo-500',
+    glow: 'shadow-sky-500/35',
   },
 ];

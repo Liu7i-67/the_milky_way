@@ -267,7 +267,7 @@ function LakeExperience() {
             : ''
         } ${
           isMenuOpen
-            ? `backdrop-blur-2xl border overflow-hidden ${getMenuModalThemeClasses(timeMode)}`
+            ? `backdrop-blur-2xl border-0 overflow-hidden ${getMenuModalThemeClasses(timeMode)}`
             : isLoginOpen
             ? `backdrop-blur-2xl border overflow-hidden ${getModalThemeClasses(timeMode)}`
             : 'bg-transparent border border-transparent shadow-none overflow-visible cursor-pointer'
@@ -292,7 +292,7 @@ function LakeExperience() {
           onClose={handleCloseModal}
         />
 
-        {/* 形态 C：接近全屏的磨砂功能模块菜单弹窗 */}
+        {/* 形态 C：全屏磨砂功能模块菜单弹窗 */}
         <SystemMenuPanel
           timeMode={timeMode}
           visible={isMenuOpen}
