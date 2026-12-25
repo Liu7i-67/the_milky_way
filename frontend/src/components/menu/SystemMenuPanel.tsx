@@ -23,6 +23,7 @@ import { RoleManagementPanel } from '@/components/rbac/RoleManagementPanel';
 import { PermissionManagementPanel } from '@/components/rbac/PermissionManagementPanel';
 import { UsersManagementPanel } from '@/components/users/UsersManagementPanel';
 import { FamilyManagementPanel } from '@/components/families/FamilyManagementPanel';
+import { DataDictPanel } from '@/components/dataDict/DataDictPanel';
 
 export interface SystemMenuPanelProps {
   timeMode: TimeMode;
@@ -45,7 +46,7 @@ export interface SystemMenuPanelProps {
  * - 全宽平铺自适应换行布局（取消两端过多留白）
  * - 顶部内置菜单搜索框
  * - 根据后端权限上下文过滤可见菜单
- * - 内置「人员管理」「家庭管理」「角色管理」「权限管理」模块工作区
+ * - 内置「人员管理」「家庭管理」「角色管理」「权限管理」「数据字典」模块工作区
  * - 激活菜单后底部展示磨砂拓展坞，呈现后端持久化记录的最近 3 个访问模块
  */
 export const SystemMenuPanel = ({
@@ -299,6 +300,8 @@ export const SystemMenuPanel = ({
             <FamilyManagementPanel timeMode={timeMode} />
           ) : activeModuleId === 'roles' ? (
             <RoleManagementPanel timeMode={timeMode} />
+          ) : activeModuleId === 'data_dict' ? (
+            <DataDictPanel timeMode={timeMode} />
           ) : (
             <PermissionManagementPanel timeMode={timeMode} />
           )

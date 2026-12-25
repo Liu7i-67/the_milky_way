@@ -17,6 +17,8 @@ import { RolePermissionEntity } from './role-permission.entity.js';
 import { UserPermissionEntity } from './user-permission.entity.js';
 import { UserDataScopeEntity } from './user-data-scope.entity.js';
 import { UserMenuAccessEntity } from './user-menu-access.entity.js';
+import { DataDictCategoryEntity } from './data-dict-category.entity.js';
+import { DataDictItemEntity } from './data-dict-item.entity.js';
 
 export {
   BaseEntity,
@@ -36,6 +38,8 @@ export {
   UserPermissionEntity,
   UserDataScopeEntity,
   UserMenuAccessEntity,
+  DataDictCategoryEntity,
+  DataDictItemEntity,
 };
 
 export const ALL_ENTITIES = [
@@ -55,4 +59,6 @@ export const ALL_ENTITIES = [
   UserPermissionEntity,
   UserDataScopeEntity,
   UserMenuAccessEntity,
+  DataDictCategoryEntity,
+  DataDictItemEntity,
 ];

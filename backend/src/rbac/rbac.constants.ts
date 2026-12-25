@@ -1,6 +1,6 @@
 /**
  * 系统内置菜单功能模块种子定义
- * 仅保留当前已实现对应功能的 4 个内置模块（人员管理、家庭管理、角色管理与权限管理）。
+ * 仅保留当前已实现对应功能的内置模块（人员管理、家庭管理、角色管理、权限管理与数据字典）。
  */
 export interface SeedMenuModule {
   code: string;
@@ -57,6 +57,12 @@ export const MODULE_ACTION_DEFINITIONS: Record<string, ModuleActionDefinition[]>
   permissions: [
     { code: 'update', label: '保存权限配置' },
   ],
+  data_dict: [
+    { code: 'create', label: '新增字典项' },
+    { code: 'update', label: '编辑字典项' },
+    { code: 'delete', label: '删除字典项' },
+    { code: 'toggle_status', label: '启停字典项' },
+  ],
 };
 
 /** 获取指定功能模块允许配置的操作级权限列表 */
@@ -103,6 +109,16 @@ export const SEED_MENU_MODULES: SeedMenuModule[] = [
     gradient: 'from-indigo-500 to-sky-600',
     glow: 'shadow-indigo-500/35',
     sortOrder: 68,
+    isSystem: true,
+  },
+  {
+    code: 'data_dict',
+    name: '数据字典',
+    description: '通用数据字典与分类维护',
+    icon: 'BookOpen',
+    gradient: 'from-cyan-500 to-blue-600',
+    glow: 'shadow-cyan-500/35',
+    sortOrder: 70,
     isSystem: true,
   },
 ];

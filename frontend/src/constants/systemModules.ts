@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   Cpu,
   Settings,
+  BookOpen,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { MenuModuleDTO, SystemModule } from '@/types';
@@ -43,6 +44,7 @@ export const MODULE_ICON_MAP: Record<string, ComponentType<{ className?: string 
   ShieldCheck,
   Cpu,
   Settings,
+  BookOpen,
 };
 
 /** 模块自定义图片图标映射表（优先替代 Lucide 线性图标渲染） */
@@ -82,7 +84,13 @@ export const mapMenuModuleToSystemModule = (dto: MenuModuleDTO): SystemModule =>
 });
 
 /** 前端当前已实现对应功能的内置模块 ID 集合 */
-export const IMPLEMENTED_MODULE_IDS = new Set<string>(['users', 'families', 'roles', 'permissions']);
+export const IMPLEMENTED_MODULE_IDS = new Set<string>([
+  'users',
+  'families',
+  'roles',
+  'permissions',
+  'data_dict',
+]);
 
 /** 判断指定模块是否已在前端实现对应功能 */
 export const isModuleImplemented = (moduleId?: string | null): boolean =>
@@ -121,5 +129,13 @@ export const SYSTEM_MODULES: SystemModule[] = [
     icon: KeyRound,
     gradient: 'from-indigo-500 to-sky-600',
     glow: 'shadow-indigo-500/35',
+  },
+  {
+    id: 'data_dict',
+    name: '数据字典',
+    description: '通用数据字典与分类维护',
+    icon: BookOpen,
+    gradient: 'from-cyan-500 to-blue-600',
+    glow: 'shadow-cyan-500/35',
   },
 ];

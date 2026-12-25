@@ -10,6 +10,7 @@ import { FamiliesModule } from './families/families.module.js';
 import { HealthModule } from './health/health.module.js';
 import { RateLimitModule } from './rate-limit/rate-limit.module.js';
 import { RbacModule } from './rbac/rbac.module.js';
+import { DataDictModule } from './data-dict/data-dict.module.js';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { RbacModule } from './rbac/rbac.module.js';
     FamiliesModule,
     RbacModule,
     AuthModule,
+    DataDictModule,
   ],
 })
 export class AppModule {}
