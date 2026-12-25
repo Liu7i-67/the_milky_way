@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { MouseEvent as ReactMouseEvent } from 'react';
 import { App as AntdApp, ConfigProvider } from 'antd';
+import zhCN from 'antd/locale/zh_CN';
+import dayjs from 'dayjs';
+import 'dayjs/locale/zh-cn';
+
+dayjs.locale('zh-cn');
 import type { DuckPhysics, SystemModule } from '@/types';
 import { isModuleImplemented } from '@/constants/systemModules';
 import { useLakeEngine } from '@/hooks/useLakeEngine';
@@ -313,7 +318,7 @@ export default function App() {
   const antdTheme = useMemo(() => getAntdThemeConfig(timeMode), [timeMode]);
 
   return (
-    <ConfigProvider theme={antdTheme}>
+    <ConfigProvider locale={zhCN} theme={antdTheme}>
       <AntdApp>
         <LakeExperience />
       </AntdApp>

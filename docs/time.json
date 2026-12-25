@@ -141,6 +141,76 @@
       "duration_seconds": 11,
       "status": "completed",
       "summary": "提交并推送前端筛选栏优化、拓展坞显隐及数据字典图标，并通过 qdep 拉取上线"
+    },
+    {
+      "id": "20261225-163456-ffdd",
+      "task": "重构数据字典筛选栏为紧凑两行并接入 Antd RangePicker",
+      "agent": "Antigravity",
+      "start_time": "2026-12-25T16:34:56+08:00",
+      "end_time": "2026-12-25T16:35:36+08:00",
+      "duration_seconds": 40,
+      "status": "completed",
+      "summary": "重构 DataDictFilterBar 为紧凑两行网格并接入 Antd DatePicker.RangePicker，typecheck 与 build 通过"
+    },
+    {
+      "id": "20261225-163608-3902",
+      "task": "启动本地前端开发服务器供测试",
+      "agent": "Antigravity",
+      "start_time": "2026-12-25T16:36:08+08:00",
+      "end_time": "2026-12-25T16:36:18+08:00",
+      "duration_seconds": 11,
+      "status": "completed",
+      "summary": "启动前端 Rsbuild 本地开发服务 http://localhost:8189/（代理线上后端 https://api.llylq.cn）"
+    },
+    {
+      "id": "20261225-163748-a790",
+      "task": "设置 RangePicker 为日期粒度起止补全并启用 Antd 中文语言包",
+      "agent": "Antigravity",
+      "start_time": "2026-12-25T16:37:48+08:00",
+      "end_time": "2026-12-25T16:38:23+08:00",
+      "duration_seconds": 35,
+      "status": "completed",
+      "summary": "RangePicker 改为日期粒度并自动补全 00:00:00/23:59:59，ConfigProvider 全局接入 zh_CN 中文语言包"
+    },
+    {
+      "id": "20261225-163927-4819",
+      "task": "修复时间选择器中文日历与筛选输入框高度对齐",
+      "agent": "Antigravity",
+      "start_time": "2026-12-25T16:39:27+08:00",
+      "end_time": "2026-12-25T16:40:26+08:00",
+      "duration_seconds": 60,
+      "status": "completed",
+      "summary": "补齐 dayjs/locale/zh-cn 解决日历英文问题，对齐筛选栏 3 个 Input 为 32px 高度，typecheck 与 build 通过"
+    },
+    {
+      "id": "20261225-164139-c043",
+      "task": "新增多家庭快速切换交互优化",
+      "agent": "Antigravity",
+      "start_time": "2026-12-25T16:41:39+08:00",
+      "end_time": "2026-12-25T16:42:37+08:00",
+      "duration_seconds": 59,
+      "status": "completed",
+      "summary": "新增全局 currentFamilyId 持久化状态、顶部家庭快捷切换下拉菜单并与家庭管理面板双向联动"
+    },
+    {
+      "id": "20261225-164355-1477",
+      "task": "修复顶部家庭切换标签图标换行问题",
+      "agent": "Antigravity",
+      "start_time": "2026-12-25T16:43:55+08:00",
+      "end_time": "2026-12-25T16:44:09+08:00",
+      "duration_seconds": 14,
+      "status": "completed",
+      "summary": "修复顶部家庭切换 Tag 图标与文字换行问题，改为单一 inline-flex 单行不换行布局"
+    },
+    {
+      "id": "20261225-164536-e2b2",
+      "task": "qgit 提交推送前端筛选栏、中文日历及多家庭切换优化",
+      "agent": "Antigravity",
+      "start_time": "2026-12-25T16:45:36+08:00",
+      "end_time": "2026-12-25T16:45:36+08:00",
+      "duration_seconds": 0,
+      "status": "completed",
+      "summary": "提交并推送 Antd 中文语言包、日期范围选择器、高度对齐与多家庭快捷切换至 origin/master"
     }
   ]
 }

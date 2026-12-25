@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, Input, Select, Space, Switch } from 'antd';
+import { type ComponentProps, useCallback, useEffect, useRef, useState } from 'react';
+import { Button, DatePicker, Input, Select, Space, Switch } from 'antd';
 import { RotateCcw, Search } from 'lucide-react';
+
+type RangePickerValue = ComponentProps<typeof DatePicker.RangePicker>['value'];
 import type { TimeMode } from '@/types';
 import type {
   DataDictCategoryDTO,
@@ -74,6 +76,22 @@ export const DataDictFilterBar = ({
   const searchTimerRef = useRef<number | null>(null);
   // 缓存已选人员 option，避免在另一个人员框远程搜索覆盖 userOptions 后退回显示 UUID
   const selectedUserOptionMapRef = useRef<Map<string, UserOption>>(new Map());
+  // 直接维护 RangePicker 的受控值（避免显式引入未直接声明的 dayjs 依赖）
+  const [createdRange, setCreatedRange] = useState<RangePickerValue>(null);
+  const [updatedRange, setUpdatedRange] = useState<RangePickerValue>(null);
+
+  // 点击重置导致外部时间字符串清空时，同步清空日期范围选择器
+  useEffect(() => {
+    if (!draft.createdFrom && !draft.createdTo) {
+      setCreatedRange(null);
+    }
+  }, [draft.createdFrom, draft.createdTo]);
+
+  useEffect(() => {
+    if (!draft.updatedFrom && !draft.updatedTo) {
+      setUpdatedRange(null);
+    }
+  }, [draft.updatedFrom, draft.updatedTo]);
 
   const loadUserOptions = useCallback(async (keyword?: string) => {
     const reqId = ++userSearchReqIdRef.current;
@@ -188,14 +206,14 @@ export const DataDictFilterBar = ({
 
   return (
     <div
-      className={`flex flex-col gap-3 px-4 py-3 rounded-2xl border ${
+      className={`flex flex-col gap-2 px-3.5 py-2.5 rounded-2xl border ${
         isDay ? 'bg-white/55 border-white/75' : 'bg-white/6 border-white/10'
       }`}
     >
-      {/* 第一行：作用域、家庭、分类、启用状态、人员筛选、模糊文本搜索 */}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* 第一行：作用域、家庭、分类、启用状态、人员筛选（6 列等宽自适应） */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
         <Select<DataDictScope>
-          className="w-28"
+          className="w-full"
           value={draft.scope}
           onChange={handleScopeChange}
           options={SCOPE_OPTIONS}
@@ -206,7 +224,7 @@ export const DataDictFilterBar = ({
           allowClear
           showSearch
           optionFilterProp="label"
-          className="w-40"
+          className="w-full"
           placeholder="全部所属家庭"
           loading={familiesLoading}
           disabled={draft.scope === 'global'}
@@ -220,7 +238,7 @@ export const DataDictFilterBar = ({
           allowClear
           showSearch
           optionFilterProp="label"
-          className="w-40"
+          className="w-full"
           placeholder="全部分类"
           loading={categoriesLoading}
           value={draft.categoryId}
@@ -231,7 +249,7 @@ export const DataDictFilterBar = ({
 
         <Select<'enabled' | 'disabled'>
           allowClear
-          className="w-24"
+          className="w-full"
           placeholder="全部状态"
           value={statusValue}
           onChange={(val) =>
@@ -248,7 +266,7 @@ export const DataDictFilterBar = ({
           showSearch
           optionFilterProp="label"
           filterOption={false}
-          className="w-36"
+          className="w-full"
           placeholder="创建人"
           loading={userLoading}
           value={draft.createdBy}
@@ -263,7 +281,7 @@ export const DataDictFilterBar = ({
           showSearch
           optionFilterProp="label"
           filterOption={false}
-          className="w-36"
+          className="w-full"
           placeholder="最后编辑人"
           loading={userLoading}
           value={draft.updatedBy}
@@ -272,10 +290,14 @@ export const DataDictFilterBar = ({
           options={buildUserSelectOptions(draft.updatedBy)}
           aria-label="最后编辑人"
         />
+      </div>
 
+      {/* 第二行：模糊文本搜索 + Antd 时间范围选择器 + 查询 / 重置 / 分页开关 */}
+      <div className="flex flex-wrap items-center gap-2">
         <Input
           allowClear
-          className="w-36"
+          className="h-8 flex-1 min-w-[116px] max-w-[168px]"
+          style={{ paddingTop: 0, paddingBottom: 0 }}
           placeholder="标题（模糊）"
           aria-label="标题关键字"
           prefix={<Search className="w-3.5 h-3.5 opacity-50" />}
@@ -286,7 +308,8 @@ export const DataDictFilterBar = ({
 
         <Input
           allowClear
-          className="w-36"
+          className="h-8 flex-1 min-w-[116px] max-w-[168px]"
+          style={{ paddingTop: 0, paddingBottom: 0 }}
           placeholder="参数值（模糊）"
           aria-label="参数值关键字"
           prefix={<Search className="w-3.5 h-3.5 opacity-50" />}
@@ -297,7 +320,8 @@ export const DataDictFilterBar = ({
 
         <Input
           allowClear
-          className="w-36"
+          className="h-8 flex-1 min-w-[116px] max-w-[168px]"
+          style={{ paddingTop: 0, paddingBottom: 0 }}
           placeholder="备注（模糊）"
           aria-label="备注关键字"
           prefix={<Search className="w-3.5 h-3.5 opacity-50" />}
@@ -305,57 +329,44 @@ export const DataDictFilterBar = ({
           onChange={(e) => onDraftChange({ remark: e.target.value })}
           onPressEnter={onSearch}
         />
-      </div>
 
-      {/* 第二行：时间范围筛选 + 查询 / 重置 / 分页开关 */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-3">
+        <DatePicker.RangePicker
+          allowClear
+          format="YYYY-MM-DD"
+          className="w-[230px]"
+          placeholder={['创建开始', '创建结束']}
+          aria-label="创建时间范围"
+          value={createdRange}
+          onChange={(values) => {
+            setCreatedRange(values);
+            // 仅选择日期粒度：开始时间自动补全 00:00:00，结束时间自动补全 23:59:59
+            onDraftChange({
+              createdFrom: values?.[0] ? values[0].startOf('day').toISOString() : '',
+              createdTo: values?.[1] ? values[1].endOf('day').toISOString() : '',
+            });
+          }}
+        />
+
+        <DatePicker.RangePicker
+          allowClear
+          format="YYYY-MM-DD"
+          className="w-[230px]"
+          placeholder={['更新开始', '更新结束']}
+          aria-label="更新时间范围"
+          value={updatedRange}
+          onChange={(values) => {
+            setUpdatedRange(values);
+            // 仅选择日期粒度：开始时间自动补全 00:00:00，结束时间自动补全 23:59:59
+            onDraftChange({
+              updatedFrom: values?.[0] ? values[0].startOf('day').toISOString() : '',
+              updatedTo: values?.[1] ? values[1].endOf('day').toISOString() : '',
+            });
+          }}
+        />
+
+        <Space size="small" className="ml-auto shrink-0">
           <div className="flex items-center gap-1.5">
-            <span className={labelClass}>创建时间</span>
-            <Input
-              type="datetime-local"
-              className="w-44"
-              aria-label="创建开始时间"
-              value={draft.createdFrom}
-              onChange={(e) => onDraftChange({ createdFrom: e.target.value })}
-              onPressEnter={onSearch}
-            />
-            <span className={labelClass}>至</span>
-            <Input
-              type="datetime-local"
-              className="w-44"
-              aria-label="创建结束时间"
-              value={draft.createdTo}
-              onChange={(e) => onDraftChange({ createdTo: e.target.value })}
-              onPressEnter={onSearch}
-            />
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <span className={labelClass}>更新时间</span>
-            <Input
-              type="datetime-local"
-              className="w-44"
-              aria-label="更新开始时间"
-              value={draft.updatedFrom}
-              onChange={(e) => onDraftChange({ updatedFrom: e.target.value })}
-              onPressEnter={onSearch}
-            />
-            <span className={labelClass}>至</span>
-            <Input
-              type="datetime-local"
-              className="w-44"
-              aria-label="更新结束时间"
-              value={draft.updatedTo}
-              onChange={(e) => onDraftChange({ updatedTo: e.target.value })}
-              onPressEnter={onSearch}
-            />
-          </div>
-        </div>
-
-        <Space size="small" wrap>
-          <div className="flex items-center gap-1.5 mr-1">
-            <span className={labelClass}>展示模式</span>
+            <span className={labelClass}>展示</span>
             <Switch
               checked={paginated}
               checkedChildren="分页"

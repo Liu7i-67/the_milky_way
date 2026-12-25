@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Empty, Tag, Tooltip } from 'antd';
-import { ArrowLeft, Crown, Home, LogOut, Search, X } from 'lucide-react';
+import { App as AntdApp, Dropdown, Empty, Tag, Tooltip } from 'antd';
+import type { MenuProps } from 'antd';
+import { ArrowLeft, Check, ChevronDown, Crown, Home, LogOut, Search, X } from 'lucide-react';
+import { touchFamily } from '@/api/families';
+import { useAuthStore } from '@/stores/useAuthStore';
 import type {
+  FamilyRole,
   FamilySummary,
   RecentModuleAccessDTO,
   SystemModule,
@@ -24,6 +28,13 @@ import { PermissionManagementPanel } from '@/components/rbac/PermissionManagemen
 import { UsersManagementPanel } from '@/components/users/UsersManagementPanel';
 import { FamilyManagementPanel } from '@/components/families/FamilyManagementPanel';
 import { DataDictPanel } from '@/components/dataDict/DataDictPanel';
+
+/** 家庭角色简称映射（用于顶部家庭切换菜单） */
+const FAMILY_ROLE_LABELS: Record<FamilyRole, string> = {
+  owner: '房主',
+  admin: '管理员',
+  member: '成员',
+};
 
 export interface SystemMenuPanelProps {
   timeMode: TimeMode;
@@ -79,10 +90,50 @@ export const SystemMenuPanel = ({
     return () => window.clearTimeout(timer);
   }, [visible]);
 
+  const { message } = AntdApp.useApp();
+  const currentFamilyId = useAuthStore((s) => s.currentFamilyId);
+  const setCurrentFamilyId = useAuthStore((s) => s.setCurrentFamilyId);
   const isDay = timeMode === 'day';
   const displayName = user?.nickname || user?.username || '湖畔访客';
-  const primaryFamily = families[0];
+  const activeFamily = useMemo(
+    () => families.find((f) => f.id === currentFamilyId) ?? families[0] ?? null,
+    [families, currentFamilyId],
+  );
   const isSuperAdmin = access?.isSuperAdmin || user?.role === 'admin';
+
+  // 多家庭场景下构建顶部快捷切换下拉菜单项
+  const familyMenuItems = useMemo<MenuProps['items']>(() => {
+    if (families.length <= 1) return [];
+    return families.map((family) => {
+      const isCurrent = family.id === activeFamily?.id;
+      return {
+        key: family.id,
+        label: (
+          <div className="flex items-center justify-between gap-4 min-w-[180px] py-0.5">
+            <div className="min-w-0">
+              <div className="text-xs sm:text-sm font-medium truncate">
+                {family.name}
+              </div>
+              <div className="text-[11px] opacity-60">
+                {FAMILY_ROLE_LABELS[family.myRole]} · {family.memberCount} 位成员
+              </div>
+            </div>
+            {isCurrent && <Check className="w-4 h-4 text-sky-500 shrink-0" />}
+          </div>
+        ),
+      };
+    });
+  }, [families, activeFamily?.id]);
+
+  const handleSwitchFamily: MenuProps['onClick'] = ({ key }) => {
+    if (key === activeFamily?.id) return;
+    const target = families.find((f) => f.id === key);
+    if (!target) return;
+    setCurrentFamilyId(target.id);
+    // 静默上报最近访问家庭，失败不阻断前端切换
+    touchFamily(target.id).catch(() => {});
+    message.success(`已切换至「${target.name}」`);
+  };
 
   // 直接渲染后端 /api/v1/auth/access 返回的可见菜单
   const availableModules = useMemo<SystemModule[]>(() => {
@@ -188,18 +239,44 @@ export const SystemMenuPanel = ({
                   数据：{access.dataScope === 'all' ? '全部' : '我创建的'}
                 </Tag>
               )}
-              {primaryFamily && (
-                <Tooltip title={`当前家庭共 ${primaryFamily.memberCount} 位成员`}>
-                  <Tag
-                    icon={<Home className="w-3 h-3 inline mr-1 -mt-0.5" />}
-                    color={isDay ? 'cyan' : 'blue'}
-                    variant="filled"
-                    className="!m-0 !rounded-full !text-[11px]"
+              {activeFamily &&
+                (families.length > 1 ? (
+                  <Dropdown
+                    trigger={['click']}
+                    menu={{
+                      items: familyMenuItems,
+                      selectedKeys: [activeFamily.id],
+                      onClick: handleSwitchFamily,
+                    }}
                   >
-                    {primaryFamily.name}
-                  </Tag>
-                </Tooltip>
-              )}
+                    <button
+                      type="button"
+                      aria-label="切换当前家庭"
+                      className="inline-flex items-center cursor-pointer bg-transparent border-0 p-0 shrink-0"
+                    >
+                      <Tag
+                        color={isDay ? 'cyan' : 'blue'}
+                        variant="filled"
+                        className="!m-0 !rounded-full !text-[11px] !inline-flex !items-center !gap-1 !whitespace-nowrap !leading-none !py-1 hover:opacity-85 transition-opacity"
+                      >
+                        <Home className="w-3 h-3 shrink-0" />
+                        <span className="max-w-[140px] truncate">{activeFamily.name}</span>
+                        <ChevronDown className="w-3 h-3 opacity-80 shrink-0" />
+                      </Tag>
+                    </button>
+                  </Dropdown>
+                ) : (
+                  <Tooltip title={`当前家庭共 ${activeFamily.memberCount} 位成员`}>
+                    <Tag
+                      color={isDay ? 'cyan' : 'blue'}
+                      variant="filled"
+                      className="!m-0 !rounded-full !text-[11px] !inline-flex !items-center !gap-1 !whitespace-nowrap !leading-none !py-1 shrink-0"
+                    >
+                      <Home className="w-3 h-3 shrink-0" />
+                      <span className="max-w-[140px] truncate">{activeFamily.name}</span>
+                    </Tag>
+                  </Tooltip>
+                ))}
             </div>
             <p
               className={`text-xs truncate ${

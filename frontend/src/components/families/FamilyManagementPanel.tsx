@@ -27,6 +27,8 @@ const FAMILY_ROLE_META: Record<FamilyRole, { label: string; color: string }> = {
 export const FamilyManagementPanel = ({ timeMode }: FamilyManagementPanelProps) => {
   const { message } = AntdApp.useApp();
   const user = useAuthStore((s) => s.user);
+  const currentFamilyId = useAuthStore((s) => s.currentFamilyId);
+  const setCurrentFamilyId = useAuthStore((s) => s.setCurrentFamilyId);
   const setFamiliesInStore = useAuthStore((s) => s.setFamilies);
   const hasPermission = useAuthStore((s) => s.hasPermission);
 
@@ -36,7 +38,9 @@ export const FamilyManagementPanel = ({ timeMode }: FamilyManagementPanelProps) 
   const canDeleteFamilyPerm = hasPermission('families', 'delete_family');
 
   const [families, setFamilies] = useState<FamilySummary[]>([]);
-  const [selectedFamilyId, setSelectedFamilyId] = useState<string | null>(null);
+  const [selectedFamilyId, setSelectedFamilyId] = useState<string | null>(
+    () => currentFamilyId,
+  );
   const [detail, setDetail] = useState<FamilyDetail | null>(null);
   const [listLoading, setListLoading] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -58,13 +62,14 @@ export const FamilyManagementPanel = ({ timeMode }: FamilyManagementPanelProps) 
         const list = await fetchMyFamilies();
         setFamilies(list);
         setFamiliesInStore(list);
-        setSelectedFamilyId((prev) => {
-          const target = preferredId !== undefined ? preferredId : prev;
-          if (target && list.some((item) => item.id === target)) {
-            return target;
-          }
-          return list[0]?.id ?? null;
-        });
+        const preferred =
+          preferredId !== undefined ? preferredId : useAuthStore.getState().currentFamilyId;
+        const resolved =
+          preferred && list.some((item) => item.id === preferred)
+            ? preferred
+            : (list[0]?.id ?? null);
+        setSelectedFamilyId(resolved);
+        setCurrentFamilyId(resolved);
         return list;
       } catch (err) {
         message.error(formatApiErrorMessage(err));
@@ -73,7 +78,7 @@ export const FamilyManagementPanel = ({ timeMode }: FamilyManagementPanelProps) 
         setListLoading(false);
       }
     },
-    [message, setFamiliesInStore],
+    [message, setFamiliesInStore, setCurrentFamilyId],
   );
 
   /** 拉取指定家庭详情，并按需静默上报最近访问 */
@@ -108,6 +113,17 @@ export const FamilyManagementPanel = ({ timeMode }: FamilyManagementPanelProps) 
   useEffect(() => {
     void syncFamilies();
   }, [syncFamilies]);
+
+  // 顶部全局切换家庭时，同步右侧家庭详情面板选中项
+  useEffect(() => {
+    if (
+      currentFamilyId &&
+      families.some((f) => f.id === currentFamilyId) &&
+      currentFamilyId !== selectedFamilyId
+    ) {
+      setSelectedFamilyId(currentFamilyId);
+    }
+  }, [currentFamilyId, families, selectedFamilyId]);
 
   useEffect(() => {
     if (!selectedFamilyId) {
@@ -253,7 +269,10 @@ export const FamilyManagementPanel = ({ timeMode }: FamilyManagementPanelProps) 
                     <button
                       key={family.id}
                       type="button"
-                      onClick={() => setSelectedFamilyId(family.id)}
+                      onClick={() => {
+                        setSelectedFamilyId(family.id);
+                        setCurrentFamilyId(family.id);
+                      }}
                       className={`w-full text-left p-3 rounded-xl border transition-all cursor-pointer ${
                         isSelected
                           ? isDay

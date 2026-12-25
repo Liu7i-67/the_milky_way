@@ -17,6 +17,41 @@ import {
 } from '@/api/auth';
 import { fetchMyFamilies } from '@/api/families';
 import { fetchMyAccess, recordMenuAccess } from '@/api/rbac';
+
+const CURRENT_FAMILY_STORAGE_KEY = 'milky_way_current_family_id';
+
+/** 读取本地缓存的当前选中家庭 ID */
+const readStoredCurrentFamilyId = (): string | null => {
+  try {
+    return window.localStorage.getItem(CURRENT_FAMILY_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+};
+
+/** 持久化或清除当前选中家庭 ID */
+const saveStoredCurrentFamilyId = (familyId: string | null): void => {
+  try {
+    if (familyId) {
+      window.localStorage.setItem(CURRENT_FAMILY_STORAGE_KEY, familyId);
+    } else {
+      window.localStorage.removeItem(CURRENT_FAMILY_STORAGE_KEY);
+    }
+  } catch {
+    // 忽略浏览器存储异常（如隐私模式受限）
+  }
+};
+
+/** 依据可用家庭列表解析有效的当前家庭 ID（失效时回退到列表首个家庭） */
+const resolveCurrentFamilyId = (
+  families: FamilySummary[],
+  candidateId?: string | null,
+): string | null => {
+  if (candidateId && families.some((f) => f.id === candidateId)) {
+    return candidateId;
+  }
+  return families[0]?.id ?? null;
+};
 import {
   ApiError,
   clearStoredTokens,
@@ -37,6 +72,8 @@ interface AuthState {
   user: UserInfo | null;
   identities: UserIdentityInfo[];
   families: FamilySummary[];
+  /** 当前正在查看的家庭 ID（支持多家庭快速切换并本地持久化） */
+  currentFamilyId: string | null;
   /** 当前用户的菜单、操作权限、数据权限与角色聚合上下文 */
   access: UserAccessContext | null;
   /** 最近访问的 3 个功能模块（持久化在后端数据库，驱动底部拓展坞） */
@@ -54,6 +91,7 @@ interface AuthState {
 
   clearError: () => void;
   setFamilies: (families: FamilySummary[]) => void;
+  setCurrentFamilyId: (familyId: string | null) => void;
   refreshFamilies: () => Promise<FamilySummary[]>;
   checkHealth: () => Promise<void>;
   refreshAccess: () => Promise<UserAccessContext | null>;
@@ -81,6 +119,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   identities: [],
   families: [],
+  currentFamilyId: null,
   access: null,
   recentModules: [],
   isAuthenticated: false,
@@ -95,12 +134,30 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   clearError: () => set({ error: null }),
 
-  setFamilies: (families) => set({ families }),
+  setFamilies: (families) => {
+    const currentFamilyId = resolveCurrentFamilyId(
+      families,
+      get().currentFamilyId ?? readStoredCurrentFamilyId(),
+    );
+    saveStoredCurrentFamilyId(currentFamilyId);
+    set({ families, currentFamilyId });
+  },
+
+  setCurrentFamilyId: (familyId) => {
+    const nextId = resolveCurrentFamilyId(get().families, familyId);
+    saveStoredCurrentFamilyId(nextId);
+    set({ currentFamilyId: nextId });
+  },
 
   refreshFamilies: async () => {
     try {
       const families = await fetchMyFamilies();
-      set({ families });
+      const currentFamilyId = resolveCurrentFamilyId(
+        families,
+        get().currentFamilyId ?? readStoredCurrentFamilyId(),
+      );
+      saveStoredCurrentFamilyId(currentFamilyId);
+      set({ families, currentFamilyId });
       return families;
     } catch {
       return get().families;
@@ -193,10 +250,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ isHydrating: true });
     try {
       const me = await fetchCurrentUser();
+      const currentFamilyId = resolveCurrentFamilyId(
+        me.families,
+        readStoredCurrentFamilyId(),
+      );
+      saveStoredCurrentFamilyId(currentFamilyId);
       set({
         user: me.user,
         identities: me.identities,
         families: me.families,
+        currentFamilyId,
         isAuthenticated: true,
         isHydrating: false,
         error: null,
@@ -204,10 +267,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       await get().refreshAccess();
     } catch {
       clearStoredTokens();
+      saveStoredCurrentFamilyId(null);
       set({
         user: null,
         identities: [],
         families: [],
+        currentFamilyId: null,
         access: null,
         recentModules: [],
         isAuthenticated: false,
@@ -221,9 +286,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try {
       const session = await loginByPassword(payload);
       saveStoredTokens(session);
+      const currentFamilyId = resolveCurrentFamilyId(
+        session.families,
+        readStoredCurrentFamilyId(),
+      );
+      saveStoredCurrentFamilyId(currentFamilyId);
       set({
         user: session.user,
         families: session.families,
+        currentFamilyId,
         isAuthenticated: true,
         isLoading: false,
         error: null,
@@ -243,10 +314,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   logout: async () => {
     const tokens = readStoredTokens();
     clearStoredTokens();
+    saveStoredCurrentFamilyId(null);
     set({
       user: null,
       identities: [],
       families: [],
+      currentFamilyId: null,
       access: null,
       recentModules: [],
       isAuthenticated: false,
