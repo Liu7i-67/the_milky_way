@@ -261,6 +261,36 @@
       "duration_seconds": 12,
       "status": "completed",
       "summary": "qdep 提交推送日记接口403修复及日记模块自定义图标并部署至 1.12.56.62"
+    },
+    {
+      "id": "20261225-175114-c48f",
+      "task": "日记编辑模式增加本地草稿定时缓存与回填提示",
+      "agent": "antigravity",
+      "start_time": "2026-12-25T17:51:14+08:00",
+      "end_time": "2026-12-25T17:51:49+08:00",
+      "duration_seconds": 36,
+      "status": "completed",
+      "summary": "日记编辑模式新增每 5s 自动暂存本地草稿、保存/删除后清理缓存、进入编辑模式检测缓存弹窗回填"
+    },
+    {
+      "id": "20261225-175343-ec9b",
+      "task": "限制日记本地草稿最多保留三个日期并淘汰最早缓存",
+      "agent": "antigravity",
+      "start_time": "2026-12-25T17:53:43+08:00",
+      "end_time": "2026-12-25T17:54:07+08:00",
+      "duration_seconds": 24,
+      "status": "completed",
+      "summary": "saveDiaryDraft 增加单用户最多保留 3 个日期的 LRU/FIFO（按 savedAt 最早）淘汰策略"
+    },
+    {
+      "id": "20261225-175436-9792",
+      "task": "qdep 部署日记本地草稿暂存优化",
+      "agent": "antigravity",
+      "start_time": "2026-12-25T17:54:36+08:00",
+      "end_time": "2026-12-25T17:54:47+08:00",
+      "duration_seconds": 11,
+      "status": "completed",
+      "summary": "qdep 提交推送日记本地草稿自动暂存及 3 条上限优化并同步部署前端"
     }
   ]
 }

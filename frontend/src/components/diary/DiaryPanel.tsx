@@ -20,6 +20,7 @@ import {
   type DiaryEntryDTO,
 } from '@/api/diary';
 import { formatApiErrorMessage } from '@/api/client';
+import { useAuthStore } from '@/stores/useAuthStore';
 import type { TimeMode } from '@/types';
 
 export interface DiaryPanelProps {
@@ -29,6 +30,104 @@ export interface DiaryPanelProps {
 
 /** 星期表头（周一至周日） */
 const WEEKDAY_LABELS = ['一', '二', '三', '四', '五', '六', '日'];
+
+/** 本地草稿自动保存间隔（毫秒） */
+const DRAFT_AUTOSAVE_INTERVAL_MS = 5000;
+
+/** 单个用户最多保留的本地日记草稿日期数量 */
+const MAX_DIARY_DRAFT_COUNT = 3;
+
+/** 本地草稿缓存数据结构 */
+interface DiaryDraft {
+  /** 草稿标题 */
+  title: string;
+  /** 草稿正文内容 */
+  content: string;
+  /** 暂存时间（ISO 8601 字符串） */
+  savedAt: string;
+}
+
+/** 构造指定用户的本地日记草稿缓存前缀 */
+function getDiaryDraftPrefix(userId: string | undefined): string {
+  return `the_milky_way:diary_draft:${userId ?? 'anonymous'}:`;
+}
+
+/** 构造按用户与日期隔离的 localStorage 缓存键 */
+function getDiaryDraftKey(userId: string | undefined, date: string): string {
+  return `${getDiaryDraftPrefix(userId)}${date}`;
+}
+
+/** 安全读取指定日期的本地日记草稿 */
+function readDiaryDraft(userId: string | undefined, date: string): DiaryDraft | null {
+  try {
+    const raw = window.localStorage.getItem(getDiaryDraftKey(userId, date));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<DiaryDraft>;
+    if (typeof parsed.title !== 'string' || typeof parsed.content !== 'string') {
+      return null;
+    }
+    if (!parsed.title.trim() && !parsed.content.trim()) {
+      return null;
+    }
+    return {
+      title: parsed.title,
+      content: parsed.content,
+      savedAt: typeof parsed.savedAt === 'string' ? parsed.savedAt : '',
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** 写入指定日期的本地日记草稿（单用户最多保留 3 个日期，超出时覆盖淘汰最早的一条） */
+function saveDiaryDraft(userId: string | undefined, date: string, draft: DiaryDraft): boolean {
+  try {
+    const prefix = getDiaryDraftPrefix(userId);
+    const currentKey = getDiaryDraftKey(userId, date);
+    const otherDrafts: Array<{ key: string; savedAtMs: number }> = [];
+
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i);
+      if (!key || !key.startsWith(prefix) || key === currentKey) continue;
+
+      let savedAtMs = 0;
+      try {
+        const raw = window.localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw) as Partial<DiaryDraft>;
+          const ts = typeof parsed.savedAt === 'string' ? Date.parse(parsed.savedAt) : NaN;
+          savedAtMs = Number.isFinite(ts) ? ts : 0;
+        }
+      } catch {
+        // 损坏或无法解析的旧缓存优先级最低，优先淘汰
+        savedAtMs = 0;
+      }
+      otherDrafts.push({ key, savedAtMs });
+    }
+
+    if (otherDrafts.length >= MAX_DIARY_DRAFT_COUNT) {
+      otherDrafts.sort((a, b) => a.savedAtMs - b.savedAtMs);
+      const removeCount = otherDrafts.length - MAX_DIARY_DRAFT_COUNT + 1;
+      for (let i = 0; i < removeCount; i++) {
+        window.localStorage.removeItem(otherDrafts[i].key);
+      }
+    }
+
+    window.localStorage.setItem(currentKey, JSON.stringify(draft));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** 删除指定日期的本地日记草稿 */
+function removeDiaryDraft(userId: string | undefined, date: string): void {
+  try {
+    window.localStorage.removeItem(getDiaryDraftKey(userId, date));
+  } catch {
+    // 忽略隐私模式或存储受限环境下的删除异常
+  }
+}
 
 /** 生成指定月份的完整 6 行（42 天）或按周对齐的日历格子 */
 function buildCalendarCells(month: Dayjs): Array<{ date: Dayjs; inCurrentMonth: boolean }> {
@@ -54,7 +153,8 @@ function buildCalendarCells(month: Dayjs): Array<{ date: Dayjs; inCurrentMonth: 
  * - 数据存储于通用数据字典「日记」分类，仅当前登录用户可见可管理
  */
 export const DiaryPanel = ({ timeMode }: DiaryPanelProps) => {
-  const { message } = AntdApp.useApp();
+  const { message, modal } = AntdApp.useApp();
+  const userId = useAuthStore((s) => s.user?.id);
   const isDay = timeMode === 'day';
 
   const today = useMemo(() => dayjs().startOf('day'), []);
@@ -70,9 +170,44 @@ export const DiaryPanel = ({ timeMode }: DiaryPanelProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [draftTitle, setDraftTitle] = useState('');
   const [draftContent, setDraftContent] = useState('');
+  const [lastAutoSavedAt, setLastAutoSavedAt] = useState<string | null>(null);
 
   // 递增请求序号，避免快速切换月份时旧响应覆盖新结果
   const reqIdRef = useRef(0);
+  // 保存最新编辑内容供定时器读取，避免每次按键重置 5s 定时器
+  const draftStateRef = useRef({ title: '', content: '' });
+  // 当「是否回填本地草稿」弹窗尚未被用户确认时，暂停自动覆写已有缓存
+  const pendingDraftPromptRef = useRef(false);
+
+  useEffect(() => {
+    draftStateRef.current = { title: draftTitle, content: draftContent };
+  }, [draftTitle, draftContent]);
+
+  // 进入编辑模式后，每 5 秒自动将当前编辑内容暂存到本地缓存
+  useEffect(() => {
+    if (!isEditing) {
+      setLastAutoSavedAt(null);
+      pendingDraftPromptRef.current = false;
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      if (pendingDraftPromptRef.current) return;
+      const { title, content } = draftStateRef.current;
+      if (!title.trim() && !content.trim()) return;
+      const nowIso = new Date().toISOString();
+      const saved = saveDiaryDraft(userId, selectedDate, {
+        title,
+        content,
+        savedAt: nowIso,
+      });
+      if (saved) {
+        setLastAutoSavedAt(dayjs(nowIso).format('HH:mm:ss'));
+      }
+    }, DRAFT_AUTOSAVE_INTERVAL_MS);
+
+    return () => window.clearInterval(timer);
+  }, [isEditing, userId, selectedDate]);
 
   const monthKey = currentMonth.format('YYYY-MM');
 
@@ -142,11 +277,44 @@ export const DiaryPanel = ({ timeMode }: DiaryPanelProps) => {
     setIsEditing(false);
   };
 
+  /** 进入编辑模式时检测对应日期的本地缓存，如有则弹窗询问是否回填 */
+  const promptRestoreDraftIfExists = useCallback(
+    (date: string) => {
+      const cached = readDiaryDraft(userId, date);
+      if (!cached) return;
+
+      pendingDraftPromptRef.current = true;
+      const timeHint = cached.savedAt
+        ? `（暂存于 ${dayjs(cached.savedAt).format('YYYY-MM-DD HH:mm:ss')}）`
+        : '';
+
+      modal.confirm({
+        title: '检测到本地编辑缓存',
+        content: `${dayjs(date).format('M月D日')}存在未保存的本地草稿${timeHint}，是否回填到当前编辑器？`,
+        okText: '回填草稿',
+        cancelText: '忽略并清除',
+        onOk: () => {
+          setDraftTitle(cached.title);
+          setDraftContent(cached.content);
+          pendingDraftPromptRef.current = false;
+          message.success('已回填本地草稿');
+        },
+        onCancel: () => {
+          removeDiaryDraft(userId, date);
+          pendingDraftPromptRef.current = false;
+        },
+      });
+    },
+    [message, modal, userId],
+  );
+
   /** 开始写新日记 */
   const handleStartCreate = () => {
     setDraftTitle('');
     setDraftContent('');
+    setLastAutoSavedAt(null);
     setIsEditing(true);
+    promptRestoreDraftIfExists(selectedDate);
   };
 
   /** 开始编辑已有日记 */
@@ -154,7 +322,9 @@ export const DiaryPanel = ({ timeMode }: DiaryPanelProps) => {
     if (!selectedEntry) return;
     setDraftTitle(selectedEntry.title);
     setDraftContent(selectedEntry.content);
+    setLastAutoSavedAt(null);
     setIsEditing(true);
+    promptRestoreDraftIfExists(selectedDate);
   };
 
   /** 取消编辑 */
@@ -162,9 +332,10 @@ export const DiaryPanel = ({ timeMode }: DiaryPanelProps) => {
     setIsEditing(false);
     setDraftTitle('');
     setDraftContent('');
+    setLastAutoSavedAt(null);
   };
 
-  /** 保存日记（存在则更新，不存在则新建） */
+  /** 保存日记（存在则更新，不存在则新建，成功后清理对应本地草稿缓存） */
   const handleSave = async () => {
     const trimmedContent = draftContent.trim();
     if (!trimmedContent) {
@@ -195,6 +366,9 @@ export const DiaryPanel = ({ timeMode }: DiaryPanelProps) => {
         );
         message.success('日记已保存');
       }
+      // 保存成功后清除该日期对应的本地草稿缓存
+      removeDiaryDraft(userId, selectedDate);
+      setLastAutoSavedAt(null);
       setIsEditing(false);
     } catch (err) {
       message.error(formatApiErrorMessage(err));
@@ -209,6 +383,7 @@ export const DiaryPanel = ({ timeMode }: DiaryPanelProps) => {
     setDeleting(true);
     try {
       await deleteDiary(selectedEntry.id);
+      removeDiaryDraft(userId, selectedDate);
       setEntries((prev) => prev.filter((item) => item.id !== selectedEntry.id));
       setIsEditing(false);
       message.success('日记已删除');
@@ -476,6 +651,10 @@ export const DiaryPanel = ({ timeMode }: DiaryPanelProps) => {
                 autoSize={{ minRows: 12, maxRows: 28 }}
                 className="!text-sm sm:!text-base !leading-relaxed flex-1"
               />
+              <div className={`text-xs flex items-center justify-between gap-2 ${subtleTextClass}`}>
+                <span>编辑期间每 5 秒自动暂存至本地缓存</span>
+                {lastAutoSavedAt && <span>上次暂存：{lastAutoSavedAt}</span>}
+              </div>
             </div>
           ) : selectedEntry ? (
             <div className="flex-1 flex flex-col justify-between gap-6">
