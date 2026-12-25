@@ -241,6 +241,26 @@
       "duration_seconds": 21,
       "status": "completed",
       "summary": "qdep 提交推送前后端及 web 产物并部署至 1.12.56.62"
+    },
+    {
+      "id": "20261225-174404-80e3",
+      "task": "修复日记接口403并生成日记模块图标",
+      "agent": "antigravity",
+      "start_time": "2026-12-25T17:44:04+08:00",
+      "end_time": "2026-12-25T17:46:40+08:00",
+      "duration_seconds": 157,
+      "status": "completed",
+      "summary": "为 DiaryController 全部 5 个接口补充 @Can.Anyone() 修复 403；参考现有图标风格生成 256×256 透明底日记模块图标并接入 MODULE_CUSTOM_ICON_MAP"
+    },
+    {
+      "id": "20261225-174719-25ac",
+      "task": "qdep 部署日记接口403修复与新图标",
+      "agent": "antigravity",
+      "start_time": "2026-12-25T17:47:19+08:00",
+      "end_time": "2026-12-25T17:47:30+08:00",
+      "duration_seconds": 12,
+      "status": "completed",
+      "summary": "qdep 提交推送日记接口403修复及日记模块自定义图标并部署至 1.12.56.62"
     }
   ]
 }

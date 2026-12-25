@@ -54,6 +54,7 @@ export const MODULE_CUSTOM_ICON_MAP: Record<string, string> = {
   roles: '/icons/menu-roles.png',
   permissions: '/icons/menu-permissions.png',
   data_dict: '/icons/menu-data-dict.png',
+  diary: '/icons/menu-diary.png',
 };
 
 /** 根据模块 code 解析自定义图片图标地址，未配置时返回 null */
