@@ -401,10 +401,10 @@ export const DiaryPanel = ({ timeMode }: DiaryPanelProps) => {
   const subtleTextClass = isDay ? 'text-slate-500' : 'text-white/60';
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] xl:grid-cols-[400px_1fr] gap-4 sm:gap-5 min-h-[calc(100vh-140px)]">
+    <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] xl:grid-cols-[400px_1fr] lg:grid-rows-[minmax(0,1fr)] gap-4 sm:gap-5 lg:flex-1 lg:h-full lg:min-h-0">
       {/* 左侧：当月日历 */}
       <section
-        className={`flex flex-col rounded-2xl border backdrop-blur-xl p-4 sm:p-5 h-fit lg:sticky lg:top-0 ${panelCardClass}`}
+        className={`flex flex-col rounded-2xl border backdrop-blur-xl p-4 sm:p-5 h-fit lg:max-h-full lg:overflow-y-auto ${panelCardClass}`}
       >
         <div className="flex items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2 min-w-0">
@@ -548,7 +548,7 @@ export const DiaryPanel = ({ timeMode }: DiaryPanelProps) => {
 
       {/* 右侧：日记详情与编辑区 */}
       <section
-        className={`flex flex-col rounded-2xl border backdrop-blur-xl p-4 sm:p-6 min-h-[420px] ${panelCardClass}`}
+        className={`flex flex-col rounded-2xl border backdrop-blur-xl p-4 sm:p-6 min-h-[420px] lg:min-h-0 lg:h-full lg:overflow-hidden ${panelCardClass}`}
       >
         {/* 头部：所选日期与操作按钮 */}
         <div
@@ -633,7 +633,7 @@ export const DiaryPanel = ({ timeMode }: DiaryPanelProps) => {
         {/* 主体区域 */}
         <div className="flex-1 flex flex-col pt-4 min-h-0">
           {isEditing ? (
-            <div className="flex-1 flex flex-col gap-3">
+            <div className="flex-1 min-h-0 flex flex-col gap-3">
               <Input
                 value={draftTitle}
                 onChange={(e) => setDraftTitle(e.target.value)}
@@ -641,24 +641,37 @@ export const DiaryPanel = ({ timeMode }: DiaryPanelProps) => {
                 maxLength={200}
                 size="large"
                 allowClear
+                className="shrink-0"
               />
-              <Input.TextArea
-                value={draftContent}
-                onChange={(e) => setDraftContent(e.target.value)}
-                placeholder="写下今天发生的事、想法或心情..."
-                maxLength={50000}
-                showCount
-                autoSize={{ minRows: 12, maxRows: 28 }}
-                className="!text-sm sm:!text-base !leading-relaxed flex-1"
-              />
-              <div className={`text-xs flex items-center justify-between gap-2 ${subtleTextClass}`}>
+              {/* 预留底部空间避免字数统计与自动暂存提示重叠，桌面端由文本域内部滚动 */}
+              <div className="flex-1 min-h-[260px] lg:min-h-0 flex flex-col pb-6">
+                <Input.TextArea
+                  value={draftContent}
+                  onChange={(e) => setDraftContent(e.target.value)}
+                  placeholder="写下今天发生的事、想法或心情..."
+                  maxLength={50000}
+                  showCount
+                  className="!text-sm sm:!text-base !leading-relaxed flex-1 min-h-0 !flex !flex-col"
+                  styles={{
+                    textarea: {
+                      flex: 1,
+                      minHeight: 0,
+                      height: '100%',
+                      resize: 'none',
+                      overflowY: 'auto',
+                    },
+                  }}
+                />
+              </div>
+              <div className={`shrink-0 text-xs flex items-center justify-between gap-2 ${subtleTextClass}`}>
                 <span>编辑期间每 5 秒自动暂存至本地缓存</span>
                 {lastAutoSavedAt && <span>上次暂存：{lastAutoSavedAt}</span>}
               </div>
             </div>
           ) : selectedEntry ? (
-            <div className="flex-1 flex flex-col justify-between gap-6">
-              <div className="space-y-4">
+            <div className="flex-1 min-h-0 flex flex-col gap-4">
+              {/* 仅正文区域滚动，日期标题栏与底部统计栏保持固定 */}
+              <div className="flex-1 min-h-0 lg:overflow-y-auto pr-1 space-y-4">
                 {selectedEntry.title && (
                   <h4 className="text-lg sm:text-xl font-semibold tracking-tight">
                     {selectedEntry.title}
@@ -669,7 +682,7 @@ export const DiaryPanel = ({ timeMode }: DiaryPanelProps) => {
                 </div>
               </div>
               <div
-                className={`pt-3 border-t text-xs flex flex-wrap items-center justify-between gap-2 ${
+                className={`pt-3 border-t shrink-0 text-xs flex flex-wrap items-center justify-between gap-2 ${
                   isDay ? 'border-slate-900/8' : 'border-white/10'
                 } ${subtleTextClass}`}
               >

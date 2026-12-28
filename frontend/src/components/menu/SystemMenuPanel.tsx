@@ -365,11 +365,13 @@ export const SystemMenuPanel = ({
         </div>
       </header>
 
-      {/* 主体区域：为底部拓展坞预留空间 */}
+      {/* 主体区域：为底部拓展坞预留空间（日记页在桌面端改为内部滚动，避免产生页面级滚动条） */}
       <div
-        className={`flex-1 overflow-y-auto px-4 sm:px-6 pt-4 sm:pt-5 ${
-          showDock ? 'pb-28' : 'pb-6'
-        }`}
+        className={`flex-1 min-h-0 px-4 sm:px-6 pt-4 sm:pt-5 ${
+          activeModuleId === 'diary'
+            ? 'overflow-y-auto lg:overflow-hidden lg:flex lg:flex-col'
+            : 'overflow-y-auto'
+        } ${showDock ? 'pb-28' : 'pb-6'}`}
       >
         {isEmbeddedModuleOpen ? (
           activeModuleId === 'users' ? (
