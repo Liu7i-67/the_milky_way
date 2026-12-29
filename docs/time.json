@@ -221,6 +221,26 @@
       "duration_seconds": 73,
       "status": "completed",
       "summary": "完成礼记模块修复与前端打包、版本号递增至1.0.3+4，准备提交推送并部署"
+    },
+    {
+      "id": "20261229-153314-b10a",
+      "task": "在AGENTS.md新增前端选择器平铺设计规范",
+      "agent": "antigravity",
+      "start_time": "2026-12-29T15:33:14+08:00",
+      "end_time": "2026-12-29T15:33:24+08:00",
+      "duration_seconds": 10,
+      "status": "completed",
+      "summary": "在AGENTS.md新增前端少选项固定选择器平铺展示规范"
+    },
+    {
+      "id": "20261229-153725-d9fe",
+      "task": "礼记前端事件选择器改为平铺展示并部署前端",
+      "agent": "antigravity",
+      "start_time": "2026-12-29T15:37:25+08:00",
+      "end_time": "2026-12-29T15:37:51+08:00",
+      "duration_seconds": 26,
+      "status": "completed",
+      "summary": "将礼记前端方向筛选与事件选择器改为平铺Radio.Group，完成构建准备部署"
     }
   ]
 }

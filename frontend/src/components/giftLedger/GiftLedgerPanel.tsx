@@ -741,14 +741,14 @@ export const GiftLedgerPanel = ({ timeMode }: GiftLedgerPanelProps) => {
               </h4>
 
               <div className="flex flex-wrap items-center gap-2">
-                <Select
+                <Radio.Group
                   size="small"
+                  optionType="button"
+                  buttonStyle="solid"
                   value={filterDirection}
-                  onChange={setFilterDirection}
-                  className="w-24"
-                  optionFilterProp="label"
+                  onChange={(e) => setFilterDirection(e.target.value)}
                   options={[
-                    { value: 'all', label: '全部方向' },
+                    { value: 'all', label: '全部' },
                     ...GIFT_DIRECTION_OPTIONS,
                   ]}
                 />
@@ -987,11 +987,11 @@ export const GiftLedgerPanel = ({ timeMode }: GiftLedgerPanelProps) => {
             label="事件"
             rules={[{ required: true, message: '请选择事件' }]}
           >
-            <Select
-              showSearch
-              optionFilterProp="label"
-              placeholder="请选择事件"
+            <Radio.Group
+              optionType="button"
+              buttonStyle="solid"
               options={[...GIFT_EVENT_OPTIONS]}
+              className="flex flex-wrap gap-y-2"
             />
           </Form.Item>
           <Form.Item
