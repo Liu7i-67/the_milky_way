@@ -229,10 +229,11 @@ class AuthStore extends ChangeNotifier {
     }
   }
 
-  /// 账号密码登录
+  /// 账号密码登录（rememberMe 为 true 时同时持久化记住账号与密码）
   Future<bool> login({
     required String username,
     required String password,
+    bool rememberMe = false,
   }) async {
     _isLoading = true;
     _errorMessage = null;
@@ -253,6 +254,12 @@ class AuthStore extends ChangeNotifier {
         AppConfig.lastUsernameStorageKey,
         username.trim(),
       );
+      await prefs.setBool(AppConfig.rememberMeStorageKey, rememberMe);
+      if (rememberMe) {
+        await prefs.setString(AppConfig.savedPasswordStorageKey, password);
+      } else {
+        await prefs.remove(AppConfig.savedPasswordStorageKey);
+      }
 
       final savedFamilyId = await _readCurrentFamilyId();
       _user = session.user;

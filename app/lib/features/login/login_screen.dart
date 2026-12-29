@@ -22,12 +22,13 @@ class _LoginScreenState extends State<LoginScreen> {
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _rememberMe = false;
   bool _showLoginCard = false;
 
   @override
   void initState() {
     super.initState();
-    _restoreLastUsername();
+    _restoreSavedCredentials();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         context.read<AuthStore>().checkHealth();
@@ -35,11 +36,22 @@ class _LoginScreenState extends State<LoginScreen> {
     });
   }
 
-  Future<void> _restoreLastUsername() async {
+  /// 恢复上次登录的账号，以及勾选「记住我」时保存的密码
+  Future<void> _restoreSavedCredentials() async {
     final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(AppConfig.lastUsernameStorageKey);
-    if (saved != null && saved.isNotEmpty && mounted) {
-      _usernameController.text = saved;
+    final savedUsername = prefs.getString(AppConfig.lastUsernameStorageKey);
+    final rememberMe = prefs.getBool(AppConfig.rememberMeStorageKey) ?? false;
+    final savedPassword =
+        rememberMe ? prefs.getString(AppConfig.savedPasswordStorageKey) : null;
+    if (!mounted) return;
+    if (savedUsername != null && savedUsername.isNotEmpty) {
+      _usernameController.text = savedUsername;
+    }
+    if (savedPassword != null && savedPassword.isNotEmpty) {
+      _passwordController.text = savedPassword;
+    }
+    if (_rememberMe != rememberMe) {
+      setState(() => _rememberMe = rememberMe);
     }
   }
 
@@ -57,6 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
     await auth.login(
       username: _usernameController.text,
       password: _passwordController.text,
+      rememberMe: _rememberMe,
     );
   }
 
@@ -104,49 +117,27 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
 
-          // 底部极简提示（收起态显示）
+          // 底部正中 ICP 备案号（收起态显示，与网页端 LakeHint 保持一致）
           if (!_showLoginCard)
             SafeArea(
               child: Align(
                 alignment: Alignment.bottomCenter,
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '银河 · 家庭空间',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.4,
-                          color: Colors.white.withValues(alpha: 0.92),
-                          shadows: const [
-                            Shadow(
-                              color: Color(0x73000000),
-                              blurRadius: 6,
-                              offset: Offset(0, 1),
-                            ),
-                          ],
+                  child: Text(
+                    AppConfig.icpFilingNumber,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      letterSpacing: 0.4,
+                      color: Colors.white.withValues(alpha: 0.88),
+                      shadows: const [
+                        Shadow(
+                          color: Color(0x73000000),
+                          blurRadius: 4,
+                          offset: Offset(0, 1),
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        '点击湖面轻起涟漪 · 点击小黄鸭登录',
-                        style: TextStyle(
-                          fontSize: 12,
-                          letterSpacing: 0.2,
-                          color: Colors.white.withValues(alpha: 0.85),
-                          shadows: const [
-                            Shadow(
-                              color: Color(0x73000000),
-                              blurRadius: 5,
-                              offset: Offset(0, 1),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -287,6 +278,47 @@ class _LoginScreenState extends State<LoginScreen> {
                                           (v == null || v.isEmpty)
                                               ? '请输入密码'
                                               : null,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    InkWell(
+                                      borderRadius: BorderRadius.circular(8),
+                                      onTap: () => setState(
+                                        () => _rememberMe = !_rememberMe,
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 4,
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            SizedBox(
+                                              width: 22,
+                                              height: 22,
+                                              child: Checkbox(
+                                                value: _rememberMe,
+                                                materialTapTargetSize:
+                                                    MaterialTapTargetSize
+                                                        .shrinkWrap,
+                                                visualDensity:
+                                                    VisualDensity.compact,
+                                                onChanged: (v) => setState(
+                                                  () =>
+                                                      _rememberMe = v ?? false,
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Text(
+                                              '记住我（记住账号和密码）',
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                color: palette.textSecondary,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
                                     ),
                                     if (auth.errorMessage != null) ...[
                                       const SizedBox(height: 12),

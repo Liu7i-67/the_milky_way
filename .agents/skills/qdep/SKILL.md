@@ -1,7 +1,7 @@
 ---
 name: qdep
 description: >-
-  项目级部署技能（qdep），仅限用户主动显式提及时激活（输入 /qdep 或明确说「qdep」「用 qdep」「启动 qdep」）。用于将 the_milky_way 后端（backend）或前端（frontend / web）部署/更新至生产服务器 1.12.56.62：代码一律通过服务器从 GitHub（git@github.com:Liu7i-67/the_milky_way.git）拉取 master 分支最新代码，仅当 .env 等未纳入 Git 版本控制的文件发生变动时才从本地单独上传。禁止自动触发：对话中仅出现部署、上线、发布、deploy、同步代码、重启服务等普通表述时不得加载本技能，只有用户显式点名 qdep 时才激活。
+  项目级部署技能（qdep），仅限用户主动显式提及时激活（输入 /qdep 或明确说「qdep」「用 qdep」「启动 qdep」）。用于将 the_milky_way 后端（backend）或前端（frontend / web）部署/更新至生产服务器 1.12.56.62，或执行 App（app）分架构打包与发布：服务器代码一律从 GitHub（git@github.com:Liu7i-67/the_milky_way.git）拉取 master 分支最新代码，仅当 .env 等未纳入 Git 版本控制的文件发生变动时才从本地单独上传；App 默认仅分架构打包至本地，特别说明「正式打包」时创建 GitHub Release 并上传产物。禁止自动触发：对话中仅出现部署、上线、发布、deploy、同步代码、重启服务、打包等普通表述时不得加载本技能，只有用户显式点名 qdep 时才激活。
 ---
 
 # qdep（项目级手动部署技能）
@@ -14,6 +14,7 @@ description: >-
 
 - **后端部署 / 更新（`backend`）**：仅读取 [backend.md](backend.md)
 - **前端部署 / 更新（`frontend` → `web`）**：仅读取 [frontend.md](frontend.md)
+- **App 打包 / 发布（`app`）**：仅读取 [app.md](app.md)
 - **前后端同时部署**：分别读取 [backend.md](backend.md) 与 [frontend.md](frontend.md)，通常先部署后端再部署前端
 
 ## 核心同步策略
