@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+1
+version: 1.0.2+3
 
 environment:
   sdk: ^3.13.5
@@ -38,6 +38,12 @@ dependencies:
   provider: ^6.1.6
   shared_preferences: ^2.5.6
   intl: ^0.20.3
+  # 濡偓閺屻儲娲块弬棰佺瑢 APK 娑撳娴囩€瑰顥婇惄绋垮彠娓氭繆绂?
+  dio: ^5.9.0
+  package_info_plus: ^9.0.0
+  path_provider: ^2.1.5
+  open_filex: ^4.5.0
+  url_launcher: ^6.3.0
 
 dev_dependencies:
   flutter_test:
@@ -55,14 +61,14 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-  # 启用 Material Design 图标字体
+  # 閸氼垳鏁?Material Design 閸ョ偓鐖ｇ€涙ぞ缍?
   uses-material-design: true
 
-  # 复用管理端品牌图标与功能模块图标资源
+  # 婢跺秶鏁ょ粻锛勬倞缁旑垰鎼ч悧灞芥禈閺嶅洣绗岄崝鐔诲厴濡€虫健閸ョ偓鐖ｇ挧鍕爱
   assets:
     - assets/icons/
 
-  # 复刻网页端 WebGL 真实物理湖面着色器
+  # 婢跺秴鍩㈢純鎴︺€夌粩?WebGL 閻喎鐤勯悧鈺冩倞濠€鏍桨閻偓閼规彃娅?
   shaders:
     - shaders/water.frag
 

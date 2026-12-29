@@ -1,20 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/theme/theme_store.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/glass_card.dart';
-import '../../core/widgets/theme_switcher.dart';
 import '../../models/rbac_models.dart';
 import '../../stores/auth_store.dart';
 import '../data_dict/data_dict_screen.dart';
 import '../diary/diary_screen.dart';
 import '../families/families_screen.dart';
+import '../profile/profile_screen.dart';
 import '../rbac/permissions_screen.dart';
 import '../rbac/roles_screen.dart';
 import '../users/users_screen.dart';
 import 'module_registry.dart';
 
-/// 系统功能菜单主页（搜索、家庭切换、权限标签、模块网格、底部最近访问 Dock）
+/// 系统功能菜单主页（搜索栏、模块网格、常驻底部 Dock「我的」入口与最近访问快捷图标）
 class SystemMenuScreen extends StatefulWidget {
   const SystemMenuScreen({super.key});
 
@@ -77,73 +78,10 @@ class _SystemMenuScreenState extends State<SystemMenuScreen> {
     );
   }
 
-  Future<void> _confirmLogout() async {
-    final ok = await showConfirmDialog(
-      context,
-      title: '退出登录',
-      content: '确定要退出当前账号吗？',
-      confirmText: '退出',
-      destructive: true,
+  Future<void> _openProfile() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
     );
-    if (ok && mounted) {
-      await context.read<AuthStore>().logout();
-    }
-  }
-
-  Future<void> _showFamilyPicker() async {
-    final auth = context.read<AuthStore>();
-    final palette = context.read<ThemeStore>().palette;
-    if (auth.families.length <= 1) return;
-    final activeId = auth.activeFamily?.id;
-
-    final selected = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 4, 20, 12),
-              child: Text(
-                '切换当前家庭',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-              ),
-            ),
-            ...auth.families.map((family) {
-              final isCurrent = family.id == activeId;
-              return ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: palette.accentSoft,
-                  child: Icon(Icons.home_rounded, color: palette.accent),
-                ),
-                title: Text(
-                  family.name,
-                  style: TextStyle(
-                    fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
-                  ),
-                ),
-                subtitle: Text('${family.myRoleLabel} · ${family.memberCount} 位成员'),
-                trailing: isCurrent
-                    ? Icon(Icons.check_circle_rounded, color: palette.accent)
-                    : null,
-                onTap: () => Navigator.of(ctx).pop(family.id),
-              );
-            }),
-            const SizedBox(height: 12),
-          ],
-        ),
-      ),
-    );
-
-    if (selected != null && selected != activeId && mounted) {
-      final target = auth.families.firstWhere((f) => f.id == selected);
-      await auth.setCurrentFamilyId(selected, touch: true);
-      if (mounted) {
-        showAppToast(context, '已切换至「${target.name}」');
-      }
-    }
   }
 
   @override
@@ -151,8 +89,6 @@ class _SystemMenuScreenState extends State<SystemMenuScreen> {
     final auth = context.watch<AuthStore>();
     final palette = context.watch<ThemeStore>().palette;
     final user = auth.user;
-    final access = auth.access;
-    final activeFamily = auth.activeFamily;
 
     final allModules = _resolveVisibleModules(auth);
     final q = _keyword.trim().toLowerCase();
@@ -173,120 +109,9 @@ class _SystemMenuScreenState extends State<SystemMenuScreen> {
           children: [
             Column(
               children: [
-                // 顶部用户信息与操作栏
+                // 保留首页搜索框
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                  child: GlassCard(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                    borderRadius: 20,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 44,
-                              height: 44,
-                              padding: const EdgeInsets.all(4),
-                              decoration: BoxDecoration(
-                                color: palette.inputFill,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: palette.glassBorder),
-                              ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: Image.asset(
-                                  'assets/icons/app-icon.png',
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) => Icon(
-                                    Icons.waves_rounded,
-                                    color: palette.accent,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '你好，${user?.displayName ?? '湖畔访客'}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w800,
-                                      color: palette.textPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '可见 ${allModules.length} 个功能模块',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: palette.textSecondary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const ThemeSwitcherButton(),
-                            const SizedBox(width: 6),
-                            IconButton(
-                              tooltip: '退出登录',
-                              onPressed: _confirmLogout,
-                              icon: Icon(
-                                Icons.logout_rounded,
-                                size: 20,
-                                color: palette.textPrimary,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            StatusBadge(
-                              label: auth.isSuperAdmin ? '超级管理员' : '普通用户',
-                              color: auth.isSuperAdmin
-                                  ? const Color(0xFFD97706)
-                                  : palette.textSecondary,
-                              icon: auth.isSuperAdmin
-                                  ? Icons.workspace_premium_rounded
-                                  : Icons.person_rounded,
-                            ),
-                            if (access != null)
-                              StatusBadge(
-                                label:
-                                    '数据：${access.dataScope == 'all' ? '全部' : '我创建的'}',
-                                color: palette.accent,
-                              ),
-                            if (activeFamily != null)
-                              GestureDetector(
-                                onTap: auth.families.length > 1
-                                    ? _showFamilyPicker
-                                    : null,
-                                child: StatusBadge(
-                                  label: auth.families.length > 1
-                                      ? '${activeFamily.name} ▾'
-                                      : activeFamily.name,
-                                  color: palette.success,
-                                  icon: Icons.home_rounded,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                // 搜索框
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
                   child: TextField(
                     controller: _searchController,
                     onChanged: (v) => setState(() => _keyword = v),
@@ -306,7 +131,7 @@ class _SystemMenuScreenState extends State<SystemMenuScreen> {
                   ),
                 ),
 
-                // 模块卡片网格
+                // 模块卡片网格（底部留白固定 108，避免被常驻 Dock 遮挡）
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: () async {
@@ -327,67 +152,47 @@ class _SystemMenuScreenState extends State<SystemMenuScreen> {
                               ),
                             ],
                           )
-                        : LayoutBuilder(
-                            builder: (context, constraints) {
-                              final width = constraints.maxWidth;
-                              final crossAxisCount = width >= 900
-                                  ? 5
-                                  : width >= 640
-                                      ? 4
-                                      : width >= 420
-                                          ? 3
-                                          : 2;
-                              return GridView.builder(
-                                padding: EdgeInsets.fromLTRB(
-                                  16,
-                                  8,
-                                  16,
-                                  dockItems.isNotEmpty ? 108 : 24,
-                                ),
-                                gridDelegate:
-                                    SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: crossAxisCount,
-                                  mainAxisSpacing: 12,
-                                  crossAxisSpacing: 12,
-                                  childAspectRatio: 0.96,
-                                ),
-                                itemCount: filtered.length,
-                                itemBuilder: (context, index) => _ModuleTile(
-                                  module: filtered[index],
-                                  onTap: () => _openModule(filtered[index]),
-                                ),
-                              );
-                            },
+                        : GridView.builder(
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 108),
+                            gridDelegate:
+                                const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 3,
+                              mainAxisSpacing: 12,
+                              crossAxisSpacing: 12,
+                              childAspectRatio: 0.96,
+                            ),
+                            itemCount: filtered.length,
+                            itemBuilder: (context, index) => _ModuleTile(
+                              module: filtered[index],
+                              onTap: () => _openModule(filtered[index]),
+                            ),
                           ),
                   ),
                 ),
               ],
             ),
 
-            // 底部最近访问拓展坞（最多 3 个）
-            if (dockItems.isNotEmpty)
-              Positioned(
-                left: 16,
-                right: 16,
-                bottom: 14,
-                child: Center(
-                  child: GlassCard(
-                    borderRadius: 26,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          '最近访问',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: palette.textSecondary,
-                          ),
-                        ),
+            // 常驻底部拓展坞：左侧固定「我的」个人页入口，右侧为最多 3 个最近访问模块快捷图标
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 14,
+              child: Center(
+                child: GlassCard(
+                  borderRadius: 26,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: dockItems.isEmpty ? 20 : 14,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _ProfileDockButton(
+                        avatarUrl: user?.avatar,
+                        palette: palette,
+                        onTap: _openProfile,
+                      ),
+                      if (dockItems.isNotEmpty) ...[
                         Container(
                           width: 1,
                           height: 26,
@@ -447,10 +252,82 @@ class _SystemMenuScreenState extends State<SystemMenuScreen> {
                           );
                         }),
                       ],
-                    ),
+                    ],
                   ),
                 ),
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 底部 Dock 左侧「我的」个人页入口按钮
+class _ProfileDockButton extends StatelessWidget {
+  final String? avatarUrl;
+  final LakePalette palette;
+  final VoidCallback onTap;
+
+  const _ProfileDockButton({
+    required this.avatarUrl,
+    required this.palette,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final hasNetworkAvatar = avatarUrl != null &&
+        (avatarUrl!.startsWith('http://') || avatarUrl!.startsWith('https://'));
+
+    Widget fallbackAvatar() => Image.asset(
+          'assets/icons/app-icon.png',
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => Icon(
+            Icons.person_rounded,
+            size: 20,
+            color: palette.accent,
+          ),
+        );
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                color: palette.inputFill,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: palette.glassBorder),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(9),
+                child: hasNetworkAvatar
+                    ? Image.network(
+                        avatarUrl!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => fallbackAvatar(),
+                      )
+                    : fallbackAvatar(),
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '我的',
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                color: palette.textPrimary,
+              ),
+            ),
           ],
         ),
       ),

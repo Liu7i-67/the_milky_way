@@ -33,4 +33,31 @@ class AppConfig {
 
   /// 请求超时时间
   static const Duration requestTimeout = Duration(seconds: 20);
+
+  /// GitHub Release 更新源配置
+  static const String githubRepoOwner = 'Liu7i-67';
+  static const String githubRepoName = 'the_milky_way';
+  static const String githubLatestReleaseUrl =
+      'https://api.github.com/repos/$githubRepoOwner/$githubRepoName/releases/latest';
+  static const String githubReleasesPageUrl =
+      'https://github.com/$githubRepoOwner/$githubRepoName/releases';
+
+  /// 可选 GitHub 下载加速代理前缀（默认直连，支持通过 `--dart-define=GITHUB_PROXY_PREFIX=...` 注入）
+  static const String githubProxyPrefix = String.fromEnvironment(
+    'GITHUB_PROXY_PREFIX',
+    defaultValue: '',
+  );
+
+  /// 拼接可选代理前缀后的下载地址（自动去除代理前缀末尾多余斜杠）
+  static String resolveGithubDownloadUrl(String rawUrl) {
+    final prefix = githubProxyPrefix.trim();
+    if (prefix.isEmpty) return rawUrl;
+    final normalizedPrefix =
+        prefix.endsWith('/') ? prefix.substring(0, prefix.length - 1) : prefix;
+    return '$normalizedPrefix/$rawUrl';
+  }
+
+  /// 检查更新接口超时时间与 APK 文件下载读取超时时间（两者分离，避免大包慢网中断）
+  static const Duration updateCheckTimeout = Duration(seconds: 15);
+  static const Duration apkDownloadReceiveTimeout = Duration(minutes: 5);
 }

@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- 声明网络访问权限，用于正式版 APK 调用后端接口 -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- 允许在应用内下载 APK 后调起系统安装界面（Android 8.0+） -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <application
         android:label="银河"
         android:name="${applicationName}"
@@ -43,6 +45,11 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- 兼容 Android 11+ 包可见性，允许通过外部浏览器打开 https 链接 -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
         </intent>
     </queries>
 </manifest>
