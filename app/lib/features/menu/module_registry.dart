@@ -24,6 +24,7 @@ class ModuleRegistry {
     'permissions': 'assets/icons/menu-permissions.png',
     'data_dict': 'assets/icons/menu-data-dict.png',
     'diary': 'assets/icons/menu-diary.png',
+    'gift_ledger': 'assets/icons/menu-gift-ledger.png',
   };
 
   /// 超级管理员权限加载瞬间的内置模块兜底列表

@@ -241,6 +241,26 @@
       "duration_seconds": 26,
       "status": "completed",
       "summary": "将礼记前端方向筛选与事件选择器改为平铺Radio.Group，完成构建准备部署"
+    },
+    {
+      "id": "20261229-153913-3cac",
+      "task": "为礼记模块生成统一风格的菜单图标",
+      "agent": "antigravity",
+      "start_time": "2026-12-29T15:39:13+08:00",
+      "end_time": "2026-12-29T15:41:13+08:00",
+      "duration_seconds": 120,
+      "status": "completed",
+      "summary": "生成256x256透明背景礼记菜单图标并接入网页端与APP端"
+    },
+    {
+      "id": "20261229-154214-b190",
+      "task": "qdep部署前端并正式打包发布App v1.0.4",
+      "agent": "antigravity",
+      "start_time": "2026-12-29T15:42:14+08:00",
+      "end_time": "2026-12-29T15:42:31+08:00",
+      "duration_seconds": 18,
+      "status": "completed",
+      "summary": "递增App版本至1.0.4+5，提交礼记图标与web产物并准备正式发布"
     }
   ]
 }
