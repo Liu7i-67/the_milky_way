@@ -3,24 +3,14 @@
   "version": "1.0",
   "tasks": [
     {
-      "id": "20261228-095222-8541",
-      "task": "优化日记页右侧内容滚动",
+      "id": "20261229-093543-65c9",
+      "task": "执行 qgit 提交推送",
       "agent": "antigravity",
-      "start_time": "2026-12-28T09:52:22+08:00",
-      "end_time": "2026-12-28T09:53:11+08:00",
-      "duration_seconds": 50,
+      "start_time": "2026-12-29T09:35:43+08:00",
+      "end_time": "2026-12-29T09:36:01+08:00",
+      "duration_seconds": 18,
       "status": "completed",
-      "summary": "优化日记页桌面端布局为卡片内部滚动，消除页面级滚动条"
-    },
-    {
-      "id": "20261228-095430-78cf",
-      "task": "qdep部署前端代码",
-      "agent": "antigravity",
-      "start_time": "2026-12-28T09:54:30+08:00",
-      "end_time": "2026-12-28T09:54:52+08:00",
-      "duration_seconds": 23,
-      "status": "completed",
-      "summary": "通过qgit提交推送并部署前端至生产服务器"
+      "summary": "提交并推送 Flutter 移动端应用、AGENTS.md 规范及工时归档记录"
     }
   ]
 }

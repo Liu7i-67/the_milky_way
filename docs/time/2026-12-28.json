@@ -1,0 +1,57 @@
+{
+  "project": "the_milky_way",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "20261228-095222-8541",
+      "task": "优化日记页右侧内容滚动",
+      "agent": "antigravity",
+      "start_time": "2026-12-28T09:52:22+08:00",
+      "end_time": "2026-12-28T09:53:11+08:00",
+      "duration_seconds": 50,
+      "status": "completed",
+      "summary": "优化日记页桌面端布局为卡片内部滚动，消除页面级滚动条"
+    },
+    {
+      "id": "20261228-095430-78cf",
+      "task": "qdep部署前端代码",
+      "agent": "antigravity",
+      "start_time": "2026-12-28T09:54:30+08:00",
+      "end_time": "2026-12-28T09:54:52+08:00",
+      "duration_seconds": 23,
+      "status": "completed",
+      "summary": "通过qgit提交推送并部署前端至生产服务器"
+    },
+    {
+      "id": "20261228-174333-c3c6",
+      "task": "开始构建APP端（兼容管理端全部功能模块）",
+      "agent": "antigravity",
+      "start_time": "2026-12-28T17:43:33+08:00",
+      "end_time": "2026-12-28T17:50:22+08:00",
+      "duration_seconds": 410,
+      "status": "completed",
+      "summary": "完成 Flutter APP 端搭建及管理端全部 6 个功能模块（人员、家庭、角色、权限、数据字典、日记）实现，通过 flutter analyze 和 flutter test"
+    },
+    {
+      "id": "20261228-175101-5232",
+      "task": "构建 Flutter APP APK",
+      "agent": "antigravity",
+      "start_time": "2026-12-28T17:51:01+08:00",
+      "end_time": "2026-12-28T17:57:19+08:00",
+      "duration_seconds": 378,
+      "status": "completed",
+      "summary": "补充 INTERNET 权限、修复 Windows 跨盘符 Kotlin 增量编译问题并成功构建 app-release.apk (52.9MB)"
+    },
+    {
+      "id": "20261228-180050-de9c",
+      "task": "APP登录页添加小鸭子游动动画并将筛选统一收进抽屉",
+      "agent": "antigravity",
+      "start_time": "2026-12-28T18:00:50+08:00",
+      "end_time": "2026-12-28T18:03:22+08:00",
+      "duration_seconds": 153,
+      "status": "completed",
+      "summary": "新增 APP 端筛选抽屉规范至 AGENTS.md，实现登录页小黄鸭湖面动画，改造人员/数据字典/权限页面筛选为 endDrawer，并通过 analyze/test 及 APK 重建 (53.0MB)"
+    }
+  ],
+  "date": "2026-12-28"
+}
