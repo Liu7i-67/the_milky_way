@@ -1,10 +1,11 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/config/app_config.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/theme/theme_store.dart';
 import '../../core/widgets/glass_card.dart';
-import '../../core/widgets/theme_switcher.dart';
 import '../../stores/auth_store.dart';
 import 'duck_lake_view.dart';
 
@@ -75,10 +76,11 @@ class _LoginScreenState extends State<LoginScreen> {
     final themeStore = context.watch<ThemeStore>();
     final palette = themeStore.palette;
 
-    return LakeScaffold(
+    return Scaffold(
+      backgroundColor: const Color(0xFF020617),
       body: Stack(
         children: [
-          // 背景湖面与游动小黄鸭动画（点击湖面生涟漪，点击小黄鸭展开登录框）
+          // 全屏真实物理湖面与写实小黄鸭动画（点击湖面生涟漪，点击小黄鸭展开登录框）
           Positioned.fill(
             child: DuckLakeCanvas(
               timeMode: themeStore.timeMode,
@@ -87,13 +89,17 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
 
-          // 右上角昼夜主题切换器
-          const SafeArea(
+          // 右上角磨砂玻璃分段切换器（1:1 复刻网页端 默认 / 日间 / 黄昏 / 夜间）
+          SafeArea(
             child: Align(
               alignment: Alignment.topRight,
               child: Padding(
-                padding: EdgeInsets.only(top: 12, right: 16),
-                child: ThemeSwitcherButton(),
+                padding: const EdgeInsets.only(top: 16, right: 16),
+                child: _PondThemeSwitcher(
+                  timeMode: themeStore.timeMode,
+                  preference: themeStore.preference,
+                  onSelect: (next) => themeStore.setPreference(next),
+                ),
               ),
             ),
           ),
@@ -104,35 +110,40 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Align(
                 alignment: Alignment.bottomCenter,
                 child: Padding(
-                  padding: const EdgeInsets.only(bottom: 26),
+                  padding: const EdgeInsets.only(bottom: 24),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         '银河 · 家庭空间',
                         style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: palette.textPrimary.withValues(alpha: 0.9),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.4,
+                          color: Colors.white.withValues(alpha: 0.92),
+                          shadows: const [
+                            Shadow(
+                              color: Color(0x73000000),
+                              blurRadius: 6,
+                              offset: Offset(0, 1),
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: palette.glassFill.withValues(alpha: 0.65),
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: palette.glassBorder),
-                        ),
-                        child: Text(
-                          '点击湖面轻起涟漪 · 点击小黄鸭登录',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: palette.textSecondary,
-                          ),
+                      Text(
+                        '点击湖面轻起涟漪 · 点击小黄鸭登录',
+                        style: TextStyle(
+                          fontSize: 12,
+                          letterSpacing: 0.2,
+                          color: Colors.white.withValues(alpha: 0.85),
+                          shadows: const [
+                            Shadow(
+                              color: Color(0x73000000),
+                              blurRadius: 5,
+                              offset: Offset(0, 1),
+                            ),
+                          ],
                         ),
                       ),
                     ],
@@ -436,6 +447,143 @@ class _HealthDot extends StatelessWidget {
         boxShadow: [
           BoxShadow(color: color.withValues(alpha: 0.45), blurRadius: 6),
         ],
+      ),
+    );
+  }
+}
+
+/// 湖面右上角磨砂分段主题切换器（1:1 复刻 frontend/src/components/theme/ThemeSwitcher.tsx）
+class _PondThemeSwitcher extends StatelessWidget {
+  final TimeMode timeMode;
+  final ThemePreference preference;
+  final ValueChanged<ThemePreference> onSelect;
+
+  const _PondThemeSwitcher({
+    required this.timeMode,
+    required this.preference,
+    required this.onSelect,
+  });
+
+  static const _options = <(ThemePreference, String, IconData)>[
+    (ThemePreference.auto, '默认', Icons.schedule_rounded),
+    (ThemePreference.day, '日间', Icons.wb_sunny_outlined),
+    (ThemePreference.dusk, '黄昏', Icons.wb_twilight_rounded),
+    (ThemePreference.night, '夜间', Icons.dark_mode_outlined),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final containerBg = switch (timeMode) {
+      TimeMode.day => const Color.fromRGBO(255, 255, 255, 0.48),
+      TimeMode.dusk => const Color.fromRGBO(76, 5, 25, 0.38),
+      TimeMode.night => const Color.fromRGBO(15, 23, 42, 0.48),
+    };
+    final containerBorder = switch (timeMode) {
+      TimeMode.day => const Color.fromRGBO(255, 255, 255, 0.68),
+      TimeMode.dusk => const Color.fromRGBO(253, 230, 138, 0.28),
+      TimeMode.night => const Color.fromRGBO(148, 163, 184, 0.22),
+    };
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(999),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        child: Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: containerBg,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: containerBorder),
+            boxShadow: [
+              BoxShadow(
+                color: timeMode == TimeMode.day
+                    ? const Color.fromRGBO(12, 74, 110, 0.10)
+                    : const Color.fromRGBO(0, 0, 0, 0.30),
+                blurRadius: 14,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: _options.map((opt) {
+              final (id, label, icon) = opt;
+              final active = preference == id;
+
+              Color? activeBg;
+              Color activeFg;
+              Color? activeRing;
+
+              if (id == ThemePreference.auto) {
+                switch (timeMode) {
+                  case TimeMode.day:
+                    activeBg = const Color.fromRGBO(255, 255, 255, 0.95);
+                    activeFg = const Color(0xFF0369A1);
+                  case TimeMode.dusk:
+                    activeBg = const Color.fromRGBO(252, 211, 77, 0.28);
+                    activeFg = const Color(0xFFFEF3C7);
+                    activeRing = const Color.fromRGBO(253, 230, 138, 0.35);
+                  case TimeMode.night:
+                    activeBg = const Color.fromRGBO(226, 232, 240, 0.22);
+                    activeFg = const Color(0xFFE0F2FE);
+                    activeRing = const Color.fromRGBO(186, 230, 253, 0.30);
+                }
+              } else if (id == ThemePreference.day) {
+                activeBg = const Color.fromRGBO(255, 255, 255, 0.95);
+                activeFg = const Color(0xFF0369A1);
+              } else if (id == ThemePreference.dusk) {
+                activeBg = const Color.fromRGBO(251, 191, 36, 0.30);
+                activeFg = const Color(0xFFFEF3C7);
+                activeRing = const Color.fromRGBO(253, 230, 138, 0.40);
+              } else {
+                activeBg = const Color.fromRGBO(129, 140, 248, 0.30);
+                activeFg = const Color(0xFFE0E7FF);
+                activeRing = const Color.fromRGBO(199, 210, 254, 0.30);
+              }
+
+              final inactiveFg = timeMode == TimeMode.day
+                  ? const Color.fromRGBO(8, 47, 73, 0.72)
+                  : const Color.fromRGBO(255, 255, 255, 0.72);
+
+              return GestureDetector(
+                onTap: () => onSelect(id),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 260),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: active ? activeBg : Colors.transparent,
+                    borderRadius: BorderRadius.circular(999),
+                    border: active && activeRing != null
+                        ? Border.all(color: activeRing)
+                        : null,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        icon,
+                        size: 13.5,
+                        color: active ? activeFg : inactiveFg,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: active ? activeFg : inactiveFg,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
       ),
     );
   }
