@@ -48,6 +48,21 @@ export const envSchema = z.object({
 
   WECHAT_APP_ID: z.string().optional(),
   WECHAT_APP_SECRET: z.string().optional(),
+
+  // 七牛云对象存储配置（兼容 QINIU_DOMIN 与 QINIU_DOMAIN 两种拼写）
+  QINIU_AK: z.string().optional(),
+  QINIU_SK: z.string().optional(),
+  QINIU_DOMIN: z.string().optional(),
+  QINIU_DOMAIN: z.string().optional(),
+  QINIU_BUCKET: z.string().optional(),
+
+  // 图库本地存储与后台 OCR 配置
+  GALLERY_UPLOAD_DIR: z.string().min(1).default('storage/gallery'),
+  GALLERY_MAX_FILE_SIZE_MB: z.coerce.number().int().min(1).max(100).default(20),
+  GALLERY_OCR_ENABLED: booleanFromEnv.default(true),
+  GALLERY_OCR_LANGS: z.string().min(1).default('chi_sim+eng'),
+  GALLERY_OCR_INTERVAL_MS: z.coerce.number().int().min(1000).default(15_000),
+  GALLERY_OCR_MODEL_DIR: z.string().min(1).default('storage/ocr-models'),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

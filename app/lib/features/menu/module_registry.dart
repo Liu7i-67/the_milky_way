@@ -25,6 +25,7 @@ class ModuleRegistry {
     'data_dict': 'assets/icons/menu-data-dict.png',
     'diary': 'assets/icons/menu-diary.png',
     'gift_ledger': 'assets/icons/menu-gift-ledger.png',
+    'gallery': 'assets/icons/menu-gallery.png',
   };
 
   /// 超级管理员权限加载瞬间的内置模块兜底列表
@@ -135,6 +136,8 @@ class ModuleRegistry {
         return Icons.calendar_month_rounded;
       case 'Gift':
         return Icons.card_giftcard_rounded;
+      case 'Images':
+        return Icons.photo_library_rounded;
       default:
         return Icons.dashboard_rounded;
     }
@@ -157,6 +160,8 @@ class ModuleRegistry {
         return const [Color(0xFF38BDF8), Color(0xFF6366F1)];
       case 'gift_ledger':
         return const [Color(0xFFFB7185), Color(0xFFF59E0B)];
+      case 'gallery':
+        return const [Color(0xFF2DD4BF), Color(0xFFF59E0B)];
       default:
         return const [Color(0xFF38BDF8), Color(0xFF2563EB)];
     }

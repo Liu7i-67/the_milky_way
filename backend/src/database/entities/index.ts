@@ -19,6 +19,7 @@ import { UserDataScopeEntity } from './user-data-scope.entity.js';
 import { UserMenuAccessEntity } from './user-menu-access.entity.js';
 import { DataDictCategoryEntity } from './data-dict-category.entity.js';
 import { DataDictItemEntity } from './data-dict-item.entity.js';
+import { GalleryImageEntity } from './gallery-image.entity.js';
 
 export {
   BaseEntity,
@@ -40,6 +41,7 @@ export {
   UserMenuAccessEntity,
   DataDictCategoryEntity,
   DataDictItemEntity,
+  GalleryImageEntity,
 };
 
 export const ALL_ENTITIES = [
@@ -61,4 +63,5 @@ export const ALL_ENTITIES = [
   UserMenuAccessEntity,
   DataDictCategoryEntity,
   DataDictItemEntity,
+  GalleryImageEntity,
 ];

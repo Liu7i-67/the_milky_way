@@ -76,6 +76,12 @@ export const MODULE_ACTION_DEFINITIONS: Record<string, ModuleActionDefinition[]>
     { code: 'update_record', label: '编辑记录' },
     { code: 'delete_record', label: '删除记录' },
   ],
+  gallery: [
+    { code: 'upload', label: '上传图片' },
+    { code: 'update', label: '编辑备注与分类' },
+    { code: 'download', label: '下载图片' },
+    { code: 'delete', label: '删除图片' },
+  ],
 };
 
 /** 获取指定功能模块允许配置的操作级权限列表 */
@@ -152,6 +158,16 @@ export const SEED_MENU_MODULES: SeedMenuModule[] = [
     gradient: 'from-rose-400 to-amber-500',
     glow: 'shadow-rose-500/35',
     sortOrder: 52,
+    isSystem: true,
+  },
+  {
+    code: 'gallery',
+    name: '图库',
+    description: '图片上传管理、瀑布流浏览与 OCR 内容检索',
+    icon: 'Images',
+    gradient: 'from-teal-400 to-amber-500',
+    glow: 'shadow-teal-500/35',
+    sortOrder: 56,
     isSystem: true,
   },
 ];

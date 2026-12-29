@@ -20,6 +20,7 @@ import {
   Settings,
   BookOpen,
   Gift,
+  Images,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { MenuModuleDTO, SystemModule } from '@/types';
@@ -47,6 +48,7 @@ export const MODULE_ICON_MAP: Record<string, ComponentType<{ className?: string 
   Settings,
   BookOpen,
   Gift,
+  Images,
 };
 
 /** 模块自定义图片图标映射表（优先替代 Lucide 线性图标渲染） */
@@ -58,6 +60,7 @@ export const MODULE_CUSTOM_ICON_MAP: Record<string, string> = {
   data_dict: '/icons/menu-data-dict.png',
   diary: '/icons/menu-diary.png',
   gift_ledger: '/icons/menu-gift-ledger.png',
+  gallery: '/icons/menu-gallery.png',
 };
 
 /** 根据模块 code 解析自定义图片图标地址，未配置时返回 null */
@@ -97,6 +100,7 @@ export const IMPLEMENTED_MODULE_IDS = new Set<string>([
   'data_dict',
   'diary',
   'gift_ledger',
+  'gallery',
 ]);
 
 /** 判断指定模块是否已在前端实现对应功能 */
@@ -160,5 +164,13 @@ export const SYSTEM_MODULES: SystemModule[] = [
     icon: Gift,
     gradient: 'from-rose-400 to-amber-500',
     glow: 'shadow-rose-500/35',
+  },
+  {
+    id: 'gallery',
+    name: '图库',
+    description: '图片上传管理、瀑布流浏览与 OCR 内容检索',
+    icon: Images,
+    gradient: 'from-teal-400 to-amber-500',
+    glow: 'shadow-teal-500/35',
   },
 ];

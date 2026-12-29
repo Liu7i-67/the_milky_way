@@ -9,6 +9,7 @@ import { AddPermissionActions1766330000000 } from './migrations/1766330000000-Ad
 import { AddDataDict1766340000000 } from './migrations/1766340000000-AddDataDict.js';
 import { AddDiaryMenuModule1766350000000 } from './migrations/1766350000000-AddDiaryMenuModule.js';
 import { AddGiftLedgerMenuModule1766360000000 } from './migrations/1766360000000-AddGiftLedgerMenuModule.js';
+import { AddGalleryModule1766370000000 } from './migrations/1766370000000-AddGalleryModule.js';
 
 const databaseUrl = process.env.DATABASE_URL;
 const ssl = process.env.DB_SSL === 'true' || process.env.DB_SSL === '1';
@@ -35,6 +36,7 @@ export const AppDataSource = new DataSource({
     AddDataDict1766340000000,
     AddDiaryMenuModule1766350000000,
     AddGiftLedgerMenuModule1766360000000,
+    AddGalleryModule1766370000000,
   ],
   synchronize: false,
   logging: process.env.DB_LOGGING === 'true',

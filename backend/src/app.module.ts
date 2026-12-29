@@ -13,6 +13,7 @@ import { RbacModule } from './rbac/rbac.module.js';
 import { DataDictModule } from './data-dict/data-dict.module.js';
 import { DiaryModule } from './diary/diary.module.js';
 import { GiftLedgerModule } from './gift-ledger/gift-ledger.module.js';
+import { GalleryModule } from './gallery/gallery.module.js';
 
 @Module({
   imports: [
@@ -46,6 +47,7 @@ import { GiftLedgerModule } from './gift-ledger/gift-ledger.module.js';
     DataDictModule,
     DiaryModule,
     GiftLedgerModule,
+    GalleryModule,
   ],
 })
 export class AppModule {}

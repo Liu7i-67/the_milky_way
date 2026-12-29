@@ -30,6 +30,7 @@ import { FamilyManagementPanel } from '@/components/families/FamilyManagementPan
 import { DataDictPanel } from '@/components/dataDict/DataDictPanel';
 import { DiaryPanel } from '@/components/diary/DiaryPanel';
 import { GiftLedgerPanel } from '@/components/giftLedger/GiftLedgerPanel';
+import { GalleryPanel } from '@/components/gallery/GalleryPanel';
 
 /** 家庭角色简称映射（用于顶部家庭切换菜单） */
 const FAMILY_ROLE_LABELS: Record<FamilyRole, string> = {
@@ -387,6 +388,8 @@ export const SystemMenuPanel = ({
             <DiaryPanel timeMode={timeMode} />
           ) : activeModuleId === 'gift_ledger' ? (
             <GiftLedgerPanel timeMode={timeMode} />
+          ) : activeModuleId === 'gallery' ? (
+            <GalleryPanel timeMode={timeMode} />
           ) : (
             <PermissionManagementPanel timeMode={timeMode} />
           )

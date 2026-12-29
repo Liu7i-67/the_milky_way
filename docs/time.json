@@ -301,6 +301,26 @@
       "duration_seconds": 11,
       "status": "completed",
       "summary": "使用 qgit 暂存、提交并推送菜单图标技能、相册图标与 .env.example 变动"
+    },
+    {
+      "id": "20261229-174137-f45c",
+      "task": "调研并设计图库管理模块全栈方案",
+      "agent": "antigravity",
+      "start_time": "2026-12-29T17:41:37+08:00",
+      "end_time": "2026-12-29T17:47:28+08:00",
+      "duration_seconds": 352,
+      "status": "completed",
+      "summary": "完成图库管理模块全栈实现（实体/迁移/RBAC/sharp缩略图/七牛云/后台OCR/前端瀑布流与上传前编辑），前后端构建与单测全部通过"
+    },
+    {
+      "id": "20261229-174844-71d9",
+      "task": "按qdep部署前端、后端与App",
+      "agent": "antigravity",
+      "start_time": "2026-12-29T17:48:44+08:00",
+      "end_time": "2026-12-29T17:50:57+08:00",
+      "duration_seconds": 133,
+      "status": "completed",
+      "summary": "完成前后端构建与App v1.0.5+6分架构打包归档，准备提交推送并部署至1.12.56.62"
     }
   ]
 }
