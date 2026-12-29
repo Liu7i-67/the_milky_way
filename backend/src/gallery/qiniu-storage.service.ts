@@ -21,6 +21,8 @@ export class QiniuStorageService {
   private readonly domain: string;
   private readonly mac: qiniu.auth.digest.Mac | null;
   private readonly config: qiniu.conf.Config;
+  private readonly bucketManager: qiniu.rs.BucketManager | null;
+  private readonly signedUrlTtlSeconds = 3600;
 
   constructor(configService: ConfigService<AppEnv, true>) {
     this.ak = (configService.get('QINIU_AK', { infer: true }) ?? '').trim();
@@ -36,6 +38,9 @@ export class QiniuStorageService {
     this.config = new qiniu.conf.Config();
     this.mac =
       this.ak && this.sk ? new qiniu.auth.digest.Mac(this.ak, this.sk) : null;
+    this.bucketManager = this.mac
+      ? new qiniu.rs.BucketManager(this.mac, this.config)
+      : null;
   }
 
   /** 判断七牛云必要环境变量是否全部配置完成 */
@@ -53,10 +58,20 @@ export class QiniuStorageService {
     return `https://${trimmed}`;
   }
 
-  /** 拼接对象公网访问地址 */
+  /** 拼接对象公网访问地址（仅用于入库基准地址或兼容公有空间） */
   buildPublicUrl(key: string): string {
     const cleanKey = key.replace(/^\/+/, '');
     return `${this.domain}/${cleanKey}`;
+  }
+
+  /** 为七牛云私有空间对象生成带有效期的下载/访问签名链接 */
+  getSignedUrl(key: string, expiresInSeconds: number = this.signedUrlTtlSeconds): string {
+    const cleanKey = key.replace(/^\/+/, '');
+    if (!this.bucketManager || !this.domain) {
+      return cleanKey;
+    }
+    const deadline = Math.floor(Date.now() / 1000) + Math.max(60, expiresInSeconds);
+    return this.bucketManager.privateDownloadUrl(this.domain, cleanKey, deadline);
   }
 
   /** 上传内存 Buffer 至七牛云指定对象键 */

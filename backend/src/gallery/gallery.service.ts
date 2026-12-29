@@ -169,8 +169,16 @@ export class GalleryService {
     };
   }
 
-  /** 将实体映射为 DTO */
+  /** 将实体映射为 DTO（七牛云私有空间动态生成带有效期的签名访问链接） */
   private toDTO(entity: GalleryImageEntity): GalleryImageDTO {
+    const isQiniu = entity.storageType === 'qiniu';
+    const originalUrl = isQiniu
+      ? this.qiniuStorage.getSignedUrl(entity.originalKey)
+      : entity.originalUrl;
+    const thumbUrl = isQiniu
+      ? this.qiniuStorage.getSignedUrl(entity.thumbKey)
+      : entity.thumbUrl;
+
     return {
       id: entity.id,
       userId: entity.userId,
@@ -182,12 +190,12 @@ export class GalleryService {
       category: entity.category,
       remark: entity.remark,
       originalKey: entity.originalKey,
-      originalUrl: entity.originalUrl,
+      originalUrl,
       originalSize: entity.originalSize,
       width: entity.width,
       height: entity.height,
       thumbKey: entity.thumbKey,
-      thumbUrl: entity.thumbUrl,
+      thumbUrl,
       thumbSize: entity.thumbSize,
       thumbWidth: entity.thumbWidth,
       thumbHeight: entity.thumbHeight,
@@ -608,7 +616,8 @@ export class GalleryService {
       };
     }
 
-    const resp = await fetch(entity.originalUrl);
+    const signedUrl = this.qiniuStorage.getSignedUrl(entity.originalKey);
+    const resp = await fetch(signedUrl);
     if (!resp.ok) {
       throw new ServiceUnavailableException(
         `从七牛云下载原图失败（HTTP ${resp.status}）`,

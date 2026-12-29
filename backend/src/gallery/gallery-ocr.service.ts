@@ -12,6 +12,7 @@ import type { Worker } from 'tesseract.js';
 import { Repository } from 'typeorm';
 import type { AppEnv } from '../config/env.schema.js';
 import { GalleryImageEntity } from '../database/entities/gallery-image.entity.js';
+import { QiniuStorageService } from './qiniu-storage.service.js';
 
 /**
  * 图库后台闲时 OCR 识别服务
@@ -36,6 +37,7 @@ export class GalleryOcrService implements OnModuleInit, OnModuleDestroy {
   constructor(
     @InjectRepository(GalleryImageEntity)
     private readonly galleryRepo: Repository<GalleryImageEntity>,
+    private readonly qiniuStorage: QiniuStorageService,
     configService: ConfigService<AppEnv, true>,
   ) {
     const nodeEnv = configService.get('NODE_ENV', { infer: true });
@@ -139,7 +141,8 @@ export class GalleryOcrService implements OnModuleInit, OnModuleDestroy {
       const absPath = resolve(this.uploadRootDir, item.originalKey);
       return readFile(absPath);
     }
-    const resp = await fetch(item.originalUrl);
+    const signedUrl = this.qiniuStorage.getSignedUrl(item.originalKey);
+    const resp = await fetch(signedUrl);
     if (!resp.ok) {
       throw new Error(`拉取七牛云原图失败: HTTP ${resp.status}`);
     }
