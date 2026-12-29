@@ -187,10 +187,10 @@
       "task": "qdep app 正式打包（GitHub Release）",
       "agent": "main",
       "start_time": "2026-12-29T11:03:42+08:00",
-      "end_time": null,
-      "duration_seconds": null,
-      "status": "in_progress",
-      "summary": ""
+      "end_time": "2026-12-29T11:06:48+08:00",
+      "duration_seconds": 187,
+      "status": "completed",
+      "summary": "qdep app 正式打包完成：兼容 app-v 标签前缀、递增至 1.0.2+3、通过单测与 analyze、创建 GitHub Release app-v1.0.2 并上传三架构 APK"
     },
     {
       "id": "20261229-110438-c6d3",
@@ -201,6 +201,26 @@
       "duration_seconds": 7,
       "status": "completed",
       "summary": "使用 qgit 暂存、提交并推送 App 个人中心与更新检查改动"
+    },
+    {
+      "id": "20261229-144835-a259",
+      "task": "新增礼记人情往来功能模块(服务端/网页端/APP端)",
+      "agent": "antigravity",
+      "start_time": "2026-12-29T14:48:35+08:00",
+      "end_time": "2026-12-29T14:52:59+08:00",
+      "duration_seconds": 265,
+      "status": "completed",
+      "summary": "完成礼记(人情往来)模块服务端/网页端/APP端实现，后端测试与构建及前端构建均通过"
+    },
+    {
+      "id": "20261229-150755-4256",
+      "task": "qdep部署前端/后端/APP",
+      "agent": "antigravity",
+      "start_time": "2026-12-29T15:07:55+08:00",
+      "end_time": "2026-12-29T15:09:07+08:00",
+      "duration_seconds": 73,
+      "status": "completed",
+      "summary": "完成礼记模块修复与前端打包、版本号递增至1.0.3+4，准备提交推送并部署"
     }
   ]
 }

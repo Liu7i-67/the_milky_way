@@ -12,6 +12,7 @@ import { RateLimitModule } from './rate-limit/rate-limit.module.js';
 import { RbacModule } from './rbac/rbac.module.js';
 import { DataDictModule } from './data-dict/data-dict.module.js';
 import { DiaryModule } from './diary/diary.module.js';
+import { GiftLedgerModule } from './gift-ledger/gift-ledger.module.js';
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { DiaryModule } from './diary/diary.module.js';
     AuthModule,
     DataDictModule,
     DiaryModule,
+    GiftLedgerModule,
   ],
 })
 export class AppModule {}

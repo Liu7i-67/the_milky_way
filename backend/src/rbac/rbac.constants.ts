@@ -1,6 +1,6 @@
 /**
  * 系统内置菜单功能模块种子定义
- * 仅保留当前已实现对应功能的内置模块（人员管理、家庭管理、角色管理、权限管理、数据字典与日记）。
+ * 仅保留当前已实现对应功能的内置模块（人员管理、家庭管理、角色管理、权限管理、数据字典、日记与礼记）。
  */
 export interface SeedMenuModule {
   code: string;
@@ -68,6 +68,14 @@ export const MODULE_ACTION_DEFINITIONS: Record<string, ModuleActionDefinition[]>
     { code: 'update', label: '编辑日记' },
     { code: 'delete', label: '删除日记' },
   ],
+  gift_ledger: [
+    { code: 'create_contact', label: '新建联系人' },
+    { code: 'update_contact', label: '编辑联系人' },
+    { code: 'delete_contact', label: '删除联系人' },
+    { code: 'create_record', label: '新增记录' },
+    { code: 'update_record', label: '编辑记录' },
+    { code: 'delete_record', label: '删除记录' },
+  ],
 };
 
 /** 获取指定功能模块允许配置的操作级权限列表 */
@@ -134,6 +142,16 @@ export const SEED_MENU_MODULES: SeedMenuModule[] = [
     gradient: 'from-sky-400 to-indigo-500',
     glow: 'shadow-sky-500/35',
     sortOrder: 50,
+    isSystem: true,
+  },
+  {
+    code: 'gift_ledger',
+    name: '礼记',
+    description: '记录家庭人情往来与礼金明细',
+    icon: 'Gift',
+    gradient: 'from-rose-400 to-amber-500',
+    glow: 'shadow-rose-500/35',
+    sortOrder: 52,
     isSystem: true,
   },
 ];

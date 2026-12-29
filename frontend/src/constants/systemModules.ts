@@ -19,6 +19,7 @@ import {
   Cpu,
   Settings,
   BookOpen,
+  Gift,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { MenuModuleDTO, SystemModule } from '@/types';
@@ -45,6 +46,7 @@ export const MODULE_ICON_MAP: Record<string, ComponentType<{ className?: string 
   Cpu,
   Settings,
   BookOpen,
+  Gift,
 };
 
 /** 模块自定义图片图标映射表（优先替代 Lucide 线性图标渲染） */
@@ -93,6 +95,7 @@ export const IMPLEMENTED_MODULE_IDS = new Set<string>([
   'permissions',
   'data_dict',
   'diary',
+  'gift_ledger',
 ]);
 
 /** 判断指定模块是否已在前端实现对应功能 */
@@ -148,5 +151,13 @@ export const SYSTEM_MODULES: SystemModule[] = [
     icon: Calendar,
     gradient: 'from-sky-400 to-indigo-500',
     glow: 'shadow-sky-500/35',
+  },
+  {
+    id: 'gift_ledger',
+    name: '礼记',
+    description: '记录家庭人情往来与礼金明细',
+    icon: Gift,
+    gradient: 'from-rose-400 to-amber-500',
+    glow: 'shadow-rose-500/35',
   },
 ];

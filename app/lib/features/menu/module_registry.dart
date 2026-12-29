@@ -13,6 +13,7 @@ class ModuleRegistry {
     'permissions',
     'data_dict',
     'diary',
+    'gift_ledger',
   };
 
   /// 模块自定义 PNG 图标资源映射
@@ -99,6 +100,18 @@ class ModuleRegistry {
       isSystem: true,
       availableActions: [],
     ),
+    MenuModuleDTO(
+      id: 'gift_ledger',
+      code: 'gift_ledger',
+      name: '礼记',
+      description: '记录家庭人情往来与礼金明细',
+      icon: 'Gift',
+      gradient: 'from-rose-400 to-amber-500',
+      sortOrder: 52,
+      isEnabled: true,
+      isSystem: true,
+      availableActions: [],
+    ),
   ];
 
   /// 根据模块编码返回对应本地 PNG 资源路径
@@ -119,6 +132,8 @@ class ModuleRegistry {
         return Icons.menu_book_rounded;
       case 'Calendar':
         return Icons.calendar_month_rounded;
+      case 'Gift':
+        return Icons.card_giftcard_rounded;
       default:
         return Icons.dashboard_rounded;
     }
@@ -139,6 +154,8 @@ class ModuleRegistry {
         return const [Color(0xFF06B6D4), Color(0xFF2563EB)];
       case 'diary':
         return const [Color(0xFF38BDF8), Color(0xFF6366F1)];
+      case 'gift_ledger':
+        return const [Color(0xFFFB7185), Color(0xFFF59E0B)];
       default:
         return const [Color(0xFF38BDF8), Color(0xFF2563EB)];
     }

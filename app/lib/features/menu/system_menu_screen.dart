@@ -9,6 +9,7 @@ import '../../stores/auth_store.dart';
 import '../data_dict/data_dict_screen.dart';
 import '../diary/diary_screen.dart';
 import '../families/families_screen.dart';
+import '../gift_ledger/gift_ledger_screen.dart';
 import '../profile/profile_screen.dart';
 import '../rbac/permissions_screen.dart';
 import '../rbac/roles_screen.dart';
@@ -67,6 +68,9 @@ class _SystemMenuScreenState extends State<SystemMenuScreen> {
         break;
       case 'diary':
         target = const DiaryScreen();
+        break;
+      case 'gift_ledger':
+        target = const GiftLedgerScreen();
         break;
       default:
         showAppToast(context, '模块「${mod.name}」暂未在 APP 端实现');

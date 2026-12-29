@@ -29,6 +29,7 @@ import { UsersManagementPanel } from '@/components/users/UsersManagementPanel';
 import { FamilyManagementPanel } from '@/components/families/FamilyManagementPanel';
 import { DataDictPanel } from '@/components/dataDict/DataDictPanel';
 import { DiaryPanel } from '@/components/diary/DiaryPanel';
+import { GiftLedgerPanel } from '@/components/giftLedger/GiftLedgerPanel';
 
 /** 家庭角色简称映射（用于顶部家庭切换菜单） */
 const FAMILY_ROLE_LABELS: Record<FamilyRole, string> = {
@@ -58,7 +59,7 @@ export interface SystemMenuPanelProps {
  * - 全宽平铺自适应换行布局（取消两端过多留白）
  * - 顶部内置菜单搜索框
  * - 根据后端权限上下文过滤可见菜单
- * - 内置「人员管理」「家庭管理」「角色管理」「权限管理」「数据字典」「日记」模块工作区
+ * - 内置「人员管理」「家庭管理」「角色管理」「权限管理」「数据字典」「日记」「礼记」模块工作区
  * - 激活菜单后底部展示磨砂拓展坞，呈现后端持久化记录的最近 3 个访问模块
  */
 export const SystemMenuPanel = ({
@@ -368,7 +369,7 @@ export const SystemMenuPanel = ({
       {/* 主体区域：为底部拓展坞预留空间（日记页在桌面端改为内部滚动，避免产生页面级滚动条） */}
       <div
         className={`flex-1 min-h-0 px-4 sm:px-6 pt-4 sm:pt-5 ${
-          activeModuleId === 'diary'
+          activeModuleId === 'diary' || activeModuleId === 'gift_ledger'
             ? 'overflow-y-auto lg:overflow-hidden lg:flex lg:flex-col'
             : 'overflow-y-auto'
         } ${showDock ? 'pb-28' : 'pb-6'}`}
@@ -384,6 +385,8 @@ export const SystemMenuPanel = ({
             <DataDictPanel timeMode={timeMode} />
           ) : activeModuleId === 'diary' ? (
             <DiaryPanel timeMode={timeMode} />
+          ) : activeModuleId === 'gift_ledger' ? (
+            <GiftLedgerPanel timeMode={timeMode} />
           ) : (
             <PermissionManagementPanel timeMode={timeMode} />
           )
