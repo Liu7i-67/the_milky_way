@@ -22,21 +22,50 @@
 
 ## 标准流程
 
-### 1. 读取版本号并定位 Flutter SDK
+### 1. 递增版本号（默认）并定位 Flutter SDK
 
-- 从 `app/pubspec.yaml` 解析 `version: <versionName>+<buildNumber>`：
+- **默认自动递增小版本号**：每次打包时，若用户**未明确指定版本号**或**未说明不递增版本号**，自动将 `app/pubspec.yaml` 中的 `version: <major>.<minor>.<patch>+<buildNumber>` 的小版本号（`patch`）和构建号（`buildNumber`）各 **`+1`**（例如 `1.0.0+1` → `1.0.1+2`）并写回文件后再打包：
   ```powershell
-  $versionLine = (Select-String -Path "app/pubspec.yaml" -Pattern "^version:\s*(.+)$").Matches[0].Groups[1].Value.Trim()
-  $parts = $versionLine -split '\+'
-  $versionName = $parts[0]
-  $buildNumber = if ($parts.Length -gt 1) { $parts[1] } else { '1' }
+  $pubspecPath = "app/pubspec.yaml"
+  $raw = Get-Content -Path $pubspecPath -Raw
+  if ($raw -notmatch '(?m)^version:\s*(\d+)\.(\d+)\.(\d+)(?:\+(\d+))?\s*$') {
+    throw "无法解析 app/pubspec.yaml 中的 version 字段"
+  }
+  $major = [int]$Matches[1]
+  $minor = [int]$Matches[2]
+  $patch = [int]$Matches[3]
+  $build = if ($Matches[4]) { [int]$Matches[4] } else { 0 }
+
+  # 若用户未特殊说明，则小版本号与构建号各 +1
+  $nextPatch = $patch + 1
+  $nextBuild = $build + 1
+  $versionName = "$major.$minor.$nextPatch"
+  $buildNumber = "$nextBuild"
+  $versionLine = "$versionName+$buildNumber"
   $versionTag = "v$versionName-b$buildNumber"
-  Write-Host "当前 App 版本: $versionLine (归档标识: $versionTag)"
+
+  $updated = [regex]::Replace(
+    $raw,
+    '(?m)^version:\s*\S+',
+    "version: $versionLine",
+    1
+  )
+  [System.IO.File]::WriteAllText((Resolve-Path $pubspecPath), $updated, (New-Object System.Text.UTF8Encoding($false)))
+  Write-Host "已递增 App 版本: $major.$minor.$patch+$build -> $versionLine (归档标识: $versionTag)"
   ```
-- 若当前 shell 中 `flutter` 不在 `PATH`，优先从 `app/.dart_tool/package_config.json` 或本机常见路径（如 `E:\qbb\soft\flutter\bin\flutter.bat`）定位 `flutter.bat`：
+- 若用户明确指定了目标版本号或明确说明本次不递增版本号，则跳过上述 `+1` 步骤，按用户要求使用对应版本号。
+- 若当前 shell 中 `flutter` 不在 `PATH`，优先从 `app/android/local.properties`（`flutter.sdk`）、`app/.dart_tool/package_config.json` 或本机常见路径（如 `E:\qbb\soft\flutter\bin\flutter.bat`）定位 `flutter.bat`：
   ```powershell
   $flutterCmd = (Get-Command flutter -ErrorAction SilentlyContinue).Source
-  if (-not $flutterCmd) {
+  if (-not $flutterCmd -and (Test-Path "app/android/local.properties")) {
+    $sdkMatch = Select-String -Path "app/android/local.properties" -Pattern "^flutter\.sdk=(.+)$"
+    if ($sdkMatch) {
+      $sdkDir = $sdkMatch.Matches[0].Groups[1].Value.Trim() -replace '\\\\', '\'
+      $candidate = Join-Path $sdkDir 'bin\flutter.bat'
+      if (Test-Path $candidate) { $flutterCmd = $candidate }
+    }
+  }
+  if (-not $flutterCmd -and (Test-Path "app/.dart_tool/package_config.json")) {
     $pkgJson = Get-Content "app/.dart_tool/package_config.json" -Raw | ConvertFrom-Json
     $flutterPkg = $pkgJson.packages | Where-Object { $_.name -eq 'flutter' } | Select-Object -First 1
     if ($flutterPkg) {
@@ -45,10 +74,10 @@
       if (Test-Path $candidate) { $flutterCmd = $candidate }
     }
   }
-  if (-not $flutterCmd) { throw "未找到 Flutter SDK，请先配置 PATH 或检查 app/.dart_tool/package_config.json" }
+  if (-not $flutterCmd) { throw "未找到 Flutter SDK，请先配置 PATH 或检查 app/android/local.properties" }
   Write-Host "使用 Flutter: $flutterCmd"
   ```
-- 若为**正式打包**，提醒或确认 `app/pubspec.yaml` 的版本号是否已按本次发布需求更新（勿未经确认擅自修改版本号）。
+- 若为**正式打包**，请在汇报中注明本次自动递增前后的版本号变化（若用户明确指定版本则按指定值处理）。
 
 ### 2. 分架构打包（Android Release APK）
 
@@ -140,4 +169,4 @@
 - 禁止将 `.apk` 构建产物或 `local/app-releases/` 提交到 Git 仓库。
 - 禁止使用 `universal` 单包替代分架构打包（除非用户明确要求）。
 - 禁止在同名 Release Tag 已存在时擅自删除或覆盖线上已发布 Release；必须先向用户确认。
-- 禁止未经用户确认擅自修改 `app/pubspec.yaml` 版本号或签名配置。
+- 禁止未经用户确认擅自修改签名配置，或在用户明确指定版本号/要求不递增时擅自改动 `app/pubspec.yaml` 版本号。
