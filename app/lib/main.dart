@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'core/config/app_config.dart';
 import 'core/theme/app_theme.dart';
@@ -51,6 +52,17 @@ class _MilkyWayAppState extends State<MilkyWayApp> {
           title: AppConfig.appName,
           debugShowCheckedModeBanner: false,
           theme: buildLakeTheme(themeStore.timeMode),
+          // 全局启用简体中文本地化，确保日期选择器等 Material/Cupertino 弹窗显示中文
+          locale: const Locale('zh', 'CN'),
+          supportedLocales: const [
+            Locale('zh', 'CN'),
+            Locale('en', 'US'),
+          ],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           home: const _AuthGate(),
         ),
       ),

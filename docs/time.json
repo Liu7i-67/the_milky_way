@@ -101,6 +101,166 @@
       "duration_seconds": 10,
       "status": "completed",
       "summary": "提交并部署图库点击行为切换（详情/相册预览）至线上前端"
+    },
+    {
+      "id": "20261230-095947-a99c",
+      "task": "安装google-colab-cli并准备查询Colab用量",
+      "agent": "Antigravity",
+      "start_time": "2026-12-30T09:59:47+08:00",
+      "end_time": "2026-12-30T10:00:31+08:00",
+      "duration_seconds": 44,
+      "status": "completed",
+      "summary": "已通过uv安装google-colab-cli 0.8.1并验证colab命令可用"
+    },
+    {
+      "id": "20261230-100113-58ba",
+      "task": "运行colab usage查询计算单元余额",
+      "agent": "Antigravity",
+      "start_time": "2026-12-30T10:01:13+08:00",
+      "end_time": "2026-12-30T10:02:16+08:00",
+      "duration_seconds": 63,
+      "status": "completed",
+      "summary": "完成OAuth2授权并查询Colab用量，余额为0.00计算单元"
+    },
+    {
+      "id": "20261230-104348-29a3",
+      "task": "在app端实现图库模块功能",
+      "agent": "antigravity",
+      "start_time": "2026-12-30T10:43:48+08:00",
+      "end_time": "2026-12-30T10:46:34+08:00",
+      "duration_seconds": 167,
+      "status": "completed",
+      "summary": "完成 APP 端图库模块实现（瀑布流列表、endDrawer 筛选、上传、详情编辑、OCR 复制与重试、全屏缩放预览、原图下载、批量删除）及菜单接入，flutter analyze 通过"
+    },
+    {
+      "id": "20261230-104720-0d8d",
+      "task": "qdep app 分架构打包",
+      "agent": "antigravity",
+      "start_time": "2026-12-30T10:47:20+08:00",
+      "end_time": "2026-12-30T10:49:41+08:00",
+      "duration_seconds": 142,
+      "status": "completed",
+      "summary": "qdep app 默认本地分架构打包完成：1.0.5+6 -> 1.0.6+7，产出 arm64-v8a / armeabi-v7a / x86_64 三个 Release APK 并归档至 local/app-releases/v1.0.6-b7/"
+    },
+    {
+      "id": "20261230-105135-76eb",
+      "task": "确认app端图片上传前编辑功能差异",
+      "agent": "antigravity",
+      "start_time": "2026-12-30T10:51:35+08:00",
+      "end_time": "2026-12-30T10:51:39+08:00",
+      "duration_seconds": 5,
+      "status": "completed",
+      "summary": "对比 Web 端 ImageEditorModal 与 App 端 gallery_upload_sheet，确认 App 端尚未实现上传前图片编辑功能"
+    },
+    {
+      "id": "20261230-105404-c456",
+      "task": "在app端实现图片上传前编辑功能",
+      "agent": "antigravity",
+      "start_time": "2026-12-30T10:54:04+08:00",
+      "end_time": "2026-12-30T10:55:22+08:00",
+      "duration_seconds": 79,
+      "status": "completed",
+      "summary": "实现 App 端图库上传前单图编辑（90° 旋转、水平/垂直翻转、自由与固定比例可拖拽裁切、后台 Isolate 导出）并接入上传抽屉，flutter analyze 通过"
+    },
+    {
+      "id": "20261230-105605-e185",
+      "task": "qdep app 分架构打包（含图片编辑）",
+      "agent": "antigravity",
+      "start_time": "2026-12-30T10:56:05+08:00",
+      "end_time": "2026-12-30T10:57:48+08:00",
+      "duration_seconds": 104,
+      "status": "completed",
+      "summary": "qdep app 默认本地分架构打包完成（含图片上传前编辑）：1.0.6+7 -> 1.0.7+8，产出 arm64-v8a / armeabi-v7a / x86_64 三个 Release APK 并归档至 local/app-releases/v1.0.7-b8/"
+    },
+    {
+      "id": "20261230-110129-a888",
+      "task": "批量修改礼记婚礼收到记录日期",
+      "agent": "Antigravity",
+      "start_time": "2026-12-30T11:01:29+08:00",
+      "end_time": "2026-12-30T11:02:58+08:00",
+      "duration_seconds": 90,
+      "status": "completed",
+      "summary": "已完成礼记数据结构排查，本地 PostgreSQL 未启动，待用户确认目标数据库连接方式"
+    },
+    {
+      "id": "20261230-110435-edcf",
+      "task": "生成批量修改礼记婚礼收到记录日期SQL",
+      "agent": "Antigravity",
+      "start_time": "2026-12-30T11:04:35+08:00",
+      "end_time": "2026-12-30T11:04:43+08:00",
+      "duration_seconds": 9,
+      "status": "completed",
+      "summary": "已核对实体表结构（无 deleted_at），生成带预览与事务保护的 PostgreSQL 批量更新 SQL"
+    },
+    {
+      "id": "20261230-110956-5ed0",
+      "task": "排查礼记SQL修改后接口仍返回2026-12-29",
+      "agent": "Antigravity",
+      "start_time": "2026-12-30T11:09:56+08:00",
+      "end_time": "2026-12-30T11:10:05+08:00",
+      "duration_seconds": 10,
+      "status": "completed",
+      "summary": "确认礼记与数据字典服务无缓存且直接读取 value.date，提供针对指定 familyId/contactId 的排查 SQL 与事务提交说明"
+    },
+    {
+      "id": "20261230-111128-6605",
+      "task": "排查DB已为2026-10-04但API仍返回2026-12-29",
+      "agent": "Antigravity",
+      "start_time": "2026-12-30T11:11:28+08:00",
+      "end_time": "2026-12-30T11:11:34+08:00",
+      "duration_seconds": 6,
+      "status": "completed",
+      "summary": "确认控制器无任何缓存，指导用户执行 COMMIT 并在新会话复查以区分未提交事务与连错库"
+    },
+    {
+      "id": "20261230-111216-773a",
+      "task": "按qdep方式登录生产服务器验证礼记日期不一致原因",
+      "agent": "Antigravity",
+      "start_time": "2026-12-30T11:12:16+08:00",
+      "end_time": "2026-12-30T11:12:48+08:00",
+      "duration_seconds": 32,
+      "status": "completed",
+      "summary": "通过 qdep 只读连接生产 PostgreSQL 确认根因：Navicat 会话（pid=1081128）处于 idle in transaction 未提交状态，22 条记录实际仍为 2026-12-29"
+    },
+    {
+      "id": "20261230-111325-8fd2",
+      "task": "释放Navicat未提交事务并批量更新提交礼记日期",
+      "agent": "Antigravity",
+      "start_time": "2026-12-30T11:13:25+08:00",
+      "end_time": "2026-12-30T11:13:34+08:00",
+      "duration_seconds": 9,
+      "status": "completed",
+      "summary": "已终止挂起的 Navicat 事务（pid=1081128），批量更新并 COMMIT 22 条礼记婚礼收到记录为 2026-10-04（合计 24 条全部生效）"
+    },
+    {
+      "id": "20261230-111958-4d86",
+      "task": "修复APP端礼记模块日期选择器未显示中文",
+      "agent": "Antigravity",
+      "start_time": "2026-12-30T11:19:58+08:00",
+      "end_time": "2026-12-30T11:20:50+08:00",
+      "duration_seconds": 53,
+      "status": "completed",
+      "summary": "在 app/pubspec.yaml 添加 flutter_localizations 并在 app/lib/main.dart 配置 zh_CN 本地化代理，修复礼记日期选择器弹窗未显示中文问题，已通过 flutter pub get 与 flutter analyze"
+    },
+    {
+      "id": "20261230-112128-a227",
+      "task": "使用 qdep 打包 APP 端安装包",
+      "agent": "Antigravity",
+      "start_time": "2026-12-30T11:21:28+08:00",
+      "end_time": "2026-12-30T11:23:34+08:00",
+      "duration_seconds": 127,
+      "status": "completed",
+      "summary": "使用 qdep app 默认本地打包模式，版本 1.0.7+8 递增至 1.0.8+9，分架构打包并归档至 local/app-releases/v1.0.8-b9/"
+    },
+    {
+      "id": "20261230-112505-e249",
+      "task": "qgit 提交并推送",
+      "agent": "antigravity",
+      "start_time": "2026-12-30T11:25:05+08:00",
+      "end_time": "2026-12-30T11:25:11+08:00",
+      "duration_seconds": 6,
+      "status": "completed",
+      "summary": "使用 qgit 暂存、提交并推送 App 相册模块改动"
     }
   ]
 }

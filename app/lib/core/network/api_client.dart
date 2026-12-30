@@ -293,4 +293,89 @@ class ApiClient {
     final res = await request(path, method: 'GET', query: query, auth: auth);
     return res as List<dynamic>;
   }
+
+  /// 发起 multipart/form-data 上传请求，复用统一鉴权头与 401 单飞刷新重放机制
+  Future<dynamic> uploadMultipart(
+    String path, {
+    required Map<String, String> fields,
+    required Future<List<http.MultipartFile>> Function() buildFiles,
+    bool auth = true,
+    bool retried = false,
+  }) async {
+    final uri = Uri.parse('$baseUrl$path');
+    final request = http.MultipartRequest('POST', uri);
+    request.headers['Accept'] = 'application/json';
+    if (auth) {
+      final tokens = await readTokens();
+      if (tokens != null && tokens.accessToken.isNotEmpty) {
+        request.headers['Authorization'] = 'Bearer ${tokens.accessToken}';
+      }
+    }
+    request.fields.addAll(fields);
+    request.files.addAll(await buildFiles());
+
+    http.Response response;
+    try {
+      final streamed = await _http.send(request).timeout(const Duration(seconds: 60));
+      response = await http.Response.fromStream(streamed);
+    } on ApiError {
+      rethrow;
+    } catch (_) {
+      throw ApiError(
+        statusCode: 0,
+        errorCode: 'NETWORK_ERROR',
+        message: '上传失败，请检查网络连接',
+        path: path,
+      );
+    }
+
+    final headerRequestId = response.headers['x-request-id'];
+
+    if (response.statusCode == 401 && auth && !retried) {
+      final refreshed = await _refreshTokensSingleFlight();
+      if (refreshed != null) {
+        return uploadMultipart(
+          path,
+          fields: fields,
+          buildFiles: buildFiles,
+          auth: auth,
+          retried: true,
+        );
+      }
+    }
+
+    final contentType = response.headers['content-type'] ?? '';
+    final isJson = contentType.contains('application/json');
+    final responseBody = utf8.decode(response.bodyBytes);
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      if (isJson && responseBody.isNotEmpty) {
+        try {
+          final jsonMap = jsonDecode(responseBody);
+          if (jsonMap is Map<String, dynamic>) {
+            throw ApiError.fromJson(
+              jsonMap,
+              fallbackStatus: response.statusCode,
+              fallbackRequestId: headerRequestId,
+              fallbackPath: path,
+            );
+          }
+        } catch (err) {
+          if (err is ApiError) rethrow;
+        }
+      }
+      throw ApiError(
+        statusCode: response.statusCode,
+        errorCode: 'HTTP_${response.statusCode}',
+        message: responseBody.isNotEmpty
+            ? responseBody
+            : (response.reasonPhrase ?? '上传失败'),
+        requestId: headerRequestId,
+        path: path,
+      );
+    }
+
+    if (responseBody.isEmpty) return null;
+    return isJson ? jsonDecode(responseBody) : responseBody;
+  }
 }

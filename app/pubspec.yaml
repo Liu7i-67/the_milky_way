@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.5+6
+version: 1.0.8+9
 
 environment:
   sdk: ^3.13.5
@@ -30,6 +30,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -38,12 +40,14 @@ dependencies:
   provider: ^6.1.6
   shared_preferences: ^2.5.6
   intl: ^0.20.3
-  # 婵☆偀鍋撻柡灞诲劜濞插潡寮０浣虹憿 APK 濞戞挸顑堝ù鍥┾偓鐟邦槼椤ュ﹪鎯勭粙鍨綘濞撴碍绻嗙粋?
+  # 濠电姷顣藉Σ鍛村磻閳ь剟鏌涚€ｎ偅宕岄柡宀嬬磿娴狅妇鎷犻幓鎺戭潥婵犵數鍋炶ぐ鍐焽閳ユ剚鍤曟い鎺嶇筏缁憋絽霉閿濆牊顏犻柟?APK 婵犵數鍋為崹鍫曞箰閹间緡鏁勯柛顐ｇ贩瑜版帒鐐婇柍瑙勫劤娴滈箖鏌ｉ悢鐓庝喊婵℃彃鍚嬮妵鍕Ψ閵夘垵鍚梺璇″灠鐎氼喚鍒掑▎鎾冲瀭妞ゆ棁鍋愮粙鎴濃攽閻愬瓨灏扮痪鏉跨Ф閹广垽宕卞▎鎴犵効?
   dio: ^5.9.0
   package_info_plus: ^9.0.0
   path_provider: ^2.1.5
   open_filex: ^4.5.0
   url_launcher: ^6.3.0
+  image_picker: ^1.2.4
+  image: ^4.15.1
 
 dev_dependencies:
   flutter_test:
@@ -61,14 +65,14 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-  # 闁告凹鍨抽弫?Material Design 闁搞儳鍋撻悥锝団偓娑欍仦缂?
+  # 闂傚倷绀侀幉锟犲礄瑜版帒鍨傞柟鎯版閺?Material Design 闂傚倷鐒﹂幃鍫曞磿閹惰棄纾婚柟鍓х帛閸嬪鏌ㄥ┑鍡樼闁稿鎸搁埥澶娾枎瀹ュ嫭鍕冪紓?
   uses-material-design: true
 
-  # 濠㈣泛绉堕弫銈囩不閿涘嫭鍊炵紒鏃戝灠閹佳囨偋鐏炶姤绂堥柡宥呮矗缁楀矂宕濋悢璇插幋婵☆垪鈧櫕鍋ラ柛銉у亾閻栵絿鎸ч崟顒傜埍
+  # 婵犵數濮伴崹鐓庘枖濞戞氨鐭撻柛顐ｆ礀閺嬩線鏌曢崼婵囧窛濞戞挸绉归弻銊モ槈濡警浠鹃梺绋匡功閸嬬喓妲愰幒妤€绫嶉柟瀛樼箘娴犫晠姊洪柅娑樺皟闁搞儯鍔屾禍閬嶆煟韫囨洖浠╁┑顔哄€楃划瀣醇閵夛妇鍘搁悗骞垮劚閹冲繘鎯屽Δ鍐＜婵°倐鍋撻柣顓炲€搁悾宄扳攽鐎ｎ偄浜滈柣鐘叉处瑜板啴鐛€ｎ亖鏀介柍钘夋閻忔瑩鏌嶈閸撴繂鈻嶉弴銏犵；闁靛鏅滈悡鏇㈡煏婢诡垰鍟╂竟鏇㈡⒑缂佹澹勭紒鎻掓健楠炴劘顦圭€规洜鍠栭、妤呭磼濠婂啰鍘?
   assets:
     - assets/icons/
 
-  # 濠㈣泛绉撮崺銏㈢磾閹达负鈧绮?WebGL 闁活亞鍠庨悿鍕偋閳哄啯鍊炴繝鈧弽顓熸〃闁活偀鍋撻柤瑙勫絻濞?
+  # 婵犵數濮伴崹鐓庘枖濞戞氨鐭撻柟缁㈠枛閺勩儵鏌曡箛瀣伄缁鹃箖绠栭弻鐔告綇閹规劗顦伴梺閫炲苯澧い锕佷含閸?WebGL 闂傚倷鐒﹀鎸庣閻愬搫绐楅幖娣妽閸嬵亪鏌涢弴銊ョ仭闁稿顑夐弻宥夊传閸曨偅娈查梺绋匡功閸嬬偟鎹㈠┑瀣劦妞ゆ帒瀚崘鈧銈嗘尵閸犳劙濡撮崘顔解拺婵炶尪顕ф禍鎰版煕鐎ｎ偅宕岄柡灞诲€楅幉鎾礋椤愩倗銈锋繝?
   shaders:
     - shaders/water.frag
 

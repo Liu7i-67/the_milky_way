@@ -14,6 +14,7 @@ class ModuleRegistry {
     'data_dict',
     'diary',
     'gift_ledger',
+    'gallery',
   };
 
   /// 模块自定义 PNG 图标资源映射
@@ -110,6 +111,18 @@ class ModuleRegistry {
       icon: 'Gift',
       gradient: 'from-rose-400 to-amber-500',
       sortOrder: 52,
+      isEnabled: true,
+      isSystem: true,
+      availableActions: [],
+    ),
+    MenuModuleDTO(
+      id: 'gallery',
+      code: 'gallery',
+      name: '图库',
+      description: '瀑布流图片管理、分类、OCR 与云存储',
+      icon: 'Images',
+      gradient: 'from-teal-400 to-amber-500',
+      sortOrder: 54,
       isEnabled: true,
       isSystem: true,
       availableActions: [],
