@@ -46,12 +46,14 @@ function createMockDataDictService() {
     getItemById: vi.fn(),
     createItem: vi.fn(),
     updateItem: vi.fn(),
+    touchItem: vi.fn(),
     deleteItem: vi.fn(),
   } as unknown as DataDictService & {
     listItems: ReturnType<typeof vi.fn>;
     getItemById: ReturnType<typeof vi.fn>;
     createItem: ReturnType<typeof vi.fn>;
     updateItem: ReturnType<typeof vi.fn>;
+    touchItem: ReturnType<typeof vi.fn>;
     deleteItem: ReturnType<typeof vi.fn>;
   };
 }
@@ -172,7 +174,26 @@ describe('PasswordBookService', () => {
       service.update(USER_A, 'item-1', { name: '越权修改' }),
     ).rejects.toBeInstanceOf(NotFoundException);
     await expect(service.delete(USER_A, 'item-1')).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.promoteToTop(USER_A, 'item-1')).rejects.toBeInstanceOf(NotFoundException);
     expect(dict.updateItem).not.toHaveBeenCalled();
+    expect(dict.touchItem).not.toHaveBeenCalled();
     expect(dict.deleteItem).not.toHaveBeenCalled();
+  });
+
+  it('复制后置顶仅刷新更新时间并返回最新条目', async () => {
+    const dict = createMockDataDictService();
+    const existing = makeDictItem({ id: 'item-1' });
+    const touched = makeDictItem({
+      id: 'item-1',
+      updatedAt: '2026-12-30T09:30:00.000Z',
+    });
+    dict.getItemById.mockResolvedValue(existing);
+    dict.touchItem.mockResolvedValue(touched);
+    const service = new PasswordBookService(dict);
+
+    const res = await service.promoteToTop(USER_A, 'item-1');
+    expect(dict.touchItem).toHaveBeenCalledWith(USER_A, 'item-1');
+    expect(res.id).toBe('item-1');
+    expect(res.updatedAt).toBe('2026-12-30T09:30:00.000Z');
   });
 });

@@ -342,6 +342,16 @@ export class DataDictService {
     return this.getItemById(id);
   }
 
+  /** 仅刷新字典项的最后更新时间与操作人（用于最近使用置顶排序，不改动业务内容） */
+  async touchItem(actorId: string | null, id: string): Promise<DataDictItemResponse> {
+    const result = await this.itemRepo.update(
+      { id },
+      { updatedBy: actorId, updatedAt: new Date() },
+    );
+    if (!result.affected) throw new NotFoundException('字典项不存在');
+    return this.getItemById(id);
+  }
+
   /** 删除字典项（事务内先锁分类行，删除后若分类已空则原子回收分类） */
   async deleteItem(id: string): Promise<void> {
     await this.dataSource.transaction(async (manager) => {

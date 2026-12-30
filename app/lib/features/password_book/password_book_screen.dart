@@ -112,10 +112,20 @@ class _PasswordBookScreenState extends State<PasswordBookScreen> {
     }
   }
 
-  Future<void> _copy(String label, String text) async {
+  Future<void> _copy(String entryId, String label, String text) async {
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
     showAppToast(context, '已复制$label');
+    // 静默更新后端排序将其置顶，不立即触发列表刷新
+    _promoteSilently(entryId);
+  }
+
+  Future<void> _promoteSilently(String entryId) async {
+    try {
+      await PasswordBookApi.promote(entryId);
+    } catch (_) {
+      // 排序更新失败不影响复制成功体验
+    }
   }
 
   Future<void> _openCreateOrEdit([PasswordBookEntryDTO? entry]) async {
@@ -274,11 +284,11 @@ class _PasswordBookScreenState extends State<PasswordBookScreen> {
                         entry: entry,
                         isRevealed: isRevealed,
                         palette: palette,
-                        onCopyName: () => _copy('名称', entry.name),
-                        onCopyAccount: () => _copy('账号', entry.account),
-                        onCopyPassword: () => _copy('密码', entry.password),
+                        onCopyName: () => _copy(entry.id, '名称', entry.name),
+                        onCopyAccount: () => _copy(entry.id, '账号', entry.account),
+                        onCopyPassword: () => _copy(entry.id, '密码', entry.password),
                         onCopyAll: () =>
-                            _copy('全部内容', _formatEntryForCopyAll(entry)),
+                            _copy(entry.id, '全部内容', _formatEntryForCopyAll(entry)),
                         onToggleReveal: () => _toggleReveal(entry.id),
                         onEdit: () => _openCreateOrEdit(entry),
                         onDelete: () => _confirmDelete(entry),

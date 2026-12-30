@@ -111,6 +111,17 @@ export function updatePasswordBookEntry(
   );
 }
 
+/** 复制密码本内容后将该记录排到列表第一位（不改变业务内容，不立即触发前端刷新） */
+export function promotePasswordBookEntry(id: string): Promise<PasswordBookEntryDTO> {
+  return apiRequest<PasswordBookEntryDTO>(
+    `/api/v1/password-book/${encodeURIComponent(id)}/promote`,
+    {
+      method: 'POST',
+      auth: true,
+    },
+  );
+}
+
 /** 删除指定密码本记录 */
 export function deletePasswordBookEntry(id: string): Promise<void> {
   return apiRequest<void>(`/api/v1/password-book/${encodeURIComponent(id)}`, {

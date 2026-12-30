@@ -72,6 +72,15 @@ export class PasswordBookController {
     return this.passwordBookService.update(user.id, id, body);
   }
 
+  /** 复制密码内容后将该记录排到列表第一位（仅刷新更新时间，不改变业务内容） */
+  @Post(':id/promote')
+  @Can.Anyone()
+  @HttpCode(200)
+  promote(@Param('id', { schema: uuidSchema }) id: string) {
+    const user = this.authContext.requireUser();
+    return this.passwordBookService.promoteToTop(user.id, id);
+  }
+
   /** 删除密码本记录 */
   @Delete(':id')
   @Can.Anyone()

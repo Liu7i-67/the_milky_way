@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   App as AntdApp,
   Button,
   Empty,
   Input,
-  Pagination,
   Popconfirm,
   Spin,
   Tag,
@@ -28,6 +27,7 @@ import {
   createPasswordBookEntry,
   deletePasswordBookEntry,
   fetchPasswordBookList,
+  promotePasswordBookEntry,
   updatePasswordBookEntry,
   type PasswordBookEntryDTO,
 } from '@/api/passwordBook';
@@ -45,6 +45,9 @@ export interface PasswordBookPanelProps {
 
 /** 密码隐藏态统一省略号占位 */
 const MASKED_PASSWORD = '••••••••';
+
+/** 每次滚动加载的条数 */
+const PAGE_SIZE = 12;
 
 /** 安全复制文本至剪贴板 */
 async function copyTextToClipboard(text: string): Promise<boolean> {
@@ -104,8 +107,9 @@ export const PasswordBookPanel = ({ timeMode }: PasswordBookPanelProps) => {
   const [items, setItems] = useState<PasswordBookEntryDTO[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(12);
+  const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [keyword, setKeyword] = useState('');
   const [revealedIds, setRevealedIds] = useState<Set<string>>(() => new Set());
   const [modalOpen, setModalOpen] = useState(false);
@@ -113,37 +117,84 @@ export const PasswordBookPanel = ({ timeMode }: PasswordBookPanelProps) => {
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const requestSeqRef = useRef(0);
+  const hasMore = page < totalPages && items.length < total;
+
   const loadList = useCallback(
-    async (searchKeyword?: string, targetPage = 1, targetPageSize = 12) => {
-      setLoading(true);
+    async (searchKeyword: string, targetPage = 1, append = false) => {
+      const seq = append ? requestSeqRef.current : ++requestSeqRef.current;
+      if (append) {
+        setLoadingMore(true);
+      } else {
+        setLoading(true);
+      }
       try {
-        const res = await fetchPasswordBookList(
-          searchKeyword,
-          targetPage,
-          targetPageSize,
-        );
-        setItems(res.items);
+        const res = await fetchPasswordBookList(searchKeyword, targetPage, PAGE_SIZE);
+        if (seq !== requestSeqRef.current) return;
+        setPage(res.page);
         setTotal(res.total);
+        setTotalPages(res.totalPages);
+        setItems((prev) => {
+          if (!append) return res.items;
+          const seen = new Set(prev.map((item) => item.id));
+          const merged = [...prev];
+          for (const item of res.items) {
+            if (!seen.has(item.id)) {
+              seen.add(item.id);
+              merged.push(item);
+            }
+          }
+          return merged;
+        });
       } catch (err) {
+        if (seq !== requestSeqRef.current) return;
         message.error(formatApiErrorMessage(err));
       } finally {
-        setLoading(false);
+        if (seq === requestSeqRef.current) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
       }
     },
     [message],
   );
 
+  // 搜索关键字变化时防抖重新加载第一页
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      void loadList(keyword, page, pageSize);
+      void loadList(keyword, 1, false);
     }, 220);
     return () => window.clearTimeout(timer);
-  }, [keyword, page, pageSize, loadList]);
+  }, [keyword, loadList]);
 
-  const handleCopy = async (label: string, text: string) => {
+  // 滚动到底部自动加载下一页（使用 IntersectionObserver 兼容外层滚动容器）
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel || !hasMore || loading || loadingMore) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          void loadList(keyword, page + 1, true);
+        }
+      },
+      { root: null, rootMargin: '0px 0px 200px 0px' },
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMore, loading, loadingMore, keyword, page, loadList]);
+
+  const handleCopy = async (entryId: string, label: string, text: string) => {
     const ok = await copyTextToClipboard(text);
     if (ok) {
       message.success(`已复制${label}`);
+      // 静默更新后端排序将其置顶，不立即触发列表刷新
+      void promotePasswordBookEntry(entryId).catch(() => {
+        // 排序更新失败不影响复制成功体验
+      });
     } else {
       message.error(`复制${label}失败，请手动复制`);
     }
@@ -175,13 +226,16 @@ export const PasswordBookPanel = ({ timeMode }: PasswordBookPanelProps) => {
     setSubmitting(true);
     try {
       if (editingEntry) {
-        await updatePasswordBookEntry(editingEntry.id, {
+        const updated = await updatePasswordBookEntry(editingEntry.id, {
           name: values.name.trim(),
           account: values.account.trim(),
           password: values.password,
           loginUrl: values.loginUrl?.trim() ?? '',
           remark: values.remark?.trim() ?? '',
         });
+        setItems((prev) =>
+          prev.map((item) => (item.id === updated.id ? updated : item)),
+        );
         message.success('密码记录已更新');
       } else {
         await createPasswordBookEntry({
@@ -192,11 +246,10 @@ export const PasswordBookPanel = ({ timeMode }: PasswordBookPanelProps) => {
           remark: values.remark?.trim() ?? '',
         });
         message.success('已新增密码记录');
+        await loadList(keyword, 1, false);
       }
       setModalOpen(false);
       setEditingEntry(null);
-      await loadList(keyword, editingEntry ? page : 1, pageSize);
-      if (!editingEntry && page !== 1) setPage(1);
     } catch (err) {
       message.error(formatApiErrorMessage(err));
     } finally {
@@ -213,12 +266,13 @@ export const PasswordBookPanel = ({ timeMode }: PasswordBookPanelProps) => {
         next.delete(id);
         return next;
       });
+      const remainingCount = items.filter((item) => item.id !== id).length;
+      const nextTotal = Math.max(0, total - 1);
+      setItems((prev) => prev.filter((item) => item.id !== id));
+      setTotal(nextTotal);
       message.success('已删除密码记录');
-      const nextPage = items.length === 1 && page > 1 ? page - 1 : page;
-      if (nextPage !== page) {
-        setPage(nextPage);
-      } else {
-        await loadList(keyword, page, pageSize);
+      if (remainingCount === 0 && nextTotal > 0) {
+        await loadList(keyword, 1, false);
       }
     } catch (err) {
       message.error(formatApiErrorMessage(err));
@@ -251,10 +305,7 @@ export const PasswordBookPanel = ({ timeMode }: PasswordBookPanelProps) => {
           <Input
             allowClear
             value={keyword}
-            onChange={(e) => {
-              setKeyword(e.target.value);
-              setPage(1);
-            }}
+            onChange={(e) => setKeyword(e.target.value)}
             prefix={<Search className="w-4 h-4 opacity-60" />}
             placeholder="搜索名称、账号、登录地址或备注..."
             className="max-w-md"
@@ -273,7 +324,7 @@ export const PasswordBookPanel = ({ timeMode }: PasswordBookPanelProps) => {
           <Button
             icon={<RefreshCw className="w-4 h-4" />}
             loading={loading}
-            onClick={() => void loadList(keyword, page, pageSize)}
+            onClick={() => void loadList(keyword, 1, false)}
           >
             刷新
           </Button>
@@ -342,7 +393,7 @@ export const PasswordBookPanel = ({ timeMode }: PasswordBookPanelProps) => {
                           aria-label={`复制名称 ${entry.name}`}
                           className="!px-1.5 shrink-0"
                           icon={<Copy className="w-3.5 h-3.5" />}
-                          onClick={() => void handleCopy('名称', entry.name)}
+                          onClick={() => void handleCopy(entry.id, '名称', entry.name)}
                         />
                       </Tooltip>
                     </div>
@@ -398,7 +449,7 @@ export const PasswordBookPanel = ({ timeMode }: PasswordBookPanelProps) => {
                         size="small"
                         aria-label="复制账号"
                         icon={<Copy className="w-3.5 h-3.5" />}
-                        onClick={() => void handleCopy('账号', entry.account)}
+                        onClick={() => void handleCopy(entry.id, '账号', entry.account)}
                       />
                     </Tooltip>
                   </div>
@@ -439,7 +490,7 @@ export const PasswordBookPanel = ({ timeMode }: PasswordBookPanelProps) => {
                           size="small"
                           aria-label="复制密码"
                           icon={<Copy className="w-3.5 h-3.5" />}
-                          onClick={() => void handleCopy('密码', entry.password)}
+                          onClick={() => void handleCopy(entry.id, '密码', entry.password)}
                         />
                       </Tooltip>
                     </div>
@@ -492,7 +543,11 @@ export const PasswordBookPanel = ({ timeMode }: PasswordBookPanelProps) => {
                         className="!text-xs inline-flex items-center gap-1"
                         icon={<ClipboardCopy className="w-3.5 h-3.5" />}
                         onClick={() =>
-                          void handleCopy('全部内容', formatEntryForCopyAll(entry))
+                          void handleCopy(
+                            entry.id,
+                            '全部内容',
+                            formatEntryForCopyAll(entry),
+                          )
                         }
                       >
                         复制全部
@@ -506,31 +561,24 @@ export const PasswordBookPanel = ({ timeMode }: PasswordBookPanelProps) => {
         )}
       </Spin>
 
-      {/* 底部分页条 */}
-      {total > 0 && (
+      {/* 底部无限滚动哨兵与加载状态 */}
+      {items.length > 0 && (
         <div
-          className={`flex justify-end px-4 py-3 rounded-2xl border backdrop-blur-md ${
-            isDay
-              ? 'bg-white/65 border-white/80'
-              : 'bg-slate-900/40 border-white/12'
-          }`}
+          ref={sentinelRef}
+          className={`flex items-center justify-center gap-2 py-3 text-xs ${labelClass}`}
         >
-          <Pagination
-            current={page}
-            pageSize={pageSize}
-            total={total}
-            showSizeChanger
-            pageSizeOptions={[12, 24, 48]}
-            showTotal={(t) => `共 ${t} 条`}
-            onChange={(nextPage, nextSize) => {
-              if (nextSize !== pageSize) {
-                setPageSize(nextSize);
-                setPage(1);
-              } else {
-                setPage(nextPage);
-              }
-            }}
-          />
+          {loadingMore ? (
+            <>
+              <Spin size="small" />
+              <span>正在加载更多...</span>
+            </>
+          ) : hasMore ? (
+            <span>
+              向下滚动自动加载更多（已显示 {items.length}/{total}）
+            </span>
+          ) : (
+            <span>已显示全部 {total} 条</span>
+          )}
         </div>
       )}
 

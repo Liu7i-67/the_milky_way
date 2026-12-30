@@ -204,6 +204,13 @@ export class PasswordBookService {
     return toPasswordBookResponse(updated);
   }
 
+  /** 将当前登录用户的指定密码本记录置顶（刷新更新时间，不改变密码内容） */
+  async promoteToTop(userId: string, id: string): Promise<PasswordBookEntryResponse> {
+    await this.loadOwnedItem(userId, id);
+    const updated = await this.dataDictService.touchItem(userId, id);
+    return toPasswordBookResponse(updated);
+  }
+
   /** 删除当前登录用户的指定密码本记录 */
   async delete(userId: string, id: string): Promise<void> {
     await this.loadOwnedItem(userId, id);

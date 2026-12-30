@@ -73,6 +73,16 @@ class PasswordBookApi {
     return PasswordBookEntryDTO.fromJson((res as Map).cast<String, dynamic>());
   }
 
+  /// 复制密码本内容后将该记录排到列表第一位（仅刷新更新时间，不改变业务内容）
+  static Future<PasswordBookEntryDTO> promote(String id) async {
+    final res = await _client.request(
+      '/api/v1/password-book/${Uri.encodeComponent(id)}/promote',
+      method: 'POST',
+      auth: true,
+    );
+    return PasswordBookEntryDTO.fromJson((res as Map).cast<String, dynamic>());
+  }
+
   /// 删除指定密码本记录
   static Future<void> delete(String id) async {
     await _client.request(
