@@ -261,6 +261,26 @@
       "duration_seconds": 6,
       "status": "completed",
       "summary": "使用 qgit 暂存、提交并推送 App 相册模块改动"
+    },
+    {
+      "id": "20261230-113052-904e",
+      "task": "新增个人密码本模块（字典存储+双端+图标）",
+      "agent": "Antigravity",
+      "start_time": "2026-12-30T11:30:52+08:00",
+      "end_time": "2026-12-30T11:33:42+08:00",
+      "duration_seconds": 170,
+      "status": "completed",
+      "summary": "新增个人密码本模块（复用数据字典表、无需家庭ID、密码默认隐藏且支持一键复制名称与密码），完成后端/Web/Flutter App代码与menu-icon图标制作同步。"
+    },
+    {
+      "id": "20261230-113418-232d",
+      "task": "qdep部署前端、后端与App",
+      "agent": "Antigravity",
+      "start_time": "2026-12-30T11:34:18+08:00",
+      "end_time": null,
+      "duration_seconds": null,
+      "status": "in_progress",
+      "summary": ""
     }
   ]
 }

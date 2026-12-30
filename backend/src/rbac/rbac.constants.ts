@@ -82,6 +82,11 @@ export const MODULE_ACTION_DEFINITIONS: Record<string, ModuleActionDefinition[]>
     { code: 'download', label: '下载图片' },
     { code: 'delete', label: '删除图片' },
   ],
+  password_book: [
+    { code: 'create', label: '新增密码' },
+    { code: 'update', label: '编辑密码' },
+    { code: 'delete', label: '删除密码' },
+  ],
 };
 
 /** 获取指定功能模块允许配置的操作级权限列表 */
@@ -158,6 +163,16 @@ export const SEED_MENU_MODULES: SeedMenuModule[] = [
     gradient: 'from-rose-400 to-amber-500',
     glow: 'shadow-rose-500/35',
     sortOrder: 52,
+    isSystem: true,
+  },
+  {
+    code: 'password_book',
+    name: '密码本',
+    description: '安全记录与快捷复制个人账号密码',
+    icon: 'KeySquare',
+    gradient: 'from-indigo-500 to-amber-500',
+    glow: 'shadow-indigo-500/35',
+    sortOrder: 54,
     isSystem: true,
   },
   {

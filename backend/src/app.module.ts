@@ -14,6 +14,7 @@ import { DataDictModule } from './data-dict/data-dict.module.js';
 import { DiaryModule } from './diary/diary.module.js';
 import { GiftLedgerModule } from './gift-ledger/gift-ledger.module.js';
 import { GalleryModule } from './gallery/gallery.module.js';
+import { PasswordBookModule } from './password-book/password-book.module.js';
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { GalleryModule } from './gallery/gallery.module.js';
     DiaryModule,
     GiftLedgerModule,
     GalleryModule,
+    PasswordBookModule,
   ],
 })
 export class AppModule {}

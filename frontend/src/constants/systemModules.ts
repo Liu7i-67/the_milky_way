@@ -21,6 +21,7 @@ import {
   BookOpen,
   Gift,
   Images,
+  KeySquare,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { MenuModuleDTO, SystemModule } from '@/types';
@@ -49,6 +50,7 @@ export const MODULE_ICON_MAP: Record<string, ComponentType<{ className?: string 
   BookOpen,
   Gift,
   Images,
+  KeySquare,
 };
 
 /** 模块自定义图片图标映射表（优先替代 Lucide 线性图标渲染） */
@@ -60,6 +62,7 @@ export const MODULE_CUSTOM_ICON_MAP: Record<string, string> = {
   data_dict: '/icons/menu-data-dict.png',
   diary: '/icons/menu-diary.png',
   gift_ledger: '/icons/menu-gift-ledger.png',
+  password_book: '/icons/menu-password-book.png',
   gallery: '/icons/menu-gallery.png',
 };
 
@@ -100,6 +103,7 @@ export const IMPLEMENTED_MODULE_IDS = new Set<string>([
   'data_dict',
   'diary',
   'gift_ledger',
+  'password_book',
   'gallery',
 ]);
 
@@ -164,6 +168,14 @@ export const SYSTEM_MODULES: SystemModule[] = [
     icon: Gift,
     gradient: 'from-rose-400 to-amber-500',
     glow: 'shadow-rose-500/35',
+  },
+  {
+    id: 'password_book',
+    name: '密码本',
+    description: '安全记录与快捷复制个人账号密码',
+    icon: KeySquare,
+    gradient: 'from-indigo-500 to-amber-500',
+    glow: 'shadow-indigo-500/35',
   },
   {
     id: 'gallery',

@@ -11,6 +11,7 @@ import '../diary/diary_screen.dart';
 import '../families/families_screen.dart';
 import '../gallery/gallery_screen.dart';
 import '../gift_ledger/gift_ledger_screen.dart';
+import '../password_book/password_book_screen.dart';
 import '../profile/profile_screen.dart';
 import '../rbac/permissions_screen.dart';
 import '../rbac/roles_screen.dart';
@@ -72,6 +73,9 @@ class _SystemMenuScreenState extends State<SystemMenuScreen> {
         break;
       case 'gift_ledger':
         target = const GiftLedgerScreen();
+        break;
+      case 'password_book':
+        target = const PasswordBookScreen();
         break;
       case 'gallery':
         target = const GalleryScreen();
