@@ -61,6 +61,46 @@
       "duration_seconds": 8,
       "status": "completed",
       "summary": "提交并部署图库详情抽屉缩略图与Antd大图预览优化至线上前端"
+    },
+    {
+      "id": "20261230-095104-c874",
+      "task": "图库新增点击行为本地配置切换（详情/相册预览）",
+      "agent": "antigravity",
+      "start_time": "2026-12-30T09:51:04+08:00",
+      "end_time": "2026-12-30T09:51:35+08:00",
+      "duration_seconds": 32,
+      "status": "completed",
+      "summary": "图库工具栏新增本地持久化「点击：详情/预览」切换及Antd Image.PreviewGroup缩略图相册浏览，通过typecheck与pnpm build"
+    },
+    {
+      "id": "20261230-095225-2ba5",
+      "task": "排查Colab未显示资源面板与计算单元原因",
+      "agent": "Antigravity",
+      "start_time": "2026-12-30T09:52:25+08:00",
+      "end_time": "2026-12-30T09:52:35+08:00",
+      "duration_seconds": 11,
+      "status": "completed",
+      "summary": "说明Colab查看资源面板与计算单元入口及常见未到账原因"
+    },
+    {
+      "id": "20261230-095259-2a71",
+      "task": "通过浏览器查看Colab资源面板与A100可用性",
+      "agent": "Antigravity",
+      "start_time": "2026-12-30T09:52:59+08:00",
+      "end_time": "2026-12-30T09:54:11+08:00",
+      "duration_seconds": 72,
+      "status": "completed",
+      "summary": "通过内置浏览器打开Colab并说明当前未登录，解答MCP/CLI情况"
+    },
+    {
+      "id": "20261230-095422-d589",
+      "task": "按qdep部署图库点击行为切换至线上前端",
+      "agent": "antigravity",
+      "start_time": "2026-12-30T09:54:22+08:00",
+      "end_time": "2026-12-30T09:54:31+08:00",
+      "duration_seconds": 10,
+      "status": "completed",
+      "summary": "提交并部署图库点击行为切换（详情/相册预览）至线上前端"
     }
   ]
 }

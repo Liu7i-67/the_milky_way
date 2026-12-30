@@ -61,6 +61,24 @@ const OCR_STATUS_META: Record<
   skipped: { label: '已跳过', color: 'default' },
 };
 
+/** 点击图片卡片时的默认行为：打开详情抽屉 | 相册式预览缩略图 */
+type GalleryClickMode = 'detail' | 'preview';
+
+/** 本地存储点击行为配置的键名 */
+const CLICK_MODE_STORAGE_KEY = 'milky_way_gallery_click_mode';
+
+/** 从 localStorage 读取图库点击行为配置，默认返回 detail */
+function readStoredClickMode(): GalleryClickMode {
+  if (typeof window === 'undefined') return 'detail';
+  try {
+    return window.localStorage.getItem(CLICK_MODE_STORAGE_KEY) === 'preview'
+      ? 'preview'
+      : 'detail';
+  } catch {
+    return 'detail';
+  }
+}
+
 /** 响应式瀑布流列数 Hook */
 function useWaterfallColumns(): number {
   const getCols = () => {
@@ -106,6 +124,19 @@ export const GalleryPanel = ({ timeMode }: GalleryPanelProps) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [storageFilter, setStorageFilter] = useState<'all' | GalleryStorageType>('all');
   const [ocrFilter, setOcrFilter] = useState<'all' | GalleryOcrStatus>('all');
+  // 点击图片行为配置（持久化到本地 localStorage，默认为详情）
+  const [clickMode, setClickMode] = useState<GalleryClickMode>(readStoredClickMode);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewCurrent, setPreviewCurrent] = useState(0);
+
+  const handleClickModeChange = (mode: GalleryClickMode) => {
+    setClickMode(mode);
+    try {
+      window.localStorage.setItem(CLICK_MODE_STORAGE_KEY, mode);
+    } catch {
+      // 忽略隐私模式等场景下的存储异常
+    }
+  };
 
   // 批量选择模式
   const [selectMode, setSelectMode] = useState(false);
@@ -401,6 +432,21 @@ export const GalleryPanel = ({ timeMode }: GalleryPanelProps) => {
               ]}
             />
           </div>
+
+          <div className="flex items-center gap-1.5">
+            <span className={`text-xs ${isDay ? 'text-slate-500' : 'text-white/65'}`}>
+              点击：
+            </span>
+            <Segmented<GalleryClickMode>
+              size="small"
+              value={clickMode}
+              onChange={handleClickModeChange}
+              options={[
+                { label: '详情', value: 'detail' },
+                { label: '预览', value: 'preview' },
+              ]}
+            />
+          </div>
         </div>
 
         {/* 分类筛选标签 */}
@@ -467,8 +513,15 @@ export const GalleryPanel = ({ timeMode }: GalleryPanelProps) => {
                     <div
                       key={item.id}
                       onClick={() => {
-                        if (selectMode) toggleSelect(item.id);
-                        else setActiveItem(item);
+                        if (selectMode) {
+                          toggleSelect(item.id);
+                        } else if (clickMode === 'preview') {
+                          const idx = items.findIndex((it) => it.id === item.id);
+                          setPreviewCurrent(idx >= 0 ? idx : 0);
+                          setPreviewOpen(true);
+                        } else {
+                          setActiveItem(item);
+                        }
                       }}
                       className={`group relative rounded-2xl overflow-hidden border backdrop-blur-md transition-all duration-200 cursor-pointer hover:shadow-xl ${
                         isSelected
@@ -593,6 +646,20 @@ export const GalleryPanel = ({ timeMode }: GalleryPanelProps) => {
           )}
         </>
       )}
+
+      {/* 预览模式下使用 Ant Design Image.PreviewGroup 以相册形式浏览所有已加载缩略图 */}
+      <Image.PreviewGroup
+        items={items.map((it) => ({
+          src: resolveGalleryAssetUrl(it.thumbUrl),
+          alt: it.remark || it.originalName,
+        }))}
+        preview={{
+          open: previewOpen,
+          current: previewCurrent,
+          onOpenChange: (visible) => setPreviewOpen(visible),
+          onChange: (idx) => setPreviewCurrent(idx),
+        }}
+      />
 
       {/* 上传弹窗 */}
       <GalleryUploadModal
