@@ -64,9 +64,35 @@ describe('PasswordBookService', () => {
     expect(isPasswordBookKeyOwnedBy('invalid', USER_A)).toBe(false);
   });
 
-  it('列表查询仅返回当前用户数据并支持关键字过滤', async () => {
+  it('列表查询无关键字时下推数据库分页，有关键字时过滤后分页', async () => {
     const dict = createMockDataDictService();
-    dict.listItems.mockResolvedValue({
+    dict.listItems.mockResolvedValueOnce({
+      items: [makeDictItem({ id: '1' })],
+      total: 25,
+      page: 2,
+      pageSize: 12,
+      totalPages: 3,
+      truncated: false,
+    });
+
+    const service = new PasswordBookService(dict);
+    const paged = await service.list(USER_A, undefined, 2, 12);
+    expect(dict.listItems).toHaveBeenCalledWith(
+      expect.objectContaining({
+        paginated: true,
+        page: 2,
+        pageSize: 12,
+        scope: 'global',
+        categoryName: PASSWORD_BOOK_CATEGORY_NAME,
+        createdBy: USER_A,
+      }),
+    );
+    expect(paged.total).toBe(25);
+    expect(paged.page).toBe(2);
+    expect(paged.pageSize).toBe(12);
+    expect(paged.totalPages).toBe(3);
+
+    dict.listItems.mockResolvedValueOnce({
       items: [
         makeDictItem({ id: '1' }),
         makeDictItem({
@@ -93,12 +119,11 @@ describe('PasswordBookService', () => {
       truncated: false,
     });
 
-    const service = new PasswordBookService(dict);
-    const all = await service.list(USER_A);
-    expect(all.total).toBe(2);
-
-    const filtered = await service.list(USER_A, '邮箱');
+    const filtered = await service.list(USER_A, '邮箱', 1, 10);
     expect(filtered.total).toBe(1);
+    expect(filtered.page).toBe(1);
+    expect(filtered.pageSize).toBe(10);
+    expect(filtered.totalPages).toBe(1);
     expect(filtered.items[0]?.name).toBe('Gmail');
   });
 

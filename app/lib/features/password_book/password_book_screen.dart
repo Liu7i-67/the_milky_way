@@ -14,7 +14,26 @@ import 'password_book_sheet.dart';
 /// 密码默认隐藏展示的省略号占位符
 const String _kMaskedPassword = '••••••••';
 
-/// 个人密码本页面（筛选条件统一收进 endDrawer）
+/// 每页加载条数
+const int _kPageSize = 20;
+
+/// 格式化单条密码本完整内容，供一键复制使用
+String _formatEntryForCopyAll(PasswordBookEntryDTO entry) {
+  final lines = <String>[
+    '名称：${entry.name}',
+    '账号：${entry.account}',
+    '密码：${entry.password}',
+  ];
+  if (entry.loginUrl.trim().isNotEmpty) {
+    lines.add('登录地址：${entry.loginUrl.trim()}');
+  }
+  if (entry.remark.trim().isNotEmpty) {
+    lines.add('备注：${entry.remark.trim()}');
+  }
+  return lines.join('\n');
+}
+
+/// 个人密码本页面（筛选条件统一收进 endDrawer，支持分页加载更多）
 class PasswordBookScreen extends StatefulWidget {
   const PasswordBookScreen({super.key});
 
@@ -24,35 +43,72 @@ class PasswordBookScreen extends StatefulWidget {
 
 class _PasswordBookScreenState extends State<PasswordBookScreen> {
   final _keywordDraftController = TextEditingController();
+  final _scrollController = ScrollController();
 
   List<PasswordBookEntryDTO> _items = const [];
   final Set<String> _revealedIds = <String>{};
   bool _loading = true;
+  bool _loadingMore = false;
+  int _page = 1;
+  int _total = 0;
+  int _totalPages = 0;
   String _appliedKeyword = '';
 
   @override
   void initState() {
     super.initState();
-    _loadList();
+    _scrollController.addListener(_onScroll);
+    _loadList(reset: true);
   }
 
   @override
   void dispose() {
+    _scrollController.dispose();
     _keywordDraftController.dispose();
     super.dispose();
   }
 
-  Future<void> _loadList() async {
-    setState(() => _loading = true);
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final pos = _scrollController.position;
+    if (pos.pixels >= pos.maxScrollExtent - 160 &&
+        !_loading &&
+        !_loadingMore &&
+        _page < _totalPages) {
+      _loadList(reset: false);
+    }
+  }
+
+  Future<void> _loadList({bool reset = true}) async {
+    if (reset) {
+      setState(() => _loading = true);
+    } else {
+      setState(() => _loadingMore = true);
+    }
+    final targetPage = reset ? 1 : _page + 1;
     try {
-      final res = await PasswordBookApi.fetchList(keyword: _appliedKeyword);
+      final res = await PasswordBookApi.fetchList(
+        keyword: _appliedKeyword,
+        page: targetPage,
+        pageSize: _kPageSize,
+      );
       if (!mounted) return;
-      setState(() => _items = res.items);
+      setState(() {
+        _page = res.page;
+        _total = res.total;
+        _totalPages = res.totalPages;
+        _items = reset ? res.items : [..._items, ...res.items];
+      });
     } catch (e) {
       if (!mounted) return;
       showAppToast(context, formatApiErrorMessage(e), isError: true);
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _loadingMore = false;
+        });
+      }
     }
   }
 
@@ -163,7 +219,7 @@ class _PasswordBookScreenState extends State<PasswordBookScreen> {
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: _loadList,
+        onRefresh: () => _loadList(reset: true),
         child: _loading && _items.isEmpty
             ? const Center(child: CircularProgressIndicator())
             : _items.isEmpty
@@ -179,10 +235,39 @@ class _PasswordBookScreenState extends State<PasswordBookScreen> {
                     ],
                   )
                 : ListView.separated(
+                    controller: _scrollController,
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-                    itemCount: _items.length,
+                    itemCount: _items.length + 1,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
+                      if (index == _items.length) {
+                        if (_loadingMore) {
+                          return const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            child: Center(
+                              child: SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(strokeWidth: 2.2),
+                              ),
+                            ),
+                          );
+                        }
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Center(
+                            child: Text(
+                              _page < _totalPages
+                                  ? '上拉加载更多（已显示 ${_items.length}/$_total）'
+                                  : '已显示全部 $_total 条',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: palette.textSecondary,
+                              ),
+                            ),
+                          ),
+                        );
+                      }
                       final entry = _items[index];
                       final isRevealed = _revealedIds.contains(entry.id);
                       return _PasswordBookCard(
@@ -192,6 +277,8 @@ class _PasswordBookScreenState extends State<PasswordBookScreen> {
                         onCopyName: () => _copy('名称', entry.name),
                         onCopyAccount: () => _copy('账号', entry.account),
                         onCopyPassword: () => _copy('密码', entry.password),
+                        onCopyAll: () =>
+                            _copy('全部内容', _formatEntryForCopyAll(entry)),
                         onToggleReveal: () => _toggleReveal(entry.id),
                         onEdit: () => _openCreateOrEdit(entry),
                         onDelete: () => _confirmDelete(entry),
@@ -210,6 +297,7 @@ class _PasswordBookCard extends StatelessWidget {
   final VoidCallback onCopyName;
   final VoidCallback onCopyAccount;
   final VoidCallback onCopyPassword;
+  final VoidCallback onCopyAll;
   final VoidCallback onToggleReveal;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -221,6 +309,7 @@ class _PasswordBookCard extends StatelessWidget {
     required this.onCopyName,
     required this.onCopyAccount,
     required this.onCopyPassword,
+    required this.onCopyAll,
     required this.onToggleReveal,
     required this.onEdit,
     required this.onDelete,
@@ -343,6 +432,19 @@ class _PasswordBookCard extends StatelessWidget {
               style: TextStyle(fontSize: 12.5, color: palette.textSecondary),
             ),
           ],
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              ),
+              onPressed: onCopyAll,
+              icon: const Icon(Icons.copy_all_rounded, size: 16),
+              label: const Text('复制全部', style: TextStyle(fontSize: 12.5)),
+            ),
+          ),
         ],
       ),
     );

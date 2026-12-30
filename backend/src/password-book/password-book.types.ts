@@ -43,8 +43,14 @@ export interface PasswordBookEntryResponse {
 
 /** 密码本列表查询响应体 */
 export interface PasswordBookListResponse {
-  /** 当前用户的密码条目列表（按更新时间降序） */
+  /** 当前页的密码条目列表（按更新时间降序） */
   items: PasswordBookEntryResponse[];
   /** 匹配到的总条数 */
   total: number;
+  /** 当前页码（从 1 开始） */
+  page: number;
+  /** 每页条数 */
+  pageSize: number;
+  /** 总页数 */
+  totalPages: number;
 }

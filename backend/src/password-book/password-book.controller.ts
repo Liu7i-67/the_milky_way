@@ -36,12 +36,12 @@ export class PasswordBookController {
     private readonly authContext: AuthenticationContext,
   ) {}
 
-  /** 查询当前登录用户的全部密码本条目 */
+  /** 查询当前登录用户的密码本条目列表（支持关键字与分页） */
   @Get()
   @Can.Anyone()
   list(@Query({ schema: listPasswordBookQuerySchema }) query: ListPasswordBookQuery) {
     const user = this.authContext.requireUser();
-    return this.passwordBookService.list(user.id, query.keyword);
+    return this.passwordBookService.list(user.id, query.keyword, query.page, query.pageSize);
   }
 
   /** 按 ID 查询当前登录用户的单条密码本详情 */

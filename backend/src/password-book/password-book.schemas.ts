@@ -6,6 +6,10 @@ import { z } from 'zod';
 export const listPasswordBookQuerySchema = z.object({
   /** 关键字搜索（匹配名称、账号、登录地址或备注） */
   keyword: z.string().trim().max(200).optional(),
+  /** 当前页码（从 1 开始，默认 1） */
+  page: z.coerce.number().int().min(1).default(1),
+  /** 每页条数（1 ~ 100，默认 20） */
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
 });
 
 /**

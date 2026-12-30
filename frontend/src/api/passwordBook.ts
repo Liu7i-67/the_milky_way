@@ -26,10 +26,16 @@ export interface PasswordBookEntryDTO {
 
 /** 密码本列表查询响应 */
 export interface PasswordBookListResponse {
-  /** 密码记录列表 */
+  /** 当前页的密码记录列表 */
   items: PasswordBookEntryDTO[];
   /** 匹配到的总条数 */
   total: number;
+  /** 当前页码（从 1 开始） */
+  page: number;
+  /** 每页条数 */
+  pageSize: number;
+  /** 总页数 */
+  totalPages: number;
 }
 
 /** 新增密码本记录请求载荷 */
@@ -60,20 +66,23 @@ export interface UpdatePasswordBookPayload {
   remark?: string;
 }
 
-/** 查询当前登录用户的全部密码本记录 */
-export function fetchPasswordBookList(keyword?: string): Promise<PasswordBookListResponse> {
+/** 分页查询当前登录用户的密码本记录 */
+export function fetchPasswordBookList(
+  keyword?: string,
+  page = 1,
+  pageSize = 12,
+): Promise<PasswordBookListResponse> {
   const params = new URLSearchParams();
   if (keyword?.trim()) {
     params.set('keyword', keyword.trim());
   }
+  params.set('page', String(page));
+  params.set('pageSize', String(pageSize));
   const qs = params.toString();
-  return apiRequest<PasswordBookListResponse>(
-    qs ? `/api/v1/password-book?${qs}` : '/api/v1/password-book',
-    {
-      method: 'GET',
-      auth: true,
-    },
-  );
+  return apiRequest<PasswordBookListResponse>(`/api/v1/password-book?${qs}`, {
+    method: 'GET',
+    auth: true,
+  });
 }
 
 /** 新增一条密码本记录 */

@@ -7,12 +7,20 @@ class PasswordBookApi {
 
   static final ApiClient _client = ApiClient.instance;
 
-  /// 查询当前登录用户的全部密码本记录
-  static Future<PasswordBookListResponse> fetchList({String? keyword}) async {
+  /// 分页查询当前登录用户的密码本记录
+  static Future<PasswordBookListResponse> fetchList({
+    String? keyword,
+    int page = 1,
+    int pageSize = 20,
+  }) async {
     final trimmed = keyword?.trim() ?? '';
     final res = await _client.getMap(
       '/api/v1/password-book',
-      query: trimmed.isNotEmpty ? {'keyword': trimmed} : null,
+      query: {
+        if (trimmed.isNotEmpty) 'keyword': trimmed,
+        'page': page.toString(),
+        'pageSize': pageSize.toString(),
+      },
       auth: true,
     );
     return PasswordBookListResponse.fromJson(res);

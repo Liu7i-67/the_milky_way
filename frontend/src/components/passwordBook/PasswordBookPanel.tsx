@@ -4,6 +4,7 @@ import {
   Button,
   Empty,
   Input,
+  Pagination,
   Popconfirm,
   Spin,
   Tag,
@@ -11,6 +12,7 @@ import {
 } from 'antd';
 import dayjs from 'dayjs';
 import {
+  ClipboardCopy,
   Copy,
   ExternalLink,
   Eye,
@@ -75,6 +77,22 @@ function normalizeLoginUrl(rawUrl: string): string | null {
   return `https://${trimmed}`;
 }
 
+/** 格式化单条密码本完整内容，供一键复制使用 */
+function formatEntryForCopyAll(entry: PasswordBookEntryDTO): string {
+  const lines = [
+    `名称：${entry.name}`,
+    `账号：${entry.account}`,
+    `密码：${entry.password}`,
+  ];
+  if (entry.loginUrl.trim()) {
+    lines.push(`登录地址：${entry.loginUrl.trim()}`);
+  }
+  if (entry.remark.trim()) {
+    lines.push(`备注：${entry.remark.trim()}`);
+  }
+  return lines.join('\n');
+}
+
 /**
  * 个人密码本模块工作区
  * 数据存储在全局数据字典「密码本」分类下，严格绑定当前登录用户，无需传入家庭 ID。
@@ -84,6 +102,9 @@ export const PasswordBookPanel = ({ timeMode }: PasswordBookPanelProps) => {
   const isDay = timeMode === 'day';
 
   const [items, setItems] = useState<PasswordBookEntryDTO[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(12);
   const [loading, setLoading] = useState(false);
   const [keyword, setKeyword] = useState('');
   const [revealedIds, setRevealedIds] = useState<Set<string>>(() => new Set());
@@ -93,11 +114,16 @@ export const PasswordBookPanel = ({ timeMode }: PasswordBookPanelProps) => {
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const loadList = useCallback(
-    async (searchKeyword?: string) => {
+    async (searchKeyword?: string, targetPage = 1, targetPageSize = 12) => {
       setLoading(true);
       try {
-        const res = await fetchPasswordBookList(searchKeyword);
+        const res = await fetchPasswordBookList(
+          searchKeyword,
+          targetPage,
+          targetPageSize,
+        );
         setItems(res.items);
+        setTotal(res.total);
       } catch (err) {
         message.error(formatApiErrorMessage(err));
       } finally {
@@ -109,10 +135,10 @@ export const PasswordBookPanel = ({ timeMode }: PasswordBookPanelProps) => {
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      void loadList(keyword);
+      void loadList(keyword, page, pageSize);
     }, 220);
     return () => window.clearTimeout(timer);
-  }, [keyword, loadList]);
+  }, [keyword, page, pageSize, loadList]);
 
   const handleCopy = async (label: string, text: string) => {
     const ok = await copyTextToClipboard(text);
@@ -169,7 +195,8 @@ export const PasswordBookPanel = ({ timeMode }: PasswordBookPanelProps) => {
       }
       setModalOpen(false);
       setEditingEntry(null);
-      await loadList(keyword);
+      await loadList(keyword, editingEntry ? page : 1, pageSize);
+      if (!editingEntry && page !== 1) setPage(1);
     } catch (err) {
       message.error(formatApiErrorMessage(err));
     } finally {
@@ -187,7 +214,12 @@ export const PasswordBookPanel = ({ timeMode }: PasswordBookPanelProps) => {
         return next;
       });
       message.success('已删除密码记录');
-      await loadList(keyword);
+      const nextPage = items.length === 1 && page > 1 ? page - 1 : page;
+      if (nextPage !== page) {
+        setPage(nextPage);
+      } else {
+        await loadList(keyword, page, pageSize);
+      }
     } catch (err) {
       message.error(formatApiErrorMessage(err));
     } finally {
@@ -219,7 +251,10 @@ export const PasswordBookPanel = ({ timeMode }: PasswordBookPanelProps) => {
           <Input
             allowClear
             value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
+            onChange={(e) => {
+              setKeyword(e.target.value);
+              setPage(1);
+            }}
             prefix={<Search className="w-4 h-4 opacity-60" />}
             placeholder="搜索名称、账号、登录地址或备注..."
             className="max-w-md"
@@ -230,7 +265,7 @@ export const PasswordBookPanel = ({ timeMode }: PasswordBookPanelProps) => {
             className="!m-0 !rounded-full hidden sm:inline-flex items-center gap-1 shrink-0"
           >
             <KeySquare className="w-3 h-3" />
-            共 {items.length} 条
+            共 {total} 条
           </Tag>
         </div>
 
@@ -238,7 +273,7 @@ export const PasswordBookPanel = ({ timeMode }: PasswordBookPanelProps) => {
           <Button
             icon={<RefreshCw className="w-4 h-4" />}
             loading={loading}
-            onClick={() => void loadList(keyword)}
+            onClick={() => void loadList(keyword, page, pageSize)}
           >
             刷新
           </Button>
@@ -445,9 +480,24 @@ export const PasswordBookPanel = ({ timeMode }: PasswordBookPanelProps) => {
                     </p>
                   )}
 
-                  {/* 底部更新时间 */}
-                  <div className={`text-[11px] mt-auto pt-1 ${labelClass}`}>
-                    更新于 {dayjs(entry.updatedAt).format('YYYY-MM-DD HH:mm')}
+                  {/* 底部更新时间 + 一键复制全部 */}
+                  <div className="flex items-center justify-between gap-2 mt-auto pt-1">
+                    <span className={`text-[11px] ${labelClass}`}>
+                      更新于 {dayjs(entry.updatedAt).format('YYYY-MM-DD HH:mm')}
+                    </span>
+                    <Tooltip title="将名称、账号、密码（及地址、备注）一起复制">
+                      <Button
+                        type="default"
+                        size="small"
+                        className="!text-xs inline-flex items-center gap-1"
+                        icon={<ClipboardCopy className="w-3.5 h-3.5" />}
+                        onClick={() =>
+                          void handleCopy('全部内容', formatEntryForCopyAll(entry))
+                        }
+                      >
+                        复制全部
+                      </Button>
+                    </Tooltip>
                   </div>
                 </article>
               );
@@ -455,6 +505,34 @@ export const PasswordBookPanel = ({ timeMode }: PasswordBookPanelProps) => {
           </div>
         )}
       </Spin>
+
+      {/* 底部分页条 */}
+      {total > 0 && (
+        <div
+          className={`flex justify-end px-4 py-3 rounded-2xl border backdrop-blur-md ${
+            isDay
+              ? 'bg-white/65 border-white/80'
+              : 'bg-slate-900/40 border-white/12'
+          }`}
+        >
+          <Pagination
+            current={page}
+            pageSize={pageSize}
+            total={total}
+            showSizeChanger
+            pageSizeOptions={[12, 24, 48]}
+            showTotal={(t) => `共 ${t} 条`}
+            onChange={(nextPage, nextSize) => {
+              if (nextSize !== pageSize) {
+                setPageSize(nextSize);
+                setPage(1);
+              } else {
+                setPage(nextPage);
+              }
+            }}
+          />
+        </div>
+      )}
 
       <PasswordBookModal
         open={modalOpen}

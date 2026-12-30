@@ -73,11 +73,43 @@ function toPasswordBookResponse(
 export class PasswordBookService {
   constructor(private readonly dataDictService: DataDictService) {}
 
-  /** 查询当前登录用户的全部密码本条目（支持关键字搜索） */
+  /** 查询当前登录用户的密码本条目（支持关键字搜索与分页） */
   async list(
     userId: string,
     keyword?: string,
+    page = 1,
+    pageSize = 20,
   ): Promise<PasswordBookListResponse> {
+    const normalizedKeyword = keyword?.trim().toLowerCase() ?? '';
+
+    // 无关键字时直接下推数据库真分页，避免全量查询与截断
+    if (!normalizedKeyword) {
+      const res = await this.dataDictService.listItems({
+        paginated: true,
+        page,
+        pageSize,
+        scope: 'global',
+        categoryName: PASSWORD_BOOK_CATEGORY_NAME,
+        createdBy: userId,
+        sortBy: 'updatedAt',
+        sortOrder: 'desc',
+      });
+
+      const items = res.items
+        .filter((row) => isPasswordBookKeyOwnedBy(row.title, userId))
+        .map(toPasswordBookResponse);
+
+      return {
+        items,
+        total: res.total,
+        page: res.page ?? page,
+        pageSize: res.pageSize ?? pageSize,
+        totalPages:
+          res.totalPages ?? (res.total === 0 ? 0 : Math.ceil(res.total / pageSize)),
+      };
+    }
+
+    // 有关键字时在服务端匹配名称/账号/登录地址/备注（刻意不匹配密码本身）后再分页切片
     const res = await this.dataDictService.listItems({
       paginated: false,
       page: 1,
@@ -89,28 +121,32 @@ export class PasswordBookService {
       sortOrder: 'desc',
     });
 
-    const normalizedKeyword = keyword?.trim().toLowerCase() ?? '';
-    const items: PasswordBookEntryResponse[] = [];
-
+    const matchedItems: PasswordBookEntryResponse[] = [];
     for (const row of res.items) {
       if (!isPasswordBookKeyOwnedBy(row.title, userId)) {
         continue;
       }
       const entry = toPasswordBookResponse(row);
-      if (normalizedKeyword) {
-        const matched =
-          entry.name.toLowerCase().includes(normalizedKeyword) ||
-          entry.account.toLowerCase().includes(normalizedKeyword) ||
-          entry.loginUrl.toLowerCase().includes(normalizedKeyword) ||
-          entry.remark.toLowerCase().includes(normalizedKeyword);
-        if (!matched) {
-          continue;
-        }
+      const matched =
+        entry.name.toLowerCase().includes(normalizedKeyword) ||
+        entry.account.toLowerCase().includes(normalizedKeyword) ||
+        entry.loginUrl.toLowerCase().includes(normalizedKeyword) ||
+        entry.remark.toLowerCase().includes(normalizedKeyword);
+      if (matched) {
+        matchedItems.push(entry);
       }
-      items.push(entry);
     }
 
-    return { items, total: items.length };
+    const total = matchedItems.length;
+    const totalPages = total === 0 ? 0 : Math.ceil(total / pageSize);
+    const start = (page - 1) * pageSize;
+    return {
+      items: matchedItems.slice(start, start + pageSize),
+      total,
+      page,
+      pageSize,
+      totalPages,
+    };
   }
 
   /** 按 ID 查询当前登录用户的单条密码本详情 */

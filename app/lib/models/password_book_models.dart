@@ -37,10 +37,16 @@ class PasswordBookEntryDTO {
 class PasswordBookListResponse {
   final List<PasswordBookEntryDTO> items;
   final int total;
+  final int page;
+  final int pageSize;
+  final int totalPages;
 
   const PasswordBookListResponse({
     required this.items,
     required this.total,
+    required this.page,
+    required this.pageSize,
+    required this.totalPages,
   });
 
   factory PasswordBookListResponse.fromJson(Map<String, dynamic> json) =>
@@ -50,5 +56,8 @@ class PasswordBookListResponse {
                 PasswordBookEntryDTO.fromJson((e as Map).cast<String, dynamic>()))
             .toList(),
         total: (json['total'] as num?)?.toInt() ?? 0,
+        page: (json['page'] as num?)?.toInt() ?? 1,
+        pageSize: (json['pageSize'] as num?)?.toInt() ?? 20,
+        totalPages: (json['totalPages'] as num?)?.toInt() ?? 0,
       );
 }
