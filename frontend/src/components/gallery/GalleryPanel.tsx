@@ -5,6 +5,7 @@ import {
   Checkbox,
   Drawer,
   Empty,
+  Image,
   Input,
   Popconfirm,
   Segmented,
@@ -638,12 +639,20 @@ export const GalleryPanel = ({ timeMode }: GalleryPanelProps) => {
       >
         {activeItem && (
           <div className="flex flex-col gap-4">
-            <div className="rounded-xl overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center max-h-[360px]">
-              <img
-                src={resolveGalleryAssetUrl(activeItem.originalUrl)}
+            {/* 抽屉内默认仅加载缩略图以节省流量，点击后使用 Ant Design Image 大图预览原图 */}
+            <div className="rounded-xl overflow-hidden bg-slate-100 border border-slate-200 flex flex-col items-center justify-center p-2 gap-1.5">
+              <Image
+                src={resolveGalleryAssetUrl(activeItem.thumbUrl)}
                 alt={activeItem.originalName}
-                className="max-w-full max-h-[360px] object-contain"
+                className="max-w-full max-h-[340px] object-contain rounded-lg"
+                style={{ maxHeight: 340, objectFit: 'contain' }}
+                preview={{
+                  src: resolveGalleryAssetUrl(activeItem.originalUrl),
+                }}
               />
+              <span className="text-[11px] text-slate-400">
+                当前为缩略图预览，点击图片查看大图原图（{activeItem.width} × {activeItem.height}）
+              </span>
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 rounded-xl p-3 border border-slate-200/80">
