@@ -58,6 +58,8 @@ export const ImageEditorModal = ({
   const [crop, setCrop] = useState<CropRect>({ x: 0, y: 0, w: 1, h: 1 });
   const [saving, setSaving] = useState(false);
   const [transformedSize, setTransformedSize] = useState({ w: 0, h: 0 });
+  // 图片加载完成递增版本号，确保 img.onload 后可靠触发预览画布重绘
+  const [imageVersion, setImageVersion] = useState(0);
 
   const imgRef = useRef<HTMLImageElement | null>(null);
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -77,16 +79,22 @@ export const ImageEditorModal = ({
     setFlipV(false);
     setAspectPreset('free');
     setCrop({ x: 0, y: 0, w: 1, h: 1 });
+    setTransformedSize({ w: 0, h: 0 });
+    setImageVersion(0);
 
+    let cancelled = false;
     const objectUrl = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
+      if (cancelled) return;
       imgRef.current = img;
       setTransformedSize({ w: img.naturalWidth, h: img.naturalHeight });
+      setImageVersion((v) => v + 1);
     };
     img.src = objectUrl;
 
     return () => {
+      cancelled = true;
       URL.revokeObjectURL(objectUrl);
       imgRef.current = null;
     };
@@ -115,14 +123,18 @@ export const ImageEditorModal = ({
     return canvas;
   }, [rotation, flipH, flipV]);
 
-  // 刷新预览画布
+  // 刷新预览画布（依赖 imageVersion，保证原图加载完毕后立即首帧绘制）
   useEffect(() => {
-    if (!open) return;
+    if (!open || imageVersion === 0) return;
     const srcCanvas = renderTransformedCanvas();
     const preview = previewCanvasRef.current;
     if (!srcCanvas || !preview) return;
 
-    setTransformedSize({ w: srcCanvas.width, h: srcCanvas.height });
+    setTransformedSize((prev) =>
+      prev.w === srcCanvas.width && prev.h === srcCanvas.height
+        ? prev
+        : { w: srcCanvas.width, h: srcCanvas.height },
+    );
 
     const maxDisplayW = 680;
     const maxDisplayH = 420;
@@ -134,7 +146,7 @@ export const ImageEditorModal = ({
     preview.height = dh;
     const ctx = preview.getContext('2d');
     ctx?.drawImage(srcCanvas, 0, 0, dw, dh);
-  }, [open, renderTransformedCanvas, file]);
+  }, [open, imageVersion, renderTransformedCanvas, file]);
 
   // 切换裁切比例预设时居中重置裁切框
   const handleAspectChange = (preset: AspectPreset) => {
