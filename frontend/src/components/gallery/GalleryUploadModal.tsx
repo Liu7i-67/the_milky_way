@@ -308,76 +308,93 @@ export const GalleryUploadModal = ({
 
           {/* 待上传图片列表（每张图支持独立编辑裁切/旋转/镜像与填写备注） */}
           {items.length > 0 && (
-            <div className="max-h-[340px] overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {items.map((item) => (
-                <div
-                  key={item.localId}
-                  className="flex gap-3 p-2.5 rounded-xl border border-slate-200 bg-white shadow-xs"
-                >
-                  <div className="relative w-20 h-20 shrink-0 rounded-lg overflow-hidden bg-slate-100 border border-slate-200/60">
-                    <img
-                      src={item.previewUrl}
-                      alt={item.file.name}
-                      className="w-full h-full object-cover"
-                    />
-                    {item.edited && (
-                      <Tag
-                        color="cyan"
-                        className="absolute bottom-1 left-1 !m-0 !px-1 !text-[10px] leading-4"
-                      >
-                        已编辑
-                      </Tag>
-                    )}
-                  </div>
-
-                  <div className="flex-1 min-w-0 flex flex-col gap-1.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="text-xs font-medium text-slate-800 truncate">
-                          {item.file.name}
-                        </div>
-                        <div className="text-[11px] text-slate-400">
-                          {formatBytes(item.file.size)}
-                          {item.width && item.height
-                            ? ` · ${item.width}×${item.height}`
-                            : ''}
-                        </div>
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between text-xs text-slate-500 px-0.5">
+                <span>
+                  已选 <b className="text-slate-700">{items.length}</b> 张图片，点击缩略图或右侧「编辑」按钮可裁切、旋转、镜像
+                </span>
+              </div>
+              <div className="max-h-[340px] overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {items.map((item) => (
+                  <div
+                    key={item.localId}
+                    className="flex gap-3 p-2.5 rounded-xl border border-slate-200 bg-white shadow-xs"
+                  >
+                    <div
+                      onClick={() => setEditingId(item.localId)}
+                      title="点击编辑（裁切 / 旋转 / 镜像）"
+                      className="group relative w-20 h-20 shrink-0 rounded-lg overflow-hidden bg-slate-100 border border-slate-200/60 cursor-pointer"
+                    >
+                      <img
+                        src={item.previewUrl}
+                        alt={item.file.name}
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-slate-900/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-[11px] font-medium text-white">
+                        点击编辑
                       </div>
-                      <div className="flex items-center gap-1 shrink-0">
-                        <Button
-                          size="small"
-                          type="text"
-                          icon={<Crop className="w-3.5 h-3.5 text-sky-600" />}
-                          title="编辑（裁切 / 旋转 / 镜像）"
-                          onClick={() => setEditingId(item.localId)}
-                        />
-                        <Button
-                          size="small"
-                          type="text"
-                          danger
-                          icon={<Trash2 className="w-3.5 h-3.5" />}
-                          title="移除"
-                          onClick={() => handleRemove(item.localId)}
-                        />
-                      </div>
+                      {item.edited && (
+                        <Tag
+                          color="cyan"
+                          className="absolute bottom-1 left-1 !m-0 !px-1 !text-[10px] leading-4"
+                        >
+                          已编辑
+                        </Tag>
+                      )}
                     </div>
 
-                    <Input
-                      size="small"
-                      placeholder="备注（可选）"
-                      value={item.remark}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setItems((prev) =>
-                          prev.map((p) =>
-                            p.localId === item.localId ? { ...p, remark: val } : p,
-                          ),
-                        );
-                      }}
-                    />
+                    <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="text-xs font-medium text-slate-800 truncate">
+                            {item.file.name}
+                          </div>
+                          <div className="text-[11px] text-slate-400">
+                            {formatBytes(item.file.size)}
+                            {item.width && item.height
+                              ? ` · ${item.width}×${item.height}`
+                              : ''}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <Button
+                            size="small"
+                            type="primary"
+                            ghost
+                            icon={<Crop className="w-3.5 h-3.5" />}
+                            title="裁切 / 旋转 / 镜像"
+                            onClick={() => setEditingId(item.localId)}
+                          >
+                            编辑
+                          </Button>
+                          <Button
+                            size="small"
+                            type="text"
+                            danger
+                            icon={<Trash2 className="w-3.5 h-3.5" />}
+                            title="移除"
+                            onClick={() => handleRemove(item.localId)}
+                          />
+                        </div>
+                      </div>
+
+                      <Input
+                        size="small"
+                        placeholder="备注（可选）"
+                        value={item.remark}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setItems((prev) =>
+                            prev.map((p) =>
+                              p.localId === item.localId ? { ...p, remark: val } : p,
+                            ),
+                          );
+                        }}
+                      />
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           )}
         </div>
