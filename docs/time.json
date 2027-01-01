@@ -11,6 +11,16 @@
       "duration_seconds": 214,
       "status": "completed",
       "summary": "新增开发计划模块（菜单图标、后端字典接口与迁移、Web前端、App端参考日记编辑交互与主界面状态切换），完成构建校验并启动前后端部署与App正式打包"
+    },
+    {
+      "id": "20270101-092615-a648",
+      "task": "排查并修复开发计划功能入口未显示问题并部署",
+      "agent": "Antigravity",
+      "start_time": "2027-01-01T09:26:15+08:00",
+      "end_time": "2027-01-01T09:27:28+08:00",
+      "duration_seconds": 73,
+      "status": "completed",
+      "summary": "修复 data-source.ts 未注册 AddDevPlanMenuModule1766390000000 迁移导致生产 menu_modules 缺少 dev_plan 入口的问题，并重新部署后端执行迁移"
     }
   ]
 }

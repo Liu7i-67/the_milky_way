@@ -11,6 +11,7 @@ import { AddDiaryMenuModule1766350000000 } from './migrations/1766350000000-AddD
 import { AddGiftLedgerMenuModule1766360000000 } from './migrations/1766360000000-AddGiftLedgerMenuModule.js';
 import { AddGalleryModule1766370000000 } from './migrations/1766370000000-AddGalleryModule.js';
 import { AddPasswordBookMenuModule1766380000000 } from './migrations/1766380000000-AddPasswordBookMenuModule.js';
+import { AddDevPlanMenuModule1766390000000 } from './migrations/1766390000000-AddDevPlanMenuModule.js';
 
 const databaseUrl = process.env.DATABASE_URL;
 const ssl = process.env.DB_SSL === 'true' || process.env.DB_SSL === '1';
@@ -39,6 +40,7 @@ export const AppDataSource = new DataSource({
     AddGiftLedgerMenuModule1766360000000,
     AddGalleryModule1766370000000,
     AddPasswordBookMenuModule1766380000000,
+    AddDevPlanMenuModule1766390000000,
   ],
   synchronize: false,
   logging: process.env.DB_LOGGING === 'true',
