@@ -63,6 +63,7 @@ export const MODULE_CUSTOM_ICON_MAP: Record<string, string> = {
   diary: '/icons/menu-diary.png',
   gift_ledger: '/icons/menu-gift-ledger.png',
   password_book: '/icons/menu-password-book.png',
+  dev_plan: '/icons/menu-dev-plan.png',
   gallery: '/icons/menu-gallery.png',
 };
 
@@ -104,6 +105,7 @@ export const IMPLEMENTED_MODULE_IDS = new Set<string>([
   'diary',
   'gift_ledger',
   'password_book',
+  'dev_plan',
   'gallery',
 ]);
 
@@ -176,6 +178,14 @@ export const SYSTEM_MODULES: SystemModule[] = [
     icon: KeySquare,
     gradient: 'from-indigo-500 to-amber-500',
     glow: 'shadow-indigo-500/35',
+  },
+  {
+    id: 'dev_plan',
+    name: '开发计划',
+    description: '记录、追踪与复制个人开发计划',
+    icon: CheckSquare,
+    gradient: 'from-violet-500 to-emerald-500',
+    glow: 'shadow-violet-500/35',
   },
   {
     id: 'gallery',

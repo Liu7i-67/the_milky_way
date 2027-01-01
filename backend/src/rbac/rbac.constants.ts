@@ -87,6 +87,11 @@ export const MODULE_ACTION_DEFINITIONS: Record<string, ModuleActionDefinition[]>
     { code: 'update', label: '编辑密码' },
     { code: 'delete', label: '删除密码' },
   ],
+  dev_plan: [
+    { code: 'create', label: '新增计划' },
+    { code: 'update', label: '编辑计划' },
+    { code: 'delete', label: '删除计划' },
+  ],
 };
 
 /** 获取指定功能模块允许配置的操作级权限列表 */
@@ -173,6 +178,16 @@ export const SEED_MENU_MODULES: SeedMenuModule[] = [
     gradient: 'from-indigo-500 to-amber-500',
     glow: 'shadow-indigo-500/35',
     sortOrder: 54,
+    isSystem: true,
+  },
+  {
+    code: 'dev_plan',
+    name: '开发计划',
+    description: '记录、追踪与复制个人开发计划',
+    icon: 'CheckSquare',
+    gradient: 'from-violet-500 to-emerald-500',
+    glow: 'shadow-violet-500/35',
+    sortOrder: 55,
     isSystem: true,
   },
   {

@@ -15,6 +15,7 @@ import { DiaryModule } from './diary/diary.module.js';
 import { GiftLedgerModule } from './gift-ledger/gift-ledger.module.js';
 import { GalleryModule } from './gallery/gallery.module.js';
 import { PasswordBookModule } from './password-book/password-book.module.js';
+import { DevPlanModule } from './dev-plan/dev-plan.module.js';
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { PasswordBookModule } from './password-book/password-book.module.js';
     GiftLedgerModule,
     GalleryModule,
     PasswordBookModule,
+    DevPlanModule,
   ],
 })
 export class AppModule {}

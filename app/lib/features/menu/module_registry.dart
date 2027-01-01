@@ -15,6 +15,7 @@ class ModuleRegistry {
     'diary',
     'gift_ledger',
     'password_book',
+    'dev_plan',
     'gallery',
   };
 
@@ -28,6 +29,7 @@ class ModuleRegistry {
     'diary': 'assets/icons/menu-diary.png',
     'gift_ledger': 'assets/icons/menu-gift-ledger.png',
     'password_book': 'assets/icons/menu-password-book.png',
+    'dev_plan': 'assets/icons/menu-dev-plan.png',
     'gallery': 'assets/icons/menu-gallery.png',
   };
 
@@ -130,6 +132,18 @@ class ModuleRegistry {
       availableActions: [],
     ),
     MenuModuleDTO(
+      id: 'dev_plan',
+      code: 'dev_plan',
+      name: '开发计划',
+      description: '记录、追踪与复制个人开发计划',
+      icon: 'CheckSquare',
+      gradient: 'from-violet-500 to-emerald-500',
+      sortOrder: 55,
+      isEnabled: true,
+      isSystem: true,
+      availableActions: [],
+    ),
+    MenuModuleDTO(
       id: 'gallery',
       code: 'gallery',
       name: '图库',
@@ -165,6 +179,8 @@ class ModuleRegistry {
         return Icons.card_giftcard_rounded;
       case 'KeySquare':
         return Icons.password_rounded;
+      case 'CheckSquare':
+        return Icons.fact_check_rounded;
       case 'Images':
         return Icons.photo_library_rounded;
       default:
@@ -191,6 +207,8 @@ class ModuleRegistry {
         return const [Color(0xFFFB7185), Color(0xFFF59E0B)];
       case 'password_book':
         return const [Color(0xFF6366F1), Color(0xFFF59E0B)];
+      case 'dev_plan':
+        return const [Color(0xFF8B5CF6), Color(0xFF10B981)];
       case 'gallery':
         return const [Color(0xFF2DD4BF), Color(0xFFF59E0B)];
       default:

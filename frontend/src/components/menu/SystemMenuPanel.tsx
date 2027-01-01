@@ -32,6 +32,7 @@ import { DiaryPanel } from '@/components/diary/DiaryPanel';
 import { GiftLedgerPanel } from '@/components/giftLedger/GiftLedgerPanel';
 import { GalleryPanel } from '@/components/gallery/GalleryPanel';
 import { PasswordBookPanel } from '@/components/passwordBook/PasswordBookPanel';
+import { DevPlanPanel } from '@/components/devPlan/DevPlanPanel';
 
 /** 家庭角色简称映射（用于顶部家庭切换菜单） */
 const FAMILY_ROLE_LABELS: Record<FamilyRole, string> = {
@@ -391,6 +392,8 @@ export const SystemMenuPanel = ({
             <GiftLedgerPanel timeMode={timeMode} />
           ) : activeModuleId === 'password_book' ? (
             <PasswordBookPanel timeMode={timeMode} />
+          ) : activeModuleId === 'dev_plan' ? (
+            <DevPlanPanel timeMode={timeMode} />
           ) : activeModuleId === 'gallery' ? (
             <GalleryPanel timeMode={timeMode} />
           ) : (
